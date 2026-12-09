@@ -13,6 +13,11 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: Language };
 
+// Turnstile (Cloudflare), widget invisible du formulaire : clé PUBLIQUE du site (09/12/2026).
+// Vide = pas de widget. La poser AVANT le secret TURNSTILE_SECRET_KEY de l'app academy, qui
+// vérifie le jeton : dans l'autre ordre, tous les envois partiraient en quarantaine.
+const turnstileSiteKey = '';
+
 // Translations
 const t = {
   en: {
@@ -302,6 +307,12 @@ const seo = {
 
             <!-- Anti-Spam Protection -->
             <AntiSpam lang={lang} formId="contact" />
+            {turnstileSiteKey && (
+              <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-appearance="interaction-only" data-language={lang}></div>
+            )}
+            {turnstileSiteKey && (
+              <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            )}
 
             <!-- Submit Button -->
             <button
@@ -625,6 +636,8 @@ const seo = {
         }
         return { fbp: lire('_fbp'), fbc: lire('_fbc'), consent };
       })(),
+      // Jeton du widget Turnstile, vérifié par l'app (absent tant que le widget dort).
+      turnstile_token: formData.get('cf-turnstile-response') || undefined,
     };
 
     try {
@@ -640,6 +653,15 @@ const seo = {
         // Les identifiants hachés renvoyés par l'app (28/09/2026) : la balise GA4
         // les transmet en données fournies par l'utilisateur. Rien en clair.
         const reponse = await response.json().catch(() => ({}));
+        // Mark form as submitted to suppress form_abandon event
+        form.dataset.submitted = 'true';
+        // Sans event_id, l'app a mis le message en quarantaine (09/12/2026) : ni conversion
+        // GA4 ou Meta, ni page de remerciement (qui en compte une), un merci sur place.
+        if (!reponse || !reponse.event_id) {
+          form.reset();
+          successMsg?.classList.remove('hidden');
+          return;
+        }
         // Track conversion in GTM before redirect
         if (typeof window !== 'undefined' && window.dataLayer) {
           window.dataLayer.push({
@@ -648,11 +670,9 @@ const seo = {
             'form_location': window.location.pathname,
             ...(reponse && reponse.user_data ? { 'user_data': reponse.user_data } : {}),
             // L'identifiant partagé avec l'envoi serveur Meta : la balise le passe en eventID.
-            ...(reponse && reponse.event_id ? { 'event_id': reponse.event_id } : {})
+            'event_id': reponse.event_id
           });
         }
-        // Mark form as submitted to suppress form_abandon event
-        form.dataset.submitted = 'true';
         // Redirect to thank-you page (with spam warning + nurture content)
         window.location.href = `/${pageLang}/contact/merci`;
         return;
