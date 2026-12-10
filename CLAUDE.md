@@ -272,8 +272,9 @@ visiteur, quelle que soit la page où il le compose.
   envoient par le même chemin.
 - **L'envoi** (`lib/devis/envoi.ts`) : `buildPayload` + origine, route `/api/site/devis`, mail
   général de l'application (devis ponctuel, détail des lignes, « Nouveau devis depuis la page X »).
-  ⚠️ Jamais de clé `formation` ni `creative` dans le corps : la route les prendrait pour un envoi
-  des anciens simulateurs (gardés pour les pages en cache).
+  Les anciennes branches `formation` et `creative` de la route (envoi des simulateurs d'avant le
+  devis unique) sont retirées depuis le 10/12/2026 (mydigipal-academy PR 30) : ces clés sont
+  désormais ignorées, et seul `construireMails` fabrique les deux courriels.
 - **La mesure** : tous les devis poussent `calculator_form_submit` (GA4, Meta, Reddit, LinkedIn,
   ChatGPT Ads l'écoutent) avec `calculator_origin` (`calculator`, `service:google-ads`,
   `automotive:dynamic-ads`, `formation`, `creative`) et `form_name` (`calculator`,

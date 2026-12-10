@@ -438,7 +438,7 @@ footer.end{margin-top:70px;font-size:13px;color:var(--muted)}
   <section id="etat" class="prose">
     <h2>Où on en est</h2>
     <dl class="etat">
-      <div class="etat-row"><dt>Bilan du devis unique</dt><dd><span class="pill-st st-open">Relevé du 10/11</span>Aucun vrai devis du 20/10 au 10/11 : les 2 envois vus par GA4 et par le CRM sont nos tests du 20/10. Sur le calculateur, 12 visiteurs et 1 seul arrivé au formulaire ; 5 visiteurs ont eu un extrait à l’écran, aucun n’est allé au formulaire. La mesure a été complétée le jour même (GTM version 109 : l’origine partout, le conseiller IA et les simulateurs). Détail et suites : <a href="#bilan">le devis unique, trois semaines après</a>.</dd></div>
+      <div class="etat-row"><dt>Bilan du devis unique</dt><dd><span class="pill-st st-open">Relevés du 10/11 et du 10/12</span>Au 10/12, toujours aucun vrai devis : 3 visiteurs arrivés au formulaire en un mois, aucun envoi ; les anciennes branches des simulateurs sont retirées de la route. Aucun vrai devis du 20/10 au 10/11 : les 2 envois vus par GA4 et par le CRM sont nos tests du 20/10. Sur le calculateur, 12 visiteurs et 1 seul arrivé au formulaire ; 5 visiteurs ont eu un extrait à l’écran, aucun n’est allé au formulaire. La mesure a été complétée le jour même (GTM version 109 : l’origine partout, le conseiller IA et les simulateurs). Détail et suites : <a href="#bilan">le devis unique, trois semaines après</a>.</dd></div>
       <div class="etat-row"><dt>Nos visites dans GA4</dt><dd><span class="pill-st st-done">Exclues depuis le 10/11</span>GA4 avait déjà un filtre de trafic interne, actif (<b>Admin</b>, <b>Data filters</b>, « Internal Traffic »), mais sa seule règle reposait sur une liste d’adresses IP qui n’est plus à jour : ta connexion n’y figurait plus. Depuis la version 110 du conteneur GTM, publiée sur ton accord le 10/11 vers 15&nbsp;h&nbsp;10, heure de Londres, c’est le navigateur qui se marque : ouvrir une fois <code>mydigipal.com/fr?interne=1</code> pose un témoin de 400 jours, valable aussi sur l’Academy ; une adresse d’essai (<code>?envoi=test</code>, <code>utm_source=test-…</code>) fait de même, et <code>?interne=0</code> retire le marquage. Vérifié en production dans la foulée, envois lus dans ton Chrome : une visite ordinaire ne porte aucun marquage, une visite marquée le porte sur la page vue et sur les événements, sur le site comme sur l’Academy. Ton Chrome est marqué, et cela suffit : l’équipe ne va pas sur le site, donc aucune consigne ne lui est donnée (ta décision du 10/11). Détail : <a href="#trancher">À trancher</a>, point 8.</dd></div>
       <div class="etat-row"><dt>Devis unique</dt><dd><span class="pill-st st-done">En ligne depuis le 20/10</span>Ta demande du 20/10 : « le calculateur, c’est le truc global, mais chaque page peut avoir un extrait », et tout centralisé. Chaque page de service et automobile porte un extrait du calculateur (section « Chiffrez … pour votre cas », ancre <code>#devis</code>) à la place du ruban : les questions du service de la page, puis « Ajouter un autre service ? ». Les simulateurs de la formation et de la créa gardent leur présentation mais écrivent dans le même devis, qui suit le visiteur d’une page à l’autre et se rouvre dans le calculateur. Un seul envoi (les mails disent de quelle page vient le devis, et mettent en tête le montant ponctuel quand il n’y a pas de mensuel) et une seule mesure : <code>calculator_form_submit</code> avec <code>calculator_origin</code>, GTM version 105, dimension GA4 « Calculator Origine du devis ». Testé en production le 20/10 depuis la page AI Training : GA4, deux mails, CRM, bulle Chat. Détail technique : section 3 ter du CLAUDE.md du site.</dd></div>
       <div class="etat-row"><dt>Version mobile</dt><dd><span class="pill-st st-done">Décidé</span>B, une question à la fois. Ton choix du 22/09.</dd></div>
@@ -512,6 +512,27 @@ footer.end{margin-top:70px;font-size:13px;color:var(--muted)}
       </table>
     </div>
     <p>Opportunités créées sur la période : 7 (audit 5, client 1, réseau 1). Aucune n’a le site pour origine.</p>
+
+    <h3>Relevé du 10/12 : un mois après la mesure complète</h3>
+    <p>Période du 11/11 au 10/12/2026 (GTM version 110, nos visites exclues), mêmes sources. Les nombres sont des visiteurs.</p>
+    <div class="tbl-wrap">
+      <table class="tbl serre">
+        <thead><tr><th>Origine</th><th class="n">Arrivés</th><th class="n">Réglages</th><th class="n">Formulaire</th><th class="n">Devis</th></tr></thead>
+        <tbody>
+          <tr><td><code>calculator</code><span class="note">la page du calculateur</span></td><td class="n">28</td><td class="n">2</td><td class="n">2</td><td class="n">0</td></tr>
+          <tr><td><code>conseiller</code><span class="note">3 visiteurs, 10 messages, 3 propositions</span></td><td class="n">3</td><td class="n">-</td><td class="n">1</td><td class="n">0</td></tr>
+          <tr><td><code>service:b2b-abm</code><span class="note">trafic Google Ads de la page</span></td><td class="n">4</td><td class="n">4</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>autres extraits<span class="note">google-ads, ai-solutions, paid-social, tracking-reporting, automotive:google-ads</span></td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td><code>formation</code>, <code>creative</code><span class="note">13 et 10 vues des pages, aucun réglage du simulateur</span></td><td class="n">-</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Aucun vrai devis depuis l’ouverture.</b> Le dernier événement <code>Calculator</code> de GA4 date de nos tests du 20/10 ; <code>calculator_quotes</code> ne compte que quatre lignes en tout, toutes des tests. Sur la même période, le formulaire de contact a envoyé 26 messages (événement <code>Contact</code>).</li>
+      <li><b>La mesure est vérifiée en réel.</b> Le 10/12, un réglage du simulateur AI Training a poussé <code>training_simulator_change</code> avec l’origine <code>formation</code> jusqu’à l’envoi GA4 (intercepté dans la page, rien n’est parti). Le zéro des simulateurs est donc un vrai zéro d’usage, pas une panne de mesure.</li>
+      <li><b>Sources des arrivées sur le calculateur</b> : accès direct 29 visiteurs, Google Ads 7, recherche naturelle 2.</li>
+      <li><b>Ancien chemin retiré</b> : les branches <code>formation</code> et <code>creative</code> de <code>/api/site/devis</code> (mydigipal-academy PR 30, en ligne le 10/12 à 11&nbsp;h&nbsp;14, heure de Londres), après vérification qu’aucun devis n’était passé par elles et que le site ne les envoyait plus.</li>
+    </ul>
 
     <h3>Ce que la mesure ne voyait pas</h3>
     <div class="done"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Les deux premiers points sont corrigés depuis le 10/11 : version 109 du conteneur GTM, publiée sur ton accord. Vérifié en production le jour même : les quatre événements portent leur origine, et le conseiller IA comme les deux simulateurs remontent dans GA4 (un clic réel sur la page AI Training, le reste par des événements d’essai, rien d’envoyé).</span></div>
