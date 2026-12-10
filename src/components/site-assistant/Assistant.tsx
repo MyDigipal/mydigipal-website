@@ -472,11 +472,15 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     if (surCalculateur) return c.accueilCalcul;
     const f = ficheRef.current;
     if (!f) return service ? c.accueilService(domainName(service, lang)) : c.accueil;
-    if (f.k === 'case') return c.accueilCas(f.cl || f.t, f.r);
-    if (f.k === 'blog') return c.accueilArticle(f.t);
+    if (f.k === 'case') return c.accueilCas(f.cl);
+    if (f.k === 'blog') return c.accueilArticle;
     if (f.k === 'auto') return c.accueilAuto;
     if (f.k === 'contact') return c.accueilContact;
-    if (f.k === 'service' || f.k === 'ia') return c.accueilPage(domaineRef.current ? domainName(domaineRef.current, lang) : f.t, f.d);
+    if (f.k === 'service' || f.k === 'ia') {
+      // Une phrase écrite pour la page (10/12/2026), jamais son sous-titre recollé.
+      const cle = f.k === 'ia' ? 'ia' : (chemin.match(/\/services\/([^/?#]+)/)?.[1] ?? '');
+      return c.accueilPages[cle] ?? c.accueilPage(domaineRef.current ? domainName(domaineRef.current, lang) : f.t);
+    }
     return c.accueilHome;
   };
 
@@ -1322,7 +1326,8 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       : a.id === 'devis_audit' ? c.actionDevisAudit
         : a.id === 'cas' ? c.actionCas(a.client ?? '')
           : a.id === 'audit_auto' ? c.actionAuditAuto
-            : c.actionContact;
+            : a.id === 'avis' ? c.actionAvis
+              : c.actionContact;
   const aide = close
     ? c.finHors
     : s.etat?.relais || s.etat?.fin
@@ -1525,7 +1530,23 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
                         <div className="mt-2 flex max-w-full flex-wrap items-start gap-2">
                           {actions.map((a, i) => (
                             <a key={a.id + a.href} href={a.href} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap max-sm:px-2.5 max-sm:text-[13px] ${i === 0 ? th.puceForte : th.puce}`}
-                              onClick={() => pousser('site_assistant_action', { assistant_action: a.id, assistant_lien: a.href, assistant_page: window.location.pathname })}>
+                              onClick={(e) => {
+                                pousser('site_assistant_action', { assistant_action: a.id, assistant_lien: a.href, assistant_page: window.location.pathname });
+                                // Une ancre de la page où l'on est (les avis de la Formation IA) : le panneau se
+                                // ferme pour laisser voir la section, surtout sur téléphone où il couvre l'écran,
+                                // puis la page y va d'un coup. Le saut natif de l'ancre, animé par le
+                                // `scroll-behavior: smooth` du site, s'arrêtait en route quand le panneau se
+                                // refermait (vu le 10/12/2026 à 375 px), et la section est à plus de 13 000 px.
+                                const [cheminLien, ancre] = a.href.split('#');
+                                const cible = ancre && cheminLien === window.location.pathname.replace(/\/+$/, '') ? document.getElementById(ancre) : null;
+                                if (!cible) return;
+                                e.preventDefault();
+                                setOuvert(false);
+                                window.setTimeout(() => {
+                                  cible.scrollIntoView({ behavior: 'instant', block: 'start' });
+                                  history.replaceState(history.state, '', `#${ancre}`);
+                                }, 80);
+                              }}>
                               {libelleAction(a)}
                               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" className="shrink-0 max-sm:hidden"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                             </a>

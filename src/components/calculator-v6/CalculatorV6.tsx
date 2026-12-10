@@ -596,19 +596,28 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
   // (ordinateur seulement). Jamais si l'email a déjà été donné ou se tape, jamais par-dessus
   // l'assistant ouvert, jamais sur l'extrait d'une page de service. Le retour arrière sur
   // téléphone n'est pas intercepté : détourner le bouton retour est plus gênant qu'utile.
+  // Le pop-up et le bloc portent le même formulaire : jamais les deux à l'écran (10/12/2026, vu
+  // sur téléphone). Il ne s'ouvre pas quand le bloc est visible, quel que soit le déclencheur, et
+  // il se ferme seul quand le visiteur fait défiler jusqu'au bloc (`bloc_visible`).
   const emailRef = useRef('');
   emailRef.current = contact.email;
   const popupPossible = onRecap && !extrait && status !== 'sent' && status !== 'sending';
+  /** Le bloc de l'offre est à l'écran : la même mesure pour ne pas ouvrir le pop-up et pour le fermer. */
+  const blocOffreVisible = useCallback((): boolean => {
+    const r = offreRef.current?.getBoundingClientRect();
+    return !!r && r.height > 0 && r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15;
+  }, []);
   const ouvrirPopup = useCallback((declencheur: 'delai' | 'sortie') => {
     if (lireCle(false, CLE_POPUP) || lireCle(true, CLE_EMAIL)) return;
     if (document.documentElement.dataset.assistantOuvert === 'on') return;
+    if (blocOffreVisible()) return;
     if (emailRef.current.trim()) return;
     const actif = document.activeElement;
     if (actif && offreRef.current?.contains(actif)) return;
     ecrireCle(false, CLE_POPUP);
     setPopup(true);
     if (tracking) track('calculator_offer_popup_open', { popup_trigger: declencheur });
-  }, [tracking]);
+  }, [tracking, blocOffreVisible]);
   useEffect(() => {
     if (!popupPossible) return;
     const arrivee = Date.now();
@@ -616,9 +625,8 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
     const armer = () => {
       window.clearTimeout(minuteur);
       minuteur = window.setTimeout(() => {
-        const r = offreRef.current?.getBoundingClientRect();
         // Le bloc de l'offre est à l'écran : le visiteur la voit déjà, on attend encore.
-        if (r && r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15) { armer(); return; }
+        if (blocOffreVisible()) { armer(); return; }
         ouvrirPopup('delai');
       }, DELAI_POPUP_MS);
     };
@@ -639,11 +647,36 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
       racine?.removeEventListener('keydown', armer);
       document.removeEventListener('mouseout', sortie);
     };
-  }, [popupPossible, ouvrirPopup]);
-  const fermerPopup = useCallback((methode: 'bouton' | 'echap' | 'assistant') => {
+  }, [popupPossible, ouvrirPopup, blocOffreVisible]);
+  // `bloc_visible` n'est pas un refus : le visiteur a trouvé le même formulaire dans la page.
+  const fermerPopup = useCallback((methode: 'bouton' | 'echap' | 'assistant' | 'bloc_visible') => {
     setPopup(false);
     if (tracking) track('calculator_offer_popup_close', { popup_close_method: methode });
   }, [tracking]);
+  // Le bloc arrive à l'écran pendant que le pop-up est ouvert : le pop-up se retire. Pas pendant
+  // que le visiteur écrit dedans (le clavier du téléphone fait bouger la page) ; le champ est
+  // partagé, rien de ce qu'il a tapé ne se perd.
+  useEffect(() => {
+    if (!popup) return;
+    let image = 0;
+    const verifier = () => {
+      cancelAnimationFrame(image);
+      image = requestAnimationFrame(() => {
+        const actif = document.activeElement;
+        if (actif instanceof HTMLInputElement || actif instanceof HTMLTextAreaElement) {
+          if (!offreRef.current?.contains(actif)) return;
+        }
+        if (blocOffreVisible()) fermerPopup('bloc_visible');
+      });
+    };
+    window.addEventListener('scroll', verifier, { passive: true });
+    window.addEventListener('resize', verifier);
+    return () => {
+      cancelAnimationFrame(image);
+      window.removeEventListener('scroll', verifier);
+      window.removeEventListener('resize', verifier);
+    };
+  }, [popup, fermerPopup, blocOffreVisible]);
   useEffect(() => {
     if (!popup) return;
     const surAssistant = () => fermerPopup('assistant');
