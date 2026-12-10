@@ -4,6 +4,8 @@ import Icon from '@/components/ui/Icon.astro';
 import AntiSpam from '@/components/ui/AntiSpam.astro';
 import TestimonialMarquee from '@/components/sections/TestimonialMarquee.astro';
 import { languages, type Language } from '@/i18n/config';
+import { EQUIPE, lireAcademy, portrait } from '@/components/accueil/donnees';
+import { AVIS_REPLI, noteLocale } from '@/components/academy/data';
 
 export function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({
@@ -12,6 +14,15 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Language };
+
+// La note et le nombre de retours : la même source que l'accueil, l'IA et l'Academy (API de
+// l'Academy lue au build, instantané en secours). La page écrivait « 339 retours » en dur
+// quand le reste du site en affichait 497 (revue du 10/12/2026).
+const avis = (await lireAcademy(lang)).avis ?? AVIS_REPLI;
+const preuveAvis =
+  lang === 'fr'
+    ? `${noteLocale(avis.note, 'fr')}/10 sur ${avis.nombre} retours de formation`
+    : `${noteLocale(avis.note, 'en')}/10 across ${avis.nombre} training reviews`;
 
 // Turnstile (Cloudflare), widget invisible du formulaire : clé PUBLIQUE du site (09/12/2026).
 // Vide = pas de widget. La poser AVANT le secret TURNSTILE_SECRET_KEY de l'app academy, qui
@@ -22,10 +33,10 @@ const turnstileSiteKey = '';
 const t = {
   en: {
     hero: {
-      badge: "Reply within 24h · No commitment · Free audit",
+      badge: "Reply within 24 hours · Free audit",
       title: "Tell us about your project:",
       titleHighlight: "we'll send back a 24h action plan",
-      subtitle: "+50 clients including Genesys, Quantum Metric, BYmyCAR. 9.4/10 across 339 reviews.",
+      subtitle: `+50 clients including Genesys, Quantum Metric, BYmyCAR. ${preuveAvis}.`,
     },
     form: {
       name: "Full Name",
@@ -91,10 +102,10 @@ const t = {
   },
   fr: {
     hero: {
-      badge: "Réponse sous 24h · Aucune obligation · Audit offert",
+      badge: "Réponse sous 24 h · Audit offert",
       title: "Décrivez-nous votre projet,",
       titleHighlight: "on vous renvoie un plan d'action sous 24h",
-      subtitle: "+50 clients dont Genesys, Quantum Metric, BYmyCAR. 9,4/10 sur 339 retours.",
+      subtitle: `+50 clients dont Genesys, Quantum Metric, BYmyCAR. ${preuveAvis}.`,
     },
     form: {
       name: "Nom Complet",
@@ -163,11 +174,11 @@ const t = {
 const seo = {
   en: {
     title: "Contact Us - Start Your Digital Journey",
-    description: "Contact MyDigipal for a free digital marketing audit. No commitment required. Our expert team responds within 24 hours to discuss your growth strategy.",
+    description: "Contact MyDigipal for a free digital marketing audit. No obligation to go further. Our expert team responds within 24 hours to discuss your growth strategy.",
   },
   fr: {
     title: "Contactez-nous - Commencez votre transformation",
-    description: "Contactez MyDigipal pour un audit gratuit de votre marketing digital, sans engagement. Notre équipe répond sous 24h pour discuter de votre croissance.",
+    description: "Contactez MyDigipal pour un audit gratuit de votre marketing digital, sans obligation de suite. Notre équipe répond sous 24h pour discuter de votre croissance.",
   },
 }[lang];
 ---
@@ -411,33 +422,21 @@ const seo = {
 
       <!-- Team Grid -->
       <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6">
-        {[
-          { name: "Paul Andre", role: "CEO & Founder", image: "/images/team/Team_Paul_Andre.webp" },
-          { name: "Alizee Varloud", role: "ABM Lead", image: "/images/team/Team_Alizee_Varloud.avif" },
-          { name: "Bruce Eidsvik", role: "ABM Leader", image: "/images/team/Team_Bruce_Eidsvik.avif" },
-          { name: "Victoria Doherty", role: "Account Manager", image: "/images/team/Team_Victoria_Doherty.avif" },
-          { name: "Callum Dunbar", role: "Digital Marketing Manager", image: "/images/team/Team_Callum_Dunbar.avif" },
-          { name: "Jordan Langlois", role: "Digital Marketing Manager", image: "/images/team/Team_Jordan_Langlois.avif" },
-          { name: "Alexandre Echement", role: "Digital Marketing Manager", image: "/images/team/Team_Alexandre_Echement.avif" },
-          { name: "Diksha Mishra", role: "Performance Marketing Manager", image: "/images/team/Team_Diksha_Mishra.avif" },
-          { name: "Amna Khan", role: "Design Lead", image: "/images/team/Team_Amna_Khan.avif" },
-          { name: "Heather Mann", role: "Digital Marketing Executive", image: "/images/team/Team_Heather_Mann.avif" },
-          { name: "Juliette Joire", role: "Digital Marketing Manager", image: "/images/team/Team_Juliette_Joire_2026.avif" },
-          { name: "Shuai Yang", role: "Digital Marketing Executive", image: "/images/team/Team_Shuai_Yang.avif" },
-          { name: "Sophie Roe", role: "Digital Marketing Executive", image: "/images/team/Team_Sophie_Roe.avif" },
-          { name: "Chirag Solanki", role: "Marketing Ops Manager", image: "/images/team/Team_Chirag_Solanki.avif" },
-        ].map((member) => (
+        {EQUIPE.map((member) => (
           <div class="group">
-            <div class="aspect-square rounded-[16px] mb-3 overflow-hidden">
+            <div class="aspect-[4/5] rounded-[16px] mb-3 overflow-hidden">
               <img
-                src={member.image}
-                alt={member.name}
+                src={portrait(member.slug)}
+                alt={member.nom}
+                width="320"
+                height="400"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
+                decoding="async"
               />
             </div>
-            <h3 class="font-semibold text-encre text-sm">{member.name}</h3>
-            <p class="text-slate-500 text-xs">{member.role}</p>
+            <h3 class="font-semibold text-encre text-sm">{member.nom}</h3>
+            <p class="text-slate-500 text-xs">{member.role[lang]}</p>
           </div>
         ))}
       </div>

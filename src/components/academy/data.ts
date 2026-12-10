@@ -69,6 +69,20 @@ export function prixDe(o: { ttc_minor: number; prix?: Partial<Record<Devise, num
   return o.prix?.[devise] ?? o.ttc_minor;
 }
 
+/**
+ * Le prix d'entrée de l'Academy, celui qui suit « Dès » ou « À partir de » : la moins chère
+ * des deux formules vendues seules, la méthode (`programme`) ou les automatisations
+ * (`construire`). L'accueil et la page de vente annonçaient le prix de la méthode, 199 €,
+ * alors que les automatisations sont à 170 € (revue du 10/12/2026). `/ai` le calculait déjà
+ * ainsi. Undefined si aucune des deux n'est dans les offres.
+ */
+export function prixEntree(offres: Offre[], devise: Devise): number | undefined {
+  const prix = offres
+    .filter((o) => o.id === 'programme' || o.id === 'construire')
+    .map((o) => prixDe(o, devise));
+  return prix.length ? Math.min(...prix) : undefined;
+}
+
 export interface Avis {
   note: number;
   nombre: number;

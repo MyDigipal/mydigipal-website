@@ -24,7 +24,7 @@ import {
   AVIS_REPLI,
   ENDPOINT,
   noteLocale,
-  prixDe,
+  prixEntree,
   temoignagesPublics,
   type Jour30Data,
 } from '@/components/academy/data';
@@ -307,10 +307,10 @@ export async function lireAcademy(lang: Lang): Promise<Jour30Data> {
 }
 
 export function faitsAcademy(d: Jour30Data, lang: Lang) {
-  const programme = d.offres.find((o) => o.id === 'programme');
   // En dollars sur la page anglaise, comme la page de vente de l'Academy
   // (Paul, 16/09/2026 : « pour la page anglaise, […] ça devrait être en dollar »).
-  const minor = programme ? prixDe(programme, lang === 'fr' ? 'EUR' : 'USD') : undefined;
+  // Le prix d'entrée : la moins chère des deux formules (`prixEntree`), pas celui de la méthode.
+  const minor = prixEntree(d.offres, lang === 'fr' ? 'EUR' : 'USD');
   const avis = d.avis ?? AVIS_REPLI;
   return {
     // « HT » quand l'API sert des prix hors taxes (12/11/2026) : voir `academy/taxe.ts`.

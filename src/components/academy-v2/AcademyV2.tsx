@@ -5,6 +5,7 @@ import {
   ENDPOINT,
   SYMBOLE,
   prixDe,
+  prixEntree,
   type Devise,
   leconsGratuit,
   leconsComplement,
@@ -225,7 +226,7 @@ export default function AcademyV2({
         ancreTarifs="tarifs"
         sousEntete
         cta2={c.tarifs.gratuitCourt(leconsGratuit(data), data.essai_heures ?? 48)}
-        prixAffiche={avecSuffixe(`${formatPrice(prixDe(programme ?? { ttc_minor: 0 }, devise), locale)} ${SYMBOLE[devise]}`, taxe)}
+        prixAffiche={avecSuffixe(`${formatPrice(prixEntree(data.offres, devise) ?? 0, locale)} ${SYMBOLE[devise]}`, taxe)}
         film={
           c.films.presentation ? (
             <Presentation video={c.films.presentation} lire={c.films.lire} pause={c.films.pause ?? c.films.lire} />

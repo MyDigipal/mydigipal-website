@@ -52,7 +52,7 @@ const t = fr
       // Pas de prise de rendez-vous (Paul, 25/09/2026) : le formulaire de
       // contact, et sa promesse telle que la page contact la tient.
       appelTitre: 'Nous confier vos campagnes.',
-      appelTexte: 'Dites-nous où vous en êtes : on vous répond sous 24 h, sans engagement.',
+      appelTexte: 'Dites-nous où vous en êtes : on vous répond sous 24 h, et l’échange ne vous engage à rien.',
       appelBouton: 'Nous contacter',
     }
   : {
@@ -69,7 +69,7 @@ const t = fr
       acaBouton: 'See the Academy',
       acaCapture: 'The Academy dashboard',
       appelTitre: 'Hand us your campaigns.',
-      appelTexte: 'Tell us where you stand: we reply within 24 hours, no commitment.',
+      appelTexte: 'Tell us where you stand: we reply within 24 hours, and talking to us commits you to nothing.',
       appelBouton: 'Contact us',
     };
 const calculateur = `/${lang}/calculator`;
@@ -487,7 +487,7 @@ const calculateur = `/${lang}/calculator`;
    *    mécanique que les pages outils de l'Academy). Chaque valeur porte
    *    `data-fait`, et son gabarit `data-gabarit` où `{}` reçoit la valeur.
    */
-  import { AVIS_REPLI, ENDPOINT, noteLocale, prixDe, type Jour30Data } from '@/components/academy/data';
+  import { AVIS_REPLI, ENDPOINT, noteLocale, prixEntree, type Jour30Data } from '@/components/academy/data';
   import { formatPrice } from '@/components/academy/offres';
   import { avecSuffixe, taxeDe } from '@/components/academy/taxe';
 
@@ -516,7 +516,8 @@ const calculateur = `/${lang}/calculator`;
       .then((r) => (r.ok ? r.json() : null))
       .then((d: Jour30Data | null) => {
         if (!d || d.lang !== locale || !d.faits?.lessons) return;
-        const programme = d.offres.find((o) => o.id === 'programme');
+        // Le prix d'entrée : la moins chère des deux formules, comme `faitsAcademy()` au build.
+        const entree = prixEntree(d.offres, locale === 'fr' ? 'EUR' : 'USD');
         const avis = d.avis ?? AVIS_REPLI;
         const valeurs: Record<string, string> = {
           lecons: String(d.faits.lessons),
@@ -528,11 +529,11 @@ const calculateur = `/${lang}/calculator`;
         };
         if (d.faits.lessonsGratuit) valeurs.gratuites = String(d.faits.lessonsGratuit);
         // En dollars sur la page anglaise, comme `prixAffiche()` au build.
-        if (programme) {
+        if (entree !== undefined) {
           valeurs.prix = avecSuffixe(
             locale === 'fr'
-              ? `${formatPrice(prixDe(programme, 'EUR'), locale)}\u00a0€`
-              : `$${formatPrice(prixDe(programme, 'USD'), locale)}`,
+              ? `${formatPrice(entree, locale)}\u00a0€`
+              : `$${formatPrice(entree, locale)}`,
             taxeDe(d, locale === 'fr' ? 'EUR' : 'USD', locale)
           );
         }
