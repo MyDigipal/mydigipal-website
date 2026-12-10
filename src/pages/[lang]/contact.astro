@@ -691,8 +691,10 @@ const seo = {
     return { valid: true };
   }
 
+  let enRoute = false;
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (enRoute) return;
 
     const formData = new FormData(form);
 
@@ -794,19 +796,29 @@ const seo = {
           successMsg?.classList.remove('hidden');
           return;
         }
-        // Track conversion in GTM before redirect
-        if (typeof window !== 'undefined' && window.dataLayer) {
-          window.dataLayer.push({
-            'event': 'contact_form_submit',
-            'form_name': 'contact',
-            'form_location': window.location.pathname,
-            ...(reponse && reponse.user_data ? { 'user_data': reponse.user_data } : {}),
-            // L'identifiant partagé avec l'envoi serveur Meta : la balise le passe en eventID.
-            'event_id': reponse.event_id
-          });
-        }
-        // Redirect to thank-you page (with spam warning + nurture content)
-        window.location.href = `/${pageLang}/contact/merci`;
+        // La conversion part AVANT le changement de page : GTM rappelle `allerAuMerci` quand
+        // ses balises ont tiré (au plus 1,5 s), au lieu d'une navigation immédiate qui pouvait
+        // couper l'envoi. Même chemin en français et en anglais.
+        let parti = false;
+        const allerAuMerci = () => {
+          if (parti) return;
+          parti = true;
+          window.location.href = `/${pageLang}/contact/merci`;
+        };
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          'event': 'contact_form_submit',
+          'form_name': 'contact',
+          'form_location': window.location.pathname,
+          ...(reponse && reponse.user_data ? { 'user_data': reponse.user_data } : {}),
+          // L'identifiant partagé avec l'envoi serveur Meta : la balise le passe en eventID.
+          'event_id': reponse.event_id,
+          'eventCallback': allerAuMerci,
+          'eventTimeout': 1500
+        });
+        // Filet : GTM pas encore chargé (il l'est au premier geste) ou bloqué.
+        setTimeout(allerAuMerci, 1800);
+        enRoute = true;
         return;
       } else {
         throw new Error('Failed to send');
@@ -814,7 +826,8 @@ const seo = {
     } catch (error) {
       errorMsg?.classList.remove('hidden');
     } finally {
-      // Reset button state
+      // Le bouton reste en « Envoi en cours » pendant le passage à la page de remerciement.
+      if (enRoute) return;
       btnText.textContent = libelleEnvoi;
       btnIcon?.classList.remove('hidden');
       btnSpinner?.classList.add('hidden');
