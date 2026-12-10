@@ -13,12 +13,13 @@
  * Pilotage et maquettes : docs/calculator/refonte-2026-09/calculateur-en-etapes.html
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { avertissementConfirmation } from '@/lib/expediteur-confirmations';
 import type { Currency, ServiceDomain } from '../calculator/types';
 import { CURRENCY_CONFIGS, DURATION_CONFIG } from '../calculator/data';
 import type { ContactType } from '../calculator/data/emailing-services';
 import { guidedQuestions } from '../calculator/guided-data';
-import { fixerOrigineMesure, track, trackBudget, trackChannel, trackDomain, trackService, trackStep, trackAbandon } from '../calculator/tracking';
+import { fixerOrigineMesure, track, trackBudget, trackChannel, trackDomain, trackService, trackStep, trackAbandon, trancheMontant } from '../calculator/tracking';
 import {
   AI_CUSTOM_FIELDS, BUDGET_STEPS, CONTACT_VOLUMES, DEFAULT_BUDGET, DEFAULT_CONTACT_VOLUME, DOMAIN_ORDER, QUESTION_INDEX, DEFAUTS,
   affiche, channelsOf, decodePlan, devis, devisePlan, domainDesc, domainName, emptyState, guidedProposal, inOrder, money, optionsFor, perLabel,
@@ -29,6 +30,7 @@ import { avecServices, ecouterPanier, ecrirePanier, lirePanier, viderPanier } fr
 import { envoyerDevis } from '@/lib/devis/envoi';
 import { info, restKey, termsFor, type Info } from './content';
 import { VIDEOS } from './videos';
+import { choisirPreuve, type Preuve } from './preuves';
 
 // L'envoi passe par `lib/devis/envoi.ts`, le même pour tous les devis du site (20/10/2026) :
 // la route `/api/site/devis` de l'application Academy (CRM, deux courriels, bulle Chat).
@@ -50,6 +52,8 @@ interface Props {
   preset?: Answers;
   /** D'où vient le devis : le mail de Paul, la bulle Chat et GA4 le reçoivent. */
   origine?: Origine;
+  /** Les études de cas validées (page du calculateur) : la preuve à côté du prix. */
+  preuves?: Preuve[];
 }
 
 const L = (lang: Lang, fr: string, en: string) => (lang === 'fr' ? fr : en);
@@ -201,6 +205,46 @@ function CountUp({ value, format }: { value: number; format: (n: number) => stri
   return <span ref={ref}>{format(0)}</span>;
 }
 
+/** L'offre « devis + audit flash » (10/12/2026) : d'où l'email a été laissé. */
+type SourceOffre = 'bloc' | 'popup';
+/** Le pop-up s'ouvre une fois par visite (sessionStorage), et plus jamais une fois l'email donné (localStorage). */
+const CLE_POPUP = 'mdp_offre_popup';
+const CLE_EMAIL = 'mdp_offre_email';
+/** Le temps sur la page du prix, sans geste, avant le pop-up. */
+const DELAI_POPUP_MS = 15_000;
+const lireCle = (local: boolean, k: string) => { try { return (local ? localStorage : sessionStorage).getItem(k); } catch { return null; } };
+const ecrireCle = (local: boolean, k: string) => { try { (local ? localStorage : sessionStorage).setItem(k, '1'); } catch { /* navigation privée */ } };
+
+/**
+ * Le pop-up de l'offre : panneau en bas à droite sur ordinateur (le montant, à gauche, reste
+ * visible), feuille du bas sur téléphone. Dialogue non modal : la page reste utilisable. Il prend
+ * le focus à l'ouverture (sans faire défiler), se ferme d'un clic ou avec Échap, et rend le focus.
+ */
+function PanneauOffre({ lang, titreId, onClose, children }: { lang: Lang; titreId: string; onClose: (methode: 'bouton' | 'echap') => void; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fermer = useRef(onClose);
+  fermer.current = onClose;
+  useEffect(() => {
+    const avant = document.activeElement as HTMLElement | null;
+    ref.current?.focus({ preventScroll: true });
+    const surTouche = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer.current('echap'); };
+    document.addEventListener('keydown', surTouche);
+    return () => {
+      document.removeEventListener('keydown', surTouche);
+      if (avant && document.contains(avant)) avant.focus({ preventScroll: true });
+    };
+  }, []);
+  return createPortal(
+    <div ref={ref} role="dialog" aria-modal="false" aria-labelledby={titreId} tabIndex={-1}
+      className="fixed inset-x-0 bottom-[var(--bandeau,0px)] z-[47] max-h-[80dvh] overflow-y-auto rounded-t-3xl border border-slate-200 bg-white px-5 pb-6 pt-4 shadow-2xl outline-none motion-safe:animate-fade-in-up sm:inset-x-auto sm:bottom-[calc(1.5rem+var(--bandeau,0px))] sm:right-6 sm:w-[380px] sm:rounded-3xl sm:p-6">
+      <button type="button" onClick={() => onClose('bouton')} aria-label={L(lang, 'Fermer', 'Close')}
+        className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"><IconClose /></button>
+      {children}
+    </div>,
+    document.body
+  );
+}
+
 type Guided = { step: number; industry?: string; goals?: string; monthlyBudget?: string };
 const GUIDED_TITLES: Record<string, { fr: string; en: string; subFr: string; subEn: string }> = {
   industry: { fr: 'Votre secteur ?', en: 'Your industry?', subFr: 'Le plus proche suffit, on adapte la proposition.', subEn: 'The closest one is fine, we tailor the proposal.' },
@@ -208,7 +252,7 @@ const GUIDED_TITLES: Record<string, { fr: string; en: string; subFr: string; sub
   monthlyBudget: { fr: 'Votre budget mensuel, média compris ?', en: 'Your monthly budget, media included?', subFr: 'À la louche. Tout reste modifiable ensuite.', subEn: 'Roughly. Everything can be adjusted afterwards.' }
 };
 
-export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun = false, focus, preset, origine }: Props) {
+export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun = false, focus, preset, origine, preuves }: Props) {
   const tracking = !dryRun;
   const extrait = !!focus?.length;
   const moi = useId();
@@ -238,6 +282,14 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [formError, setFormError] = useState('');
   const [essai, setEssai] = useState(false);
+  // L'offre à un seul champ (10/12/2026) : l'email suffit, entreprise et site en seconde ligne.
+  const [details, setDetails] = useState(false);
+  const [sourceEnvoi, setSourceEnvoi] = useState<SourceOffre>('bloc');
+  const [popup, setPopup] = useState(false);
+  // Le secteur répondu dans « Aidez-moi à choisir », pour choisir la preuve à côté du prix.
+  const [industrie, setIndustrie] = useState<string | null>(null);
+  const offreRef = useRef<HTMLDivElement>(null);
+  const offreVue = useRef(false);
   const mountedAt = useRef(Date.now());
   const rootRef = useRef<HTMLDivElement>(null);
   const advanceTimer = useRef<number | null>(null);
@@ -276,7 +328,11 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
   }, [tracking]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!tracking || guided) return;
-    if (cur === 'recap') trackStep('lead_form', { calculator_cta_source: proposalBudget ? 'v6_guided' : 'v6_recap', calculator_total: quote.totalFees, currency });
+    if (cur === 'recap') {
+      // Le montant affiché en grand : les honoraires par mois, ou le ponctuel d'un devis sans mensuel.
+      const affiche = quote.beforeDiscount <= 0 && quote.oneOff > 0 ? quote.oneOff : quote.monthly;
+      trackStep('lead_form', { calculator_cta_source: proposalBudget ? 'v6_guided' : 'v6_recap', calculator_total: quote.totalFees, currency, calculator_amount_band: trancheMontant(affiche), calculator_amount_shown: Math.round(affiche) });
+    }
     else if (cur !== 'pick') trackStep('configure');
   }, [cur, tracking]); // eslint-disable-line react-hooks/exhaustive-deps
   const snapshot = useRef({ domains: 0, total: 0 });
@@ -389,8 +445,16 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
   };
   const setDuration = (m: number, advance: boolean) => {
     touche.current = true;
+    if (tracking && m !== st.duration) track('calculator_duration_select', { calculator_duration: m, calculator_discount_pct: DURATION_CONFIG.options.find((o) => o.months === m)?.discount ?? 0, calculator_screen: cur === 'recap' ? 'recap' : 'question' });
     setSt((s) => ({ ...s, duration: m }));
     if (advance) scheduleNext('duration');
+  };
+  /** La création de visuels, proposée en case décochée sur le devis (10/12/2026). */
+  const basculerVisuels = (niveau: number, prix: number) => {
+    touche.current = true;
+    const ajout = typeof st.answers['social-creatives'] !== 'number';
+    setSt((s) => ({ ...s, answers: { ...s.answers, 'social-creatives': ajout ? niveau : null } }));
+    if (tracking) track('calculator_visuals_toggle', { calculator_action: ajout ? 'select' : 'deselect', calculator_level_index: niveau, calculator_service_price: prix });
   };
   const startGuided = () => {
     setGuided({ step: 0 });
@@ -483,6 +547,7 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
     advanceTimer.current = window.setTimeout(() => {
       if (g.step < 2) { setGuided({ ...g, step: g.step + 1 }); return; }
       const p = guidedProposal(g.industry!, g.goals!, g.monthlyBudget!);
+      setIndustrie(g.industry ?? null);
       setSt(p.state);
       setDraft(p.state.domains);
       setProposalBudget(p.budget);
@@ -498,12 +563,15 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
     setDraft([]); setProposalBudget(null); setGuided(null); setStatus('idle'); go(0);
   };
 
-  const submit = async () => {
+  // L'offre « devis + audit flash » (10/12/2026) : un seul champ obligatoire, l'email. Entreprise
+  // et site sont facultatifs ; le piège et le délai de 3 s restent.
+  const submit = async (source: SourceOffre) => {
     setFormError('');
+    setSourceEnvoi(source);
     if (honeypot.trim()) return;
     if ((Date.now() - mountedAt.current) / 1000 < 3) return;
-    if (!contact.name.trim() || !contact.company.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim())) {
-      setFormError(L(lang, 'Indiquez votre nom, votre entreprise et une adresse email valide.', 'Please enter your name, your company and a valid email address.'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())) {
+      setFormError(L(lang, 'Indiquez une adresse email valide.', 'Please enter a valid email address.'));
       return;
     }
     setStatus('sending');
@@ -511,15 +579,93 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
       const r = await envoyerDevis({
         st, devise: currency, lang, origine: origineDevis, formulaire: extrait ? 'service_quote' : 'calculator',
         contact: { name: contact.name, email: contact.email, company: contact.company },
-        audit, budgetGuide: proposalBudget, essai: dryRun
+        audit, budgetGuide: proposalBudget, essai: dryRun, offre: source
       });
       setEssai(!!r.essai);
+      if (!r.essai) ecrireCle(true, CLE_EMAIL);
       setStatus('sent');
     } catch {
       // Plus de faux succès : avant, un échec affichait « demande enregistrée » et le lead était perdu.
       setStatus('error');
     }
   };
+
+  // --- l'offre « devis + audit flash » et son pop-up (10/12/2026) -----------------------------
+  // Le pop-up s'ouvre une fois par visite, sur la page du prix : après 15 s sans geste quand le
+  // bloc de l'offre n'est pas à l'écran, ou quand la souris quitte la fenêtre par le haut
+  // (ordinateur seulement). Jamais si l'email a déjà été donné ou se tape, jamais par-dessus
+  // l'assistant ouvert, jamais sur l'extrait d'une page de service. Le retour arrière sur
+  // téléphone n'est pas intercepté : détourner le bouton retour est plus gênant qu'utile.
+  const emailRef = useRef('');
+  emailRef.current = contact.email;
+  const popupPossible = onRecap && !extrait && status !== 'sent' && status !== 'sending';
+  const ouvrirPopup = useCallback((declencheur: 'delai' | 'sortie') => {
+    if (lireCle(false, CLE_POPUP) || lireCle(true, CLE_EMAIL)) return;
+    if (document.documentElement.dataset.assistantOuvert === 'on') return;
+    if (emailRef.current.trim()) return;
+    const actif = document.activeElement;
+    if (actif && offreRef.current?.contains(actif)) return;
+    ecrireCle(false, CLE_POPUP);
+    setPopup(true);
+    if (tracking) track('calculator_offer_popup_open', { popup_trigger: declencheur });
+  }, [tracking]);
+  useEffect(() => {
+    if (!popupPossible) return;
+    const arrivee = Date.now();
+    let minuteur = 0;
+    const armer = () => {
+      window.clearTimeout(minuteur);
+      minuteur = window.setTimeout(() => {
+        const r = offreRef.current?.getBoundingClientRect();
+        // Le bloc de l'offre est à l'écran : le visiteur la voit déjà, on attend encore.
+        if (r && r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15) { armer(); return; }
+        ouvrirPopup('delai');
+      }, DELAI_POPUP_MS);
+    };
+    armer();
+    const racine = rootRef.current;
+    racine?.addEventListener('pointerdown', armer);
+    racine?.addEventListener('keydown', armer);
+    const sortie = (e: MouseEvent) => {
+      if (e.relatedTarget || e.clientY > 0) return;
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (Date.now() - arrivee < 3000) return;
+      ouvrirPopup('sortie');
+    };
+    document.addEventListener('mouseout', sortie);
+    return () => {
+      window.clearTimeout(minuteur);
+      racine?.removeEventListener('pointerdown', armer);
+      racine?.removeEventListener('keydown', armer);
+      document.removeEventListener('mouseout', sortie);
+    };
+  }, [popupPossible, ouvrirPopup]);
+  const fermerPopup = useCallback((methode: 'bouton' | 'echap' | 'assistant') => {
+    setPopup(false);
+    if (tracking) track('calculator_offer_popup_close', { popup_close_method: methode });
+  }, [tracking]);
+  useEffect(() => {
+    if (!popup) return;
+    const surAssistant = () => fermerPopup('assistant');
+    window.addEventListener('mdp-assistant:open', surAssistant);
+    return () => window.removeEventListener('mdp-assistant:open', surAssistant);
+  }, [popup, fermerPopup]);
+  // « Modifier mes réponses » quitte la page du prix : le pop-up part avec elle.
+  useEffect(() => { if (!onRecap) setPopup(false); }, [onRecap]);
+  // L'offre vue : la moitié du bloc à l'écran, une fois.
+  useEffect(() => {
+    if (!tracking || !onRecap || offreVue.current) return;
+    const el = offreRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver((entrees) => {
+      if (!entrees.some((x) => x.isIntersecting)) return;
+      offreVue.current = true;
+      track('calculator_offer_view', { offer_source: 'bloc' });
+      obs.disconnect();
+    }, { threshold: 0.5 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [onRecap, tracking]);
 
   // --- survol : le guide explique ce qui est sous la souris (ordinateur) ---------------------
   // Retour de Paul (22/09) : en allant vers la vidéo, la souris traversait d'autres options et le
@@ -771,7 +917,11 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
         return (
           <button key={o.months} type="button" role="radio" aria-checked={on} onClick={() => setDuration(o.months, false)}
             className={`flex-1 rounded-lg px-2 py-2 text-sm font-semibold ${on ? (dark ? 'bg-white text-marque-fonce shadow-sm' : 'bg-white text-slate-900 shadow-sm') : (dark ? 'text-white' : 'text-slate-600')}`}>
-            {o.months} {L(lang, 'mois', 'months')}{o.discount ? <span className={`block text-[11.5px] ${on || !dark ? 'text-green-700' : 'text-green-200'}`}>-{o.discount}&nbsp;%</span> : null}
+            {o.months} {L(lang, 'mois', 'months')}
+            {/* Le prix remisé de chaque durée (10/12/2026) : la remise se lit avant de choisir. */}
+            <span className={`block text-[12px] font-medium tabular-nums ${on ? 'text-slate-600' : dark ? 'text-white/80' : 'text-slate-500'}`}>
+              {o.discount ? <span className={on || !dark ? 'text-green-700' : 'text-green-200'}>-{o.discount}&nbsp;%, </span> : null}{fmt(devis({ ...st, duration: o.months }, currency).monthly)}
+            </span>
           </button>
         );
       })}
@@ -792,7 +942,7 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
     body = (
       <div className="py-6">
         <h3 className="font-display text-2xl font-extrabold tracking-[-0.025em] text-slate-900">{L(lang, 'Merci, votre devis est en route', 'Thank you, your quote is on its way')}</h3>
-        <p className="mt-2 max-w-prose text-slate-600">{L(lang, 'Vous le recevez par email dans quelques minutes. Un expert vous rappelle sous 24 à 48 h pour l’ajuster avec vous.', 'It will reach your inbox in a few minutes. An expert will get back to you within 24 to 48 hours to fine-tune it with you.')}</p>
+        <p className="mt-2 max-w-prose text-slate-600">{L(lang, 'Il arrive dans votre boîte mail tout de suite. L’audit flash de votre site et de vos campagnes suit sous 2 jours ouvrés. Une question ? Répondez simplement au mail, on vous répond par email.', 'It reaches your inbox straight away. The flash audit of your website and campaigns follows within 2 working days. Any question? Just reply to the email, we answer by email.')}</p>
         <p className="mt-4 max-w-prose rounded-xl bg-slate-100 px-4 py-3 text-[15px] text-slate-800">{avertissementConfirmation(lang === 'fr' ? 'fr' : 'en', 'devis')}</p>
         {(dryRun || essai) && <p className="mt-4 rounded-xl bg-yellow-50 px-4 py-3 text-sm text-yellow-800">{L(lang, 'Page de test : rien n’a été envoyé. Le contenu de l’envoi est dans la console du navigateur.', 'Test page: nothing was sent. The payload is in the browser console.')}</p>}
       </div>
@@ -933,23 +1083,83 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
 
 
   // --- la page de résultat : on quitte le bloc qui défile (retour de Paul du 22/09) --------------
+  // Depuis le 10/12/2026 : l'engagement est écrit avant le prix, chaque durée montre son prix
+  // remisé, la création de visuels est une case décochée, une preuve d'étude de cas validée se
+  // lit à côté du prix, et la fin ne demande plus qu'un email (devis + audit flash offert).
+  const titreOffre = L(lang, 'Recevez ce devis par email, avec un audit flash offert de votre site et de vos campagnes', 'Get this quote by email, with a free flash audit of your website and campaigns');
+
+  const merci = (idTitre?: string) => (
+    <div role="status">
+      <p id={idTitre} className="pr-10 font-display text-2xl font-extrabold tracking-[-0.025em] text-slate-900">{L(lang, 'Merci, c’est envoyé', 'Thank you, it’s on its way')}</p>
+      <p className="mt-2 max-w-2xl text-[15px] text-slate-600">{L(lang, 'Le devis arrive dans votre boîte mail tout de suite. L’audit flash de votre site et de vos campagnes suit sous 2 jours ouvrés. Une question d’ici là ? Répondez simplement au mail, on vous répond par email.', 'The quote reaches your inbox straight away. The flash audit of your website and campaigns follows within 2 working days. Any question before then? Just reply to the email, we answer by email.')}</p>
+      <p className="mt-4 max-w-2xl rounded-xl bg-white px-4 py-3 text-[14px] text-slate-800">{avertissementConfirmation(lang === 'fr' ? 'fr' : 'en', 'devis')}</p>
+      {(dryRun || essai) && <p className="mt-4 rounded-xl bg-yellow-50 px-4 py-3 text-sm text-yellow-800">{L(lang, 'Page de test : rien n’a été envoyé. Le contenu de l’envoi est dans la console du navigateur.', 'Test page: nothing was sent. The payload is in the browser console.')}</p>}
+    </div>
+  );
+
+  /** Le formulaire de l'offre, le même dans le bloc et dans le pop-up : un seul champ obligatoire. */
+  const renderOffreForm = (source: SourceOffre) => {
+    const id = `${moi}-offre-${source}`;
+    const envoi = status === 'sending';
+    const ici = sourceEnvoi === source;
+    const champ = 'grid gap-1.5 text-[13px] font-semibold text-slate-700';
+    return (
+      <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); submit(source); }} noValidate>
+        <label htmlFor={`${id}-email`} className="text-[13px] font-semibold text-slate-700">{L(lang, 'Email professionnel', 'Work email')}</label>
+        <div className={`flex flex-col gap-2 ${source === 'bloc' ? 'sm:flex-row' : ''}`}>
+          <input id={`${id}-email`} type="email" inputMode="email" autoComplete="email" required placeholder={L(lang, 'vous@votre-entreprise.fr', 'you@your-company.com')}
+            className={`${inputClass} h-12 w-full min-w-0 ${source === 'bloc' ? 'sm:w-auto sm:flex-1' : ''}`} value={contact.email}
+            aria-invalid={ici && formError ? true : undefined} aria-describedby={ici && formError ? `${id}-erreur` : undefined}
+            onChange={(e) => setContact({ ...contact, email: e.target.value })} />
+          <button type="submit" disabled={envoi}
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-marque px-6 text-[15px] font-semibold text-white transition-colors hover:bg-marque-fonce disabled:opacity-50">
+            {envoi && ici ? L(lang, 'Envoi...', 'Sending...') : L(lang, 'Recevoir le devis et l’audit', 'Get the quote and the audit')}
+          </button>
+        </div>
+        <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} name="website_url" />
+        {ici && formError && <p id={`${id}-erreur`} className="text-sm font-medium text-red-700" role="alert">{formError}</p>}
+        {ici && status === 'error' && (
+          <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            {L(lang, 'L’envoi n’a pas abouti. Réessayez dans un instant, ou écrivez-nous depuis la ', 'Sending failed. Please try again in a moment, or reach us through the ')}
+            <a className="font-semibold underline" href={`/${lang}/contact`}>{L(lang, 'page contact', 'contact page')}</a>.
+          </p>
+        )}
+        {source === 'bloc' && (details ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={champ}>
+              <span>{L(lang, 'Entreprise', 'Company')} <span className="font-normal text-slate-500">{L(lang, '(facultatif)', '(optional)')}</span></span>
+              <input className={`${inputClass} h-11`} autoComplete="organization" value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} />
+            </label>
+            <label className={champ}>
+              <span>{L(lang, 'Site web', 'Website')} <span className="font-normal text-slate-500">{L(lang, '(facultatif, c’est lui qu’on audite)', '(optional, it is what we audit)')}</span></span>
+              <input className={`${inputClass} h-11`} inputMode="url" autoComplete="url" value={audit.website} onChange={(e) => setAudit({ ...audit, website: e.target.value })} />
+            </label>
+          </div>
+        ) : (
+          <button type="button" onClick={() => { setDetails(true); if (tracking) track('calculator_offer_details_open'); }}
+            className="justify-self-start text-[13px] font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-900">
+            {L(lang, 'Ajouter votre entreprise et votre site (facultatif)', 'Add your company and website (optional)')}
+          </button>
+        ))}
+      </form>
+    );
+  };
+
   const renderResults = () => {
     const nb = quote.domains.length;
-    const firstName = contact.name.trim().split(/\s+/)[0];
     const rise = (k: number) => ({ className: 'motion-safe:animate-fade-in-up [animation-fill-mode:both]', style: { animationDelay: `${k * 120}ms` } });
-    const inputCls = `${inputClass} h-11`;
-    const questions: { key: keyof typeof audit; q: string; ph: string }[] = [
-      { key: 'clients', q: L(lang, 'Qui sont vos clients, et comment vous trouvent-ils aujourd’hui ?', 'Who are your customers, and how do they find you today?'), ph: L(lang, 'Ex. : des PME industrielles, surtout par le bouche-à-oreille', 'E.g. industrial SMEs, mostly through word of mouth') },
-      { key: 'works', q: L(lang, 'Qu’est-ce qui marche déjà, et qu’est-ce qui coince ?', 'What already works, and what gets stuck?'), ph: L(lang, 'Ex. : le salon annuel marche, le site ne génère aucun contact', 'E.g. the yearly trade show works, the website brings no leads') },
-      { key: 'priority', q: L(lang, 'Votre priorité pour les trois prochains mois ?', 'Your priority for the next three months?'), ph: L(lang, 'Ex. : 20 rendez-vous qualifiés par mois', 'E.g. 20 qualified meetings a month') }
-    ];
-
     // Un devis sans honoraires mensuels (une formation, une demande créative) : le montant
     // ponctuel passe en grand, sans durée d'engagement qui ne s'appliquerait à rien.
     const ponctuel = quote.beforeDiscount <= 0 && quote.oneOff > 0;
+    const mensuel = quote.beforeDiscount > 0;
+    const minimum = DURATION_CONFIG.options[0].months;
+    const remises = DURATION_CONFIG.options.filter((o) => o.discount);
+    const preuve = choisirPreuve(st, preuves, industrie);
+    const services = L(lang, `${nb} service${nb > 1 ? 's' : ''}`, `${nb} service${nb > 1 ? 's' : ''}`);
+
     const ponctuelCard = (
       <div {...rise(1)} className={`rounded-3xl bg-marque p-6 text-white sm:p-8 ${rise(1).className}`}>
-        <p className="text-sm font-medium text-white/80">{L(lang, 'Votre devis, hors taxes', 'Your quote, excluding VAT')}</p>
+        <p className="text-sm font-medium text-white/80">{L(lang, 'Votre devis', 'Your quote')}</p>
         <p className="mt-2 font-display text-5xl font-extrabold leading-none tabular-nums sm:text-6xl"><CountUp value={quote.oneOff} format={fmt} /></p>
         <p className="mt-2 text-sm text-white/80">{L(lang, 'Une seule fois', 'One-off')}{quote.domains.some((d) => d.lines.some((l) => l.per === 'quote')) ? L(lang, ', plus ce qui est chiffré à la demande', ', plus what is quoted on request') : ''}</p>
       </div>
@@ -958,7 +1168,7 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
       <div {...rise(1)} className={`rounded-3xl bg-marque p-6 text-white sm:p-8 ${rise(1).className}`}>
         <p className="text-sm font-medium text-white/80"><H k="g:monthly" tone="dark">{L(lang, 'Nos honoraires, par mois', 'Our fees, per month')}</H></p>
         <p className="mt-2 font-display text-5xl font-extrabold leading-none tabular-nums sm:text-6xl"><CountUp value={quote.monthly} format={fmt} /></p>
-        <p className="mt-2 text-sm text-white/80">{quote.discountPct ? L(lang, `Remise de ${quote.discountPct}\u00a0% déduite`, `${quote.discountPct}% discount applied`) : L(lang, 'Hors budget média', 'Media budget not included')}</p>
+        <p className="mt-2 text-sm text-white/80">{quote.discountPct ? L(lang, `Remise de ${quote.discountPct} % déduite, hors budget média`, `${quote.discountPct}% discount applied, media budget not included`) : L(lang, 'Hors budget média', 'Media budget not included')}</p>
         <div className="mt-6"><DurationSwitch dark /></div>
       </div>
     );
@@ -975,93 +1185,102 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
         <span className="font-display text-xl font-extrabold tabular-nums text-slate-900">{fmt(quote.totalFees)}</span>
       </p>
     );
+
+    // La création de visuels : proposée, jamais ajoutée d'office (10/12/2026). La case reprend
+    // le niveau choisi s'il y en a un, sinon le premier.
+    const caseVisuels = () => {
+      const q = QUESTION_INDEX['social-creatives'];
+      if (!q) return null;
+      const opts = optionsFor(q, st.answers);
+      const v = st.answers['social-creatives'];
+      const on = typeof v === 'number';
+      const o = (on ? opts.find((x) => x.value === v) : null) ?? opts[0];
+      if (!o || typeof o.value !== 'number') return null;
+      const prix = o.price ?? 0;
+      return (
+        <button type="button" role="checkbox" aria-checked={on} onClick={() => basculerVisuels(o.value as number, prix)}
+          className={`mt-3 flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque ${on ? 'border-marque bg-marque-doux' : 'border-dashed border-slate-300 bg-white hover:border-slate-400'}`}>
+          <span className="mt-0.5"><Mark checked={on} square /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold leading-snug text-slate-900">{on ? L(lang, 'Création de visuels', 'Ad creatives') : L(lang, 'Ajouter la création de visuels', 'Add ad creatives')}, {t(o.label, lang)}</span>
+            <span className="mt-0.5 block text-[12.5px] leading-snug text-slate-500">{o.desc && t(o.desc, lang) ? `${t(o.desc, lang)}. ` : ''}{on ? L(lang, 'Inclus dans le devis.', 'Included in the quote.') : L(lang, 'Proposé, pas inclus.', 'Suggested, not included.')}</span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900">+ {fmtG(prix)}{perLabel('month', lang)}</span>
+        </button>
+      );
+    };
     const serviceCards = (
       <div className="grid gap-3 md:grid-cols-2">
-        {quote.domains.map((dq) => (
-          <div key={dq.domain} className="rounded-2xl border border-slate-200 p-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="font-display text-base font-bold text-slate-900">{domainName(dq.domain, lang)}</p>
-              <span className="text-right text-sm font-semibold tabular-nums text-slate-900">{domainSummary(dq)}</span>
+        {quote.domains.map((dq) => {
+          const social = dq.domain === 'paid-social' && !(dq.discuss || dq.empty);
+          const lignes = social ? dq.lines.filter((l) => l.service !== 'social-creatives') : dq.lines;
+          return (
+            <div key={dq.domain} className="rounded-2xl border border-slate-200 p-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-display text-base font-bold text-slate-900">{domainName(dq.domain, lang)}</p>
+                <span className="text-right text-sm font-semibold tabular-nums text-slate-900">{domainSummary(dq)}</span>
+              </div>
+              {!(dq.discuss || dq.empty) && (
+                <ul className="mt-2.5 space-y-1.5 text-[13.5px] text-slate-600">
+                  {lignes.map((l) => (
+                    <li key={l.label.fr} className="flex justify-between gap-3">
+                      <span className="min-w-0"><H k={l.info}>{t(l.label, lang)}</H>{l.detail && t(l.detail, lang) && <span className="block text-[12px] leading-snug text-slate-500">{t(l.detail, lang)}</span>}</span>
+                      <span className="whitespace-nowrap tabular-nums">{amountText(l.amount, l.per)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {social && status !== 'sent' && caseVisuels()}
+              <button type="button" className="mt-3 text-[13px] font-semibold text-marque underline underline-offset-2" onClick={() => editDomain(dq.domain)}>
+                {dq.discuss || dq.empty ? L(lang, 'Préciser', 'Set it up') : L(lang, 'Modifier', 'Edit')}
+              </button>
             </div>
-            {!(dq.discuss || dq.empty) && (
-              <ul className="mt-2.5 space-y-1.5 text-[13.5px] text-slate-600">
-                {dq.lines.map((l) => (
-                  <li key={l.label.fr} className="flex justify-between gap-3">
-                    <span className="min-w-0"><H k={l.info}>{t(l.label, lang)}</H>{l.detail && t(l.detail, lang) && <span className="block text-[12px] leading-snug text-slate-500">{t(l.detail, lang)}</span>}</span>
-                    <span className="whitespace-nowrap tabular-nums">{amountText(l.amount, l.per)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button type="button" className="mt-3 text-[13px] font-semibold text-marque underline underline-offset-2" onClick={() => editDomain(dq.domain)}>
-              {dq.discuss || dq.empty ? L(lang, 'Préciser', 'Set it up') : L(lang, 'Modifier', 'Edit')}
-            </button>
-          </div>
-        ))}
-      </div>
-    );
-    const auditPanel = status === 'sent' ? (
-      <div className="rounded-3xl bg-slate-900 p-6 text-white sm:p-10">
-        <h3 className="font-display text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl">{L(lang, `Merci ${firstName}, c’est parti`, `Thank you ${firstName}, we’re on it`)}</h3>
-        <p className="mt-3 max-w-2xl text-slate-300">{L(lang, `Le devis arrive dans votre boîte mail dans quelques minutes. On étudie ${contact.company.trim()} de près, et on revient vers vous sous 24 à 48 h.`, `The quote reaches your inbox in a few minutes. We take a close look at ${contact.company.trim()} and get back to you within 24 to 48 hours.`)}</p>
-        <p className="mt-4 max-w-2xl rounded-xl bg-white/10 px-4 py-3 text-[15px] text-white">{avertissementConfirmation(lang === 'fr' ? 'fr' : 'en', 'devis')}</p>
-        {/* Pas de prise de rendez-vous (Paul, 25/09/2026) : le formulaire de contact. */}
-        <a href={`/${lang}/contact`} className="mt-6 inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold text-slate-900">{L(lang, 'Nous contacter', 'Contact us')}</a>
-        {(dryRun || essai) && <p className="mt-5 rounded-xl bg-yellow-50 px-4 py-3 text-sm text-yellow-800">{L(lang, 'Page de test : rien n’a été envoyé. Le contenu de l’envoi est dans la console du navigateur.', 'Test page: nothing was sent. The payload is in the browser console.')}</p>}
-      </div>
-    ) : (
-      <div className="rounded-3xl border border-marque/15 bg-marque-doux/70 p-5 sm:p-8">
-        <h3 className="font-display text-2xl font-extrabold tracking-[-0.025em] text-slate-900 sm:text-3xl">{L(lang, 'Un audit fait pour votre entreprise, en plus du devis', 'An audit built for your business, on top of the quote')}</h3>
-        <p className="mt-2 max-w-2xl text-slate-600">{L(lang, 'Ce devis repose sur nos grilles de prix. Donnez-nous votre site et quelques réponses : on regarde votre entreprise de l’extérieur, vos recherches, vos concurrents, votre tracking, et on vous envoie un audit adapté.', 'This quote is based on our price grid. Share your website and a few answers: we look at your business from the outside, your searches, your competitors, your tracking, and send you a tailored audit.')}</p>
-        <form className="mt-6 grid gap-4" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-[13px] font-semibold text-slate-700">{L(lang, 'Entreprise', 'Company')}
-              <input className={inputCls} autoComplete="organization" value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} />
-            </label>
-            <label className="grid gap-1.5 text-[13px] font-semibold text-slate-700">{L(lang, 'Site web', 'Website')} <span className="-mt-1 text-[12px] font-normal text-slate-500">{L(lang, 'Facultatif, mais c’est lui qu’on audite', 'Optional, but it is what we audit')}</span>
-              <input className={inputCls} inputMode="url" autoComplete="url" value={audit.website} onChange={(e) => setAudit({ ...audit, website: e.target.value })} />
-            </label>
-            <label className="grid gap-1.5 text-[13px] font-semibold text-slate-700">{L(lang, 'Nom', 'Name')}
-              <input className={inputCls} autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} />
-            </label>
-            <label className="grid gap-1.5 text-[13px] font-semibold text-slate-700">{L(lang, 'Email professionnel', 'Work email')}
-              <input type="email" className={inputCls} autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
-            </label>
-          </div>
-          {questions.map((x) => (
-            <label key={x.key} className="block rounded-2xl border border-slate-200 bg-white p-4 transition-colors focus-within:border-marque">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="font-display text-[15px] font-bold text-slate-900">{x.q}</span>
-                <span className="shrink-0 text-xs text-slate-500">{L(lang, 'Facultatif', 'Optional')}</span>
-              </span>
-              <textarea rows={2} placeholder={x.ph} value={audit[x.key]} onChange={(e) => setAudit({ ...audit, [x.key]: e.target.value })}
-                className="mt-2 w-full resize-y border-0 bg-transparent p-0 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0" />
-            </label>
-          ))}
-          <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} name="website_url" />
-          {formError && <p className="text-sm font-medium text-red-700" role="alert">{formError}</p>}
-          {status === 'error' && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
-              {L(lang, 'L’envoi n’a pas abouti. Réessayez dans un instant, ou écrivez-nous depuis la ', 'Sending failed. Please try again in a moment, or reach us through the ')}
-              <a className="font-semibold underline" href={`/${lang}/contact`}>{L(lang, 'page contact', 'contact page')}</a>.
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={status === 'sending'} className="inline-flex h-12 items-center justify-center rounded-full bg-marque px-6 text-[15px] font-semibold text-white transition-colors hover:bg-marque-fonce disabled:opacity-50">
-              {status === 'sending' ? L(lang, 'Envoi...', 'Sending...') : L(lang, 'Recevoir mon devis et mon audit', 'Get my quote and my audit')}
-            </button>
-            <a href={`/${lang}/contact`} className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold text-slate-900 ring-1 ring-slate-200 hover:ring-slate-300">{L(lang, 'Nous contacter', 'Contact us')}</a>
-          </div>
-          <p className="text-xs text-slate-500">{L(lang, 'Sans engagement. Vos réponses servent uniquement à préparer l’audit.', 'No commitment. Your answers are only used to prepare the audit.')}</p>
-        </form>
+          );
+        })}
       </div>
     );
 
-    const steps = [
-      [L(lang, 'Le devis arrive par email', 'The quote lands in your inbox'), L(lang, 'Dans quelques minutes, avec le détail service par service.', 'Within minutes, service by service.')],
-      [L(lang, 'On étudie votre entreprise', 'We study your business'), L(lang, 'Votre site, vos recherches, vos concurrents : l’audit part de là.', 'Your website, your searches, your competitors: the audit starts there.')],
-      [L(lang, 'On en parle ensemble', 'We talk it through'), L(lang, 'Un expert vous rappelle sous 24 à 48 h, sans engagement.', 'An expert calls you within 24 to 48 hours, no commitment.')]
-    ];
+    // L'offre, toujours visible sous le prix : un champ, l'email.
+    const offre = (
+      <div ref={offreRef} className="rounded-3xl border border-marque/15 bg-marque-doux/70 p-5 sm:p-8">
+        {status === 'sent' ? merci() : (
+          <>
+            <h3 className="font-display text-2xl font-extrabold leading-tight tracking-[-0.025em] text-slate-900 sm:text-[28px]">{titreOffre}</h3>
+            <p className="mt-2 max-w-2xl text-[15px] text-slate-600">{L(lang, 'Le devis part par email tout de suite. L’audit flash suit sous 2 jours ouvrés : on regarde de l’extérieur votre site, vos campagnes, vos concurrents et votre tracking.', 'The quote goes out by email straight away. The flash audit follows within 2 working days: we look from the outside at your website, your campaigns, your competitors and your tracking.')}</p>
+            {renderOffreForm('bloc')}
+            <p className="mt-4 text-[13px] text-slate-500">
+              {L(lang, 'Une question avant ? ', 'A question first? ')}
+              <a href={`/${lang}/contact`} onClick={() => { if (tracking) track('calculator_contact_click', { calculator_cta_source: 'offre_bloc' }); }} className="font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900">{L(lang, 'Écrivez-nous', 'Write to us')}</a>
+              {L(lang, ', on vous répond par email.', ', we answer by email.')}
+            </p>
+          </>
+        )}
+      </div>
+    );
+
+    // La preuve : un résultat d'une étude validée, comparable au profil du devis (preuves.ts).
+    const cartepreuve = preuve ? (
+      <aside className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-label={L(lang, `Résultats chez ${preuve.client}`, `Results at ${preuve.client}`)}>
+        <p className="text-[13px] font-semibold text-slate-500">{L(lang, 'Chez un client comparable', 'At a comparable client')}</p>
+        <div className="mt-3 flex items-center gap-3">
+          {preuve.logo && <img src={encodeURI(preuve.logo)} alt="" className="h-8 w-auto max-w-[120px] object-contain" loading="lazy" decoding="async" />}
+          <p className="font-display text-lg font-bold text-slate-900">{preuve.client}</p>
+        </div>
+        <dl className="mt-4 grid gap-3">
+          {preuve.chiffres.map((c) => (
+            <div key={c.valeur}>
+              <dt className="font-display text-3xl font-extrabold tabular-nums text-slate-900">{c.valeur}</dt>
+              <dd className="text-[13.5px] leading-snug text-slate-600">{c.texte}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href={preuve.lien} onClick={() => { if (tracking) track('calculator_proof_click', { calculator_proof: preuve.slug }); }}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-marque hover:underline">
+          {L(lang, `Lire l’étude ${preuve.client}`, `Read the ${preuve.client} case study`)}<IconNext />
+        </a>
+        <p className="mt-2 text-[12px] text-slate-500">{L(lang, 'Leurs résultats, pas une promesse pour les vôtres.', 'Their results, not a promise for yours.')}</p>
+      </aside>
+    ) : null;
 
     return (
       <div ref={rootRef} className="overflow-clip rounded-3xl border border-slate-200 bg-white shadow-soft">
@@ -1080,10 +1299,17 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
             <h2 className="mt-1 font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900 sm:text-[42px] sm:leading-[1.05]">
               {proposalBudget ? L(lang, `Pour environ ${fmtG(proposalBudget)} par mois`, `For about ${fmtG(proposalBudget)} a month`) : L(lang, 'Votre devis est prêt', 'Your quote is ready')}
             </h2>
+            {/* L'engagement réel, écrit avant le prix (10/12/2026) : avant, le haut de page disait
+                « Sans engagement » et le visiteur découvrait les 4 mois sur le devis. */}
             <p className="mt-2 text-slate-600">
-              {quote.beforeDiscount > 0
-                ? L(lang, `${nb} service${nb > 1 ? 's' : ''}, engagement de ${st.duration} mois. Tout reste modifiable, et chaque terme souligné a sa définition.`, `${nb} service${nb > 1 ? 's' : ''}, ${st.duration}-month commitment. Everything can still change, and each underlined term has its definition.`)
-                : L(lang, `${nb} service${nb > 1 ? 's' : ''}. Tout reste modifiable, et chaque terme souligné a sa définition.`, `${nb} service${nb > 1 ? 's' : ''}. Everything can still change, and each underlined term has its definition.`)}
+              {mensuel ? (
+                <>
+                  <strong className="font-semibold text-slate-900">{L(lang, `Engagement de ${minimum} mois minimum`, `${minimum}-month minimum term`)}</strong>
+                  {L(lang,
+                    ` : ${remises.map((o) => `-${o.discount} % si vous choisissez ${o.months} mois`).join(', ')}. ${services}, tout reste modifiable, et chaque terme souligné a sa définition.`,
+                    `: ${remises.map((o) => `${o.discount}% off over ${o.months} months`).join(', ')}. ${services}, everything can still change, and each underlined term has its definition.`)}
+                </>
+              ) : L(lang, `${services}. Tout reste modifiable, et chaque terme souligné a sa définition.`, `${services}. Everything can still change, and each underlined term has its definition.`)}
             </p>
             {status !== 'sent' && (
               <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -1103,25 +1329,30 @@ export default function CalculatorV6({ lang, showEmptyVideoSlots = false, dryRun
             )}
           </section>
           {!ponctuel && <div {...rise(4)}>{totalLine}</div>}
-          <section {...rise(5)}>
+
+          <section {...rise(5)} className={`grid gap-4 ${cartepreuve ? 'lg:grid-cols-[1.6fr_1fr]' : ''} ${rise(5).className}`}>
+            {offre}
+            {cartepreuve}
+          </section>
+
+          <section {...rise(6)}>
             <h3 className="mb-4 font-display text-2xl font-extrabold tracking-[-0.025em] text-slate-900">{L(lang, 'Le détail, service par service', 'Service by service')}</h3>
             {serviceCards}
           </section>
-
-          <section {...rise(6)}>{auditPanel}</section>
-
-          <section {...rise(7)}>
-            <h3 className="mb-4 font-display text-2xl font-extrabold tracking-[-0.025em] text-slate-900">{L(lang, 'Ce qui se passe ensuite', 'What happens next')}</h3>
-            <ol className="grid gap-4 md:grid-cols-3">
-              {steps.map(([title, text], k) => (
-                <li key={title} className="flex gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-900 text-sm font-bold text-white">{k + 1}</span>
-                  <span><span className="block font-semibold text-slate-900">{title}</span><span className="block text-sm text-slate-600">{text}</span></span>
-                </li>
-              ))}
-            </ol>
-          </section>
         </div>
+
+        {popup && (
+          <PanneauOffre lang={lang} titreId={`${moi}-popup-titre`} onClose={fermerPopup}>
+            {status === 'sent' ? merci(`${moi}-popup-titre`) : (
+              <>
+                <p className="mb-1 text-[13px] font-semibold text-slate-500">{L(lang, 'Offert avec votre devis', 'Free with your quote')}</p>
+                <p id={`${moi}-popup-titre`} className="pr-10 font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-slate-900">{titreOffre}</p>
+                <p className="mt-2 text-[14px] text-slate-600">{L(lang, 'Le devis part tout de suite, l’audit flash sous 2 jours ouvrés. Un seul champ : votre email.', 'The quote goes out straight away, the flash audit within 2 working days. One field: your email.')}</p>
+                {renderOffreForm('popup')}
+              </>
+            )}
+          </PanneauOffre>
+        )}
       </div>
     );
   };

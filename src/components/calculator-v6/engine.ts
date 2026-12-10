@@ -578,6 +578,10 @@ export function guidedProposal(industry: string, goal: string, budgetOption: str
       answers[q.id] = once ? (q.service === 'seo-audit' ? 0 : null) : Math.min(lvl, service.levels.length - 1);
     }
   }
+  // La création de visuels (360 € par mois au premier niveau) n'est jamais ajoutée d'office
+  // (10/12/2026) : elle faisait passer une proposition de 1 000 € à 1 360 € par mois. Le
+  // récapitulatif la propose en case à cocher, décochée.
+  if ('social-creatives' in answers) answers['social-creatives'] = null;
   if (priority.includes('google-ads')) answers['ga-budget'] = nearestStep(rec.adBudgets['google-ads'] ?? DEFAULT_BUDGET);
   if (priority.includes('paid-social')) { answers['ps-budget'] = nearestStep(rec.adBudgets['paid-social'] ?? DEFAULT_BUDGET); answers['ps-channels'] = rec.recommendedChannels ?? []; }
   if (priority.includes('tracking-reporting')) {

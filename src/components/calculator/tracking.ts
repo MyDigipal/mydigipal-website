@@ -130,6 +130,20 @@ export function trackAbandon(context: Payload = {}): void {
   });
 }
 
+/**
+ * La tranche du montant affiché en grand sur la page du devis (10/12/2026) : les honoraires par
+ * mois, ou le montant ponctuel d'un devis sans mensuel, dans la devise de l'écran. Sert à lire
+ * dans GA4 si un prix élevé fait fuir (`calculator_amount_band` sur l'étape `lead_form`).
+ */
+export function trancheMontant(montant: number): string {
+  if (montant < 1000) return 'moins_de_1000';
+  if (montant < 2000) return '1000_2000';
+  if (montant < 3000) return '2000_3000';
+  if (montant < 5000) return '3000_5000';
+  if (montant < 10000) return '5000_10000';
+  return 'plus_de_10000';
+}
+
 /** Reinitialise l'etat (utile seulement pour les tests). */
 export function resetTracking(): void {
   maxDepth = 0;

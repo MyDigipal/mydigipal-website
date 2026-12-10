@@ -91,7 +91,10 @@ function nomService(d: QuoteState['domains'][number], st: QuoteState, lang: Lang
 
 /** Le plan du serveur, repassé par le décodeur du calculateur : seules les clés connues restent. */
 function versEtat(p: NonNullable<ReponseServeur['plan']>): QuoteState | null {
-  const brut = { domains: inOrder(p.domains as QuoteState['domains']), answers: p.answers, discuss: {}, duration: p.duration } as QuoteState;
+  // La création de visuels n'entre jamais d'office dans le devis (10/12/2026) : le récapitulatif
+  // du calculateur la propose en case décochée.
+  const answers = p.answers && typeof p.answers === 'object' && 'social-creatives' in p.answers ? { ...p.answers, 'social-creatives': null } : p.answers;
+  const brut = { domains: inOrder(p.domains as QuoteState['domains']), answers, discuss: {}, duration: p.duration } as QuoteState;
   return brut.domains.length ? decodePlan(encodePlan(brut)) : null;
 }
 
@@ -293,7 +296,7 @@ export default function Conseiller({ lang, currency, onClassique, onRemettre }: 
         ) : (
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
             <div className="bg-encre px-5 py-5 text-white">
-              <p className="text-[13px] text-[#b9c7da]">{L(lang, 'Nos honoraires, par mois', 'Our fees, per month')}</p>
+              <p className="text-[13px] text-[#b9c7da]">{L(lang, `Nos honoraires par mois, engagement de ${st.duration} mois`, `Our fees per month, ${st.duration}-month term`)}</p>
               <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
                 <span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em]">{fmt(q.monthly)}</span>
                 {ecart !== 0 && (
@@ -304,7 +307,7 @@ export default function Conseiller({ lang, currency, onClassique, onRemettre }: 
               </div>
               <p className="mt-2 text-[13px] text-[#b9c7da]">
                 {q.oneOff > 0 && <>{L(lang, `+ ${fmt(q.oneOff)} de mise en place, une fois · `, `+ ${fmt(q.oneOff)} one-off setup · `)}</>}
-                {L(lang, `engagement de ${st.duration} mois`, `${st.duration}-month term`)}
+                {L(lang, '4 mois minimum, -5 % sur 6 mois, -10 % sur 12', '4 months minimum, 5% off over 6, 10% off over 12')}
               </p>
             </div>
 

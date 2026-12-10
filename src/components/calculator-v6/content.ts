@@ -77,11 +77,11 @@ export function info(key: string | null | undefined, lang: Lang, currency: Curre
   if (type === 'intro') return {
     title: L(lang, 'Votre devis en quelques questions', 'Your quote in a few questions'),
     text: L(lang, 'Choisissez vos services, répondez à deux à quatre questions par service, et le prix se calcule au fil des réponses.', 'Pick your services, answer two to four questions for each, and the price builds up as you go.'),
-    list: [L(lang, 'Aucun engagement à ce stade', 'No commitment at this stage'), L(lang, 'Survolez un service pour savoir ce qu’il comprend', 'Hover over a service to see what it includes'), L(lang, 'Un expert vous rappelle sous 24 à 48 h', 'An expert gets back to you within 24 to 48 hours')]
+    list: [L(lang, 'Le prix s’affiche au fil des réponses, sans rien demander', 'The price shows up as you answer, nothing asked in return'), L(lang, 'Survolez un service pour savoir ce qu’il comprend', 'Hover over a service to see what it includes'), L(lang, 'Engagement de 4 mois minimum, remise sur 6 et 12 mois', '4-month minimum term, discount over 6 and 12 months')]
   };
   if (type === 'next') return {
     title: L(lang, 'Ce qui se passe ensuite', 'What happens next'),
-    list: [L(lang, 'Vous recevez ce devis par email', 'You receive this quote by email'), L(lang, 'Un expert vous rappelle sous 24 à 48 h', 'An expert calls you back within 24 to 48 hours'), L(lang, 'On ajuste ensemble avant tout engagement', 'We fine-tune it together before any commitment')]
+    list: [L(lang, 'Vous recevez ce devis par email, tout de suite', 'You receive this quote by email, straight away'), L(lang, 'L’audit flash de votre site et de vos campagnes arrive sous 2 jours ouvrés', 'The flash audit of your website and campaigns arrives within 2 working days'), L(lang, 'Une question ? Répondez au mail : on vous répond par email', 'Any question? Reply to the email: we answer by email')]
   };
   if (type === 'dom') {
     const d = a as ServiceDomain;
@@ -232,7 +232,7 @@ export function info(key: string | null | undefined, lang: Lang, currency: Curre
   if (type === 'ajout') return {
     title: L(lang, 'Un seul devis pour tout', 'One quote for everything'),
     text: L(lang, 'Ajoutez les services dont vous avez besoin : ils rejoignent ce devis, que vous pouvez aussi rouvrir et compléter sur le calculateur.', 'Add the services you need: they join this quote, which you can also reopen and complete on the calculator.'),
-    list: [L(lang, 'Un seul envoi, un seul interlocuteur', 'One request, one point of contact'), L(lang, 'Le devis vous suit d’une page à l’autre', 'The quote follows you from page to page'), L(lang, 'Un expert vous rappelle sous 24 à 48 h', 'An expert gets back to you within 24 to 48 hours')]
+    list: [L(lang, 'Un seul envoi, un seul interlocuteur', 'One request, one point of contact'), L(lang, 'Le devis vous suit d’une page à l’autre', 'The quote follows you from page to page'), L(lang, 'Une question ? On vous répond par email', 'Any question? We answer by email')]
   };
   return null;
 }
