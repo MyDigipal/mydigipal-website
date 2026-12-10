@@ -4,7 +4,7 @@ import Icon from '@/components/ui/Icon.astro';
 import AntiSpam from '@/components/ui/AntiSpam.astro';
 import TestimonialMarquee from '@/components/sections/TestimonialMarquee.astro';
 import { languages, type Language } from '@/i18n/config';
-import { EQUIPE, lireAcademy, portrait } from '@/components/accueil/donnees';
+import { EQUIPE, LOGOS, hauteurLogo, lireAcademy, portrait } from '@/components/accueil/donnees';
 import { AVIS_REPLI, noteLocale } from '@/components/academy/data';
 
 export function getStaticPaths() {
@@ -19,10 +19,11 @@ const { lang } = Astro.params as { lang: Language };
 // l'Academy lue au build, instantané en secours). La page écrivait « 339 retours » en dur
 // quand le reste du site en affichait 497 (revue du 10/12/2026).
 const avis = (await lireAcademy(lang)).avis ?? AVIS_REPLI;
-const preuveAvis =
-  lang === 'fr'
-    ? `${noteLocale(avis.note, 'fr')}/10 sur ${avis.nombre} retours de formation`
-    : `${noteLocale(avis.note, 'en')}/10 across ${avis.nombre} training reviews`;
+// L'adresse publique de contact, celle que déclarent déjà le schema.org de BaseLayout
+// (contactPoint) et llms.txt.
+const EMAIL_CONTACT = 'hello@mydigipal.com';
+// Les logos de la preuve, ceux de la maquette A (fichiers de l'accueil).
+const LOGOS_CONTACT = ['genesys', 'quantum', 'bymycar', 'la-poste', 'symbl', 'gwi'];
 
 // Turnstile (Cloudflare), widget invisible du formulaire : clé PUBLIQUE du site (09/12/2026).
 // Vide = pas de widget. La poser AVANT le secret TURNSTILE_SECRET_KEY de l'app academy, qui
@@ -36,28 +37,36 @@ const t = {
       badge: "Reply within 24 hours · Free audit",
       title: "Tell us about your project:",
       titleHighlight: "we'll send back a 24h action plan",
-      subtitle: `+50 clients including Genesys, Quantum Metric, BYmyCAR. ${preuveAvis}.`,
+      subtitle: "+50 clients including Genesys, Quantum Metric, BYmyCAR.",
     },
     form: {
-      name: "Full Name",
+      name: "Name",
       namePlaceholder: "John Doe",
-      email: "Email Address",
+      email: "Work email",
       emailPlaceholder: "john@company.com",
       company: "Company",
       companyPlaceholder: "Your Company",
-      service: "Services Interested In",
+      website: "Website",
+      optional: "Add your company, website or services (optional)",
+      optionalTag: "(optional)",
+      service: "Services you are interested in",
       serviceOptions: ["SEO", "Google Ads", "Paid Social", "ABM", "AI Training", "Content Creation", "Marketing Automation", "Full Strategy", "Other"],
-      message: "Tell us about your project",
+      message: "Your project",
       messagePlaceholder: "What are your goals? What challenges are you facing?",
-      submit: "Send Message",
+      submit: "Send message",
       sending: "Sending...",
       success: "Message sent! We'll get back to you within 24 hours.",
       error: "Something went wrong. Please try again or email us directly.",
     },
     contact: {
-      title: "Get in touch",
-      subtitle: "Your success, our mission",
       locations: "London • Paris • Remote",
+    },
+    preuve: {
+      retours: "across {} training reviews",
+      logos: "Some of our clients",
+    },
+    ecrire: {
+      titre: "Email us",
     },
     values: {
       badge: "OUR VALUES",
@@ -105,18 +114,21 @@ const t = {
       badge: "Réponse sous 24 h · Audit offert",
       title: "Décrivez-nous votre projet,",
       titleHighlight: "on vous renvoie un plan d'action sous 24h",
-      subtitle: `+50 clients dont Genesys, Quantum Metric, BYmyCAR. ${preuveAvis}.`,
+      subtitle: "+50 clients dont Genesys, Quantum Metric, BYmyCAR.",
     },
     form: {
-      name: "Nom Complet",
+      name: "Nom",
       namePlaceholder: "Jean Dupont",
-      email: "Adresse Email",
+      email: "Email professionnel",
       emailPlaceholder: "jean@entreprise.com",
       company: "Entreprise",
       companyPlaceholder: "Votre entreprise",
+      website: "Site web",
+      optional: "Préciser l’entreprise, le site ou les services (facultatif)",
+      optionalTag: "(facultatif)",
       service: "Services souhaités",
       serviceOptions: ["SEO", "Google Ads", "Paid Social", "ABM", "Formation IA", "Création de contenu", "Marketing Automation", "Stratégie complète", "Autre"],
-      message: "Parlez-nous de votre projet",
+      message: "Votre projet",
       messagePlaceholder: "Quels sont vos objectifs ? Quels défis rencontrez-vous ?",
       submit: "Envoyer le message",
       sending: "Envoi en cours...",
@@ -124,9 +136,14 @@ const t = {
       error: "Une erreur est survenue. Réessayez ou contactez-nous directement.",
     },
     contact: {
-      title: "Contactez-nous",
-      subtitle: "Votre succès, notre mission",
       locations: "Londres • Paris • Remote",
+    },
+    preuve: {
+      retours: "sur {} retours de formation",
+      logos: "Quelques-uns de nos clients",
+    },
+    ecrire: {
+      titre: "Nous écrire",
     },
     values: {
       badge: "NOS VALEURS",
@@ -188,35 +205,31 @@ const seo = {
   description={seo.description}
   lang={lang}
 >
-  <!-- Le haut de la page et le formulaire, direction Encre (groupe 4, 30/09/2026) : la brume,
-       la rubrique, le grand titre, le formulaire en carte blanche. ⚠️ Rien n'a changé DANS le
-       formulaire : identifiants, noms des champs, antispam et script d'envoi sont ceux d'avant
-       (lus par le script du bas de page, par BaseLayout pour form_start et form_abandon, et par
-       academy.mydigipal.com/api/site/contact). -->
-  <section class="section-brume relative pt-10 pb-20 sm:pt-14 lg:pt-18 lg:pb-28">
+  <!-- Le haut de la page (maquette A du 10/12/2026, sans prise de rendez-vous) : le bouton
+       d'envoi doit se voir sans défiler à 1280 x 900, et tôt sur téléphone. Trois champs
+       obligatoires (nom, email, projet), le reste replié sous le bouton. Sur ordinateur, le
+       formulaire à droite et la preuve à gauche ; sur téléphone, titre, formulaire, preuve.
+       ⚠️ Les identifiants et les noms des champs n'ont pas changé : ils sont lus par le
+       script du bas de page, par BaseLayout (form_start, form_abandon) et par
+       academy.mydigipal.com/api/site/contact. L'antispam est entier : calcul, champ piège,
+       délai de 3 s, Turnstile quand sa clé sera posée. Le calcul reste la seule barrière
+       visible tant que Turnstile dort : il est passé à côté du bouton, plus au-dessus. -->
+  <section class="section-brume relative pt-8 pb-16 sm:pt-10 lg:pt-12 lg:pb-24">
     <div class="container-custom relative">
-      <div class="mb-12 grid max-w-3xl justify-items-start gap-5 lg:mb-14 lg:gap-6">
-        <p class="rubrique">
-          {t.hero.badge}
-        </p>
-        <h1 class="titre-grand text-encre">
-          {t.hero.title} <span class="text-marque">{t.hero.titleHighlight}</span>
-        </h1>
-        <p class="chapo">
-          {t.hero.subtitle}
-        </p>
-      </div>
+      <div class="contact-grille">
+        <div class="contact-intro grid justify-items-start gap-4">
+          <p class="rubrique">{t.hero.badge}</p>
+          <h1 class="titre-moyen text-encre">
+            {t.hero.title} <span class="text-marque">{t.hero.titleHighlight}</span>
+          </h1>
+          <p class="chapo">{t.hero.subtitle}</p>
+        </div>
 
-      <!-- Contact Form + Info Grid -->
-      <div class="grid lg:grid-cols-5 gap-6 lg:gap-8">
-
-        <!-- Form (3 columns) -->
-        <div class="carte lg:col-span-3 p-6 sm:p-8">
-          <form id="contact-form" class="space-y-6">
-            <!-- 3 OBLIGATOIRES en gros (Nom + Email puis Message) -->
-            <div class="grid md:grid-cols-2 gap-6">
+        <div class="contact-form carte p-5 sm:p-7">
+          <form id="contact-form" class="grid gap-5">
+            <div class="grid gap-5 md:grid-cols-2">
               <div>
-                <label for="name" class="block text-sm font-bold text-slate-900 mb-2">
+                <label for="name" class="mb-1.5 block text-sm font-bold text-slate-900">
                   {t.form.name}
                   <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
@@ -225,12 +238,13 @@ const seo = {
                   id="name"
                   name="name"
                   required
+                  autocomplete="name"
                   placeholder={t.form.namePlaceholder}
-                  class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 transition-all outline-none"
+                  class="w-full rounded-lg border-2 border-slate-300 px-4 py-3 outline-none transition-colors focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15"
                 />
               </div>
               <div>
-                <label for="email" class="block text-sm font-bold text-slate-900 mb-2">
+                <label for="email" class="mb-1.5 block text-sm font-bold text-slate-900">
                   {t.form.email}
                   <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
@@ -239,85 +253,48 @@ const seo = {
                   id="email"
                   name="email"
                   required
+                  autocomplete="email"
                   placeholder={t.form.emailPlaceholder}
-                  class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 transition-all outline-none"
+                  class="w-full rounded-lg border-2 border-slate-300 px-4 py-3 outline-none transition-colors focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15"
                 />
               </div>
             </div>
 
             <div>
-              <label for="message" class="block text-sm font-bold text-slate-900 mb-2">
+              <label for="message" class="mb-1.5 block text-sm font-bold text-slate-900">
                 {t.form.message}
                 <span class="text-red-500" aria-hidden="true">*</span>
               </label>
               <textarea
                 id="message"
                 name="message"
-                rows="4"
+                rows="3"
                 required
                 placeholder={t.form.messagePlaceholder}
-                class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 transition-all outline-none resize-none"
+                class="w-full resize-y rounded-lg border-2 border-slate-300 px-4 py-3 outline-none transition-colors focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15"
               ></textarea>
             </div>
 
-            <!-- Separator + facultatifs collapsed group (progressive disclosure: revealed when user starts typing message) -->
-            <div id="optional-fields-group" class="pt-2 border-t border-dashed border-slate-200 optional-fields-collapsed">
-              <p class="text-xs italic text-slate-500 mb-4 mt-3">
-                {lang === 'fr' ? 'Champs facultatifs ci-dessous - ils nous aident à mieux te répondre.' : 'Optional fields below - they help us reply better.'}
-              </p>
-
-              <div class="grid md:grid-cols-2 gap-6 mb-5">
-                <div>
-                  <label for="company" class="block text-xs font-medium text-slate-500 mb-2">
-                    {t.form.company} <span class="italic font-normal">{lang === 'fr' ? '(facultatif)' : '(optional)'}</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="company"
-                    name="company"
-                    placeholder={t.form.companyPlaceholder}
-                    class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all outline-none text-slate-700"
-                  />
-                </div>
-                <div>
-                  <label for="website" class="block text-xs font-medium text-slate-500 mb-2">
-                    {lang === 'fr' ? 'Site web' : 'Website'} <span class="italic font-normal">{lang === 'fr' ? '(facultatif)' : '(optional)'}</span>
-                  </label>
-                  <input
-                    type="url"
-                    id="website"
-                    name="website"
-                    placeholder="https://"
-                    class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all outline-none text-slate-700"
-                  />
-                </div>
+            <!-- Le bas du formulaire : le calcul à gauche, le bouton à droite. -->
+            <div class="contact-bas">
+              <div class="contact-verif">
+                <AntiSpam lang={lang} formId="contact" />
               </div>
-
-              <!-- Services chips (cliquables, facultatif) -->
-              <div>
-                <label class="block text-xs font-medium text-slate-500 mb-2">
-                  {t.form.service} <span class="italic font-normal">{lang === 'fr' ? '(facultatif)' : '(optional)'}</span>
-                </label>
-                <div class="flex flex-wrap gap-2" id="services-chips">
-                  {t.form.serviceOptions.map((option) => (
-                    <label class="cursor-pointer">
-                      <input
-                        type="checkbox"
-                        name="services"
-                        value={option}
-                        class="peer sr-only"
-                      />
-                      <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-400 peer-checked:bg-primary-500 peer-checked:text-white peer-checked:border-primary-500 transition-all select-none">
-                        {option}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+              <button
+                type="submit"
+                id="submit-btn"
+                data-cta="contact_envoyer"
+                data-cta-emplacement="contact_formulaire"
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-marque px-6 py-3.5 font-semibold text-white transition-colors duration-300 hover:bg-marque-fonce"
+              >
+                <span id="btn-text">{t.form.submit}</span>
+                <Icon name="send" size={20} id="btn-icon" />
+                <svg id="btn-spinner" class="hidden h-5 w-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+              </button>
             </div>
-
-            <!-- Anti-Spam Protection -->
-            <AntiSpam lang={lang} formId="contact" />
             {turnstileSiteKey && (
               <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-appearance="interaction-only" data-language={lang}></div>
             )}
@@ -325,60 +302,116 @@ const seo = {
               <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
             )}
 
-            <!-- Submit Button -->
-            <button
-              type="submit"
-              id="submit-btn"
-              class="w-full py-4 px-6 bg-marque text-white hover:bg-marque-fonce font-semibold rounded-full transition-colors duration-300 active:scale-[0.98] flex items-center justify-center gap-2"
-            >
-              <span id="btn-text">{t.form.submit}</span>
-              <Icon name="send" size={20} id="btn-icon" />
-              <svg id="btn-spinner" class="hidden animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            </button>
-
-            <!-- Status Messages -->
-            <div id="form-success" class="hidden p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-center">
+            <div id="form-success" class="hidden rounded-lg border border-green-200 bg-green-50 p-4 text-center text-green-700">
               {t.form.success}
             </div>
-            <div id="form-error" class="hidden p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-center">
+            <div id="form-error" class="hidden rounded-lg border border-red-200 bg-red-50 p-4 text-center text-red-700">
               {t.form.error}
             </div>
+
+            <!-- Facultatif, replié sous le bouton : l'ouvrir ne déplace jamais le bouton. -->
+            <details id="optional-fields-group" class="contact-facultatif border-t border-dashed border-slate-200 pt-4">
+              <summary class="cursor-pointer text-sm font-semibold text-marque">
+                {t.form.optional}
+              </summary>
+              <div class="mt-4 grid gap-5 md:grid-cols-2">
+                <div>
+                  <label for="company" class="mb-1.5 block text-xs font-medium text-slate-500">
+                    {t.form.company} <span class="font-normal italic">{t.form.optionalTag}</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="company"
+                    name="company"
+                    autocomplete="organization"
+                    placeholder={t.form.companyPlaceholder}
+                    class="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-slate-700 outline-none transition-colors focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                  />
+                </div>
+                <div>
+                  <label for="website" class="mb-1.5 block text-xs font-medium text-slate-500">
+                    {t.form.website} <span class="font-normal italic">{t.form.optionalTag}</span>
+                  </label>
+                  <input
+                    type="url"
+                    id="website"
+                    name="website"
+                    placeholder="https://"
+                    class="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-slate-700 outline-none transition-colors focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                  />
+                </div>
+              </div>
+              <div class="mt-5">
+                <p class="mb-2 block text-xs font-medium text-slate-500">
+                  {t.form.service} <span class="font-normal italic">{t.form.optionalTag}</span>
+                </p>
+                <div class="flex flex-wrap gap-2" id="services-chips">
+                  {t.form.serviceOptions.map((option) => (
+                    <label class="cursor-pointer">
+                      <input type="checkbox" name="services" value={option} class="peer sr-only" />
+                      <span class="inline-flex select-none items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-400 peer-checked:border-primary-500 peer-checked:bg-primary-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500/40">
+                        {option}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </details>
           </form>
         </div>
 
-        <!-- Contact Info (2 columns) -->
-        <div class="lg:col-span-2 space-y-6">
-          <!-- Get in Touch Card -->
-          <div class="carte-encre p-8 text-white">
-            <h2 class="titre-carte text-white mb-2">{t.contact.title}</h2>
-            <p class="text-slate-300 text-sm mb-8">{t.contact.subtitle}</p>
-
-            <div class="space-y-6">
-              <div class="flex items-center gap-4">
-                <div class="text-primary-300">
-                  <Icon name="map-pin" size={24} />
-                </div>
-                <div>
-                  <p class="font-semibold">{t.contact.locations}</p>
-                </div>
-              </div>
-            </div>
+        <div class="contact-aside grid content-start gap-4">
+          <div class="carte-encre p-5 sm:p-6">
+            <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="contact-note-chiffre">{noteLocale(avis.note, lang)}/10</span>
+              <span class="text-sm text-sur-encre-2">{t.preuve.retours.replace('{}', String(avis.nombre))}</span>
+            </p>
+            <ul class="contact-logos mt-4" aria-label={t.preuve.logos}>
+              {LOGOS_CONTACT.map((slug) => (
+                <li>
+                  <img
+                    src={LOGOS[slug].src}
+                    alt={LOGOS[slug].nom}
+                    width={LOGOS[slug].largeur}
+                    height={LOGOS[slug].hauteur}
+                    style={`height:${hauteurLogo(slug, 1100, 14, 26)}px`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <!-- Social Links -->
-          <div class="carte p-6">
-            <p class="text-slate-500 text-sm font-semibold mb-4">{lang === 'fr' ? 'Suivez-nous' : 'Follow us'}</p>
-            <div class="flex gap-4">
-              <a href="https://www.linkedin.com/company/mydigipal/" target="_blank" rel="noopener" class="w-12 h-12 bg-slate-100 text-slate-700 hover:bg-marque hover:text-white rounded-full flex items-center justify-center transition-colors">
-                <Icon name="linkedin" size={24} />
+          <a
+            href={`mailto:${EMAIL_CONTACT}`}
+            class="contact-voie carte flex items-center gap-3 p-4"
+            data-cta="contact_nous_ecrire"
+            data-cta-emplacement="contact_voies"
+          >
+            <span class="contact-voie-icone" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            </span>
+            <span class="grid">
+              <span class="text-sm font-bold text-encre">{t.ecrire.titre}</span>
+              <span class="text-xs text-slate-500">{EMAIL_CONTACT}</span>
+            </span>
+            <svg class="ml-auto text-marque" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+
+          <div class="carte flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+            <span class="inline-flex items-center gap-2 text-sm font-semibold text-encre">
+              <span class="text-marque"><Icon name="map-pin" size={18} /></span>
+              {t.contact.locations}
+            </span>
+            <span class="ml-auto flex gap-2">
+              <a href="https://www.linkedin.com/company/mydigipal/" target="_blank" rel="noopener" aria-label="LinkedIn" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-marque hover:text-white">
+                <Icon name="linkedin" size={20} />
               </a>
-              <a href="https://twitter.com/mydigipal" target="_blank" rel="noopener" class="w-12 h-12 bg-slate-100 text-slate-700 hover:bg-marque hover:text-white rounded-full flex items-center justify-center transition-colors">
-                <Icon name="twitter" size={24} />
+              <a href="https://twitter.com/mydigipal" target="_blank" rel="noopener" aria-label="X (Twitter)" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-marque hover:text-white">
+                <Icon name="twitter" size={20} />
               </a>
-            </div>
+            </span>
           </div>
         </div>
       </div>
@@ -453,27 +486,137 @@ const seo = {
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
-  /* Progressive disclosure: optional fields hidden by default, revealed when user types in message */
-  #optional-fields-group.optional-fields-collapsed {
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
+  /* La grille du haut : sur téléphone titre, formulaire, preuve ; sur ordinateur le
+     formulaire à droite, sur toute la hauteur, titre et preuve à gauche. */
+  .contact-grille {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-areas:
+      'intro'
+      'form'
+      'aside';
+  }
+  .contact-intro { grid-area: intro; }
+  .contact-form { grid-area: form; }
+  .contact-aside { grid-area: aside; }
+  @media (min-width: 1024px) {
+    .contact-grille {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-areas:
+        'intro form'
+        'aside form';
+      grid-template-rows: auto 1fr;
+      column-gap: 2.5rem;
+      row-gap: 1.75rem;
+      align-items: start;
+    }
+  }
+
+  /* Le bas du formulaire : le calcul de sécurité à gauche, le bouton à droite.
+     Sous 640 px, le calcul passe au-dessus et le bouton prend toute la largeur. */
+  .contact-bas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+  .contact-bas button {
+    flex: 1 1 100%;
+  }
+  @media (min-width: 640px) {
+    .contact-bas button {
+      flex: 0 0 auto;
+    }
+  }
+  /* L'antispam lui-même n'est pas touché (AntiSpam.astro) : seule sa mise en page change ici. */
+  .contact-verif :global(.antispam-wrapper > div) {
     margin-top: 0;
-    padding-top: 0;
-    border-top-width: 0;
-    transition: max-height 0.4s ease, opacity 0.3s ease, padding-top 0.3s ease, margin-top 0.3s ease;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
   }
-  #optional-fields-group:not(.optional-fields-collapsed) {
-    max-height: 1200px;
-    opacity: 1;
-    transition: max-height 0.6s ease, opacity 0.5s ease 0.1s, padding-top 0.3s ease, margin-top 0.3s ease;
+  .contact-verif :global(.antispam-wrapper label) {
+    margin-bottom: 0;
+    font-size: 0.8125rem;
+    color: #4b5b6b;
   }
-  @media (prefers-reduced-motion: reduce) {
-    #optional-fields-group { transition: none !important; }
+  .contact-verif :global(.antispam-wrapper input[type='number']) {
+    width: 9.5rem;
+    padding: 0.55rem 0.75rem;
+  }
+  .contact-verif :global(.antispam-wrapper .text-xs) {
+    display: none;
+  }
+  .contact-verif :global(.antispam-wrapper [id^='antispam-error']) {
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+
+  .contact-facultatif summary {
+    list-style: none;
+  }
+  .contact-facultatif summary::-webkit-details-marker {
+    display: none;
+  }
+  .contact-facultatif summary::before {
+    content: '+';
+    display: inline-block;
+    width: 1.1em;
+    font-weight: 700;
+  }
+  .contact-facultatif[open] summary::before {
+    content: '−';
+  }
+
+  .contact-note-chiffre {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+  }
+  .contact-logos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .contact-logos li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.625rem;
+    background: #fff;
+  }
+  .contact-logos img {
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .contact-voie {
+    transition: box-shadow 0.2s ease;
+  }
+  .contact-voie:hover {
+    box-shadow: inset 0 0 0 1px var(--color-marque), 0 18px 40px -28px rgb(11 27 43 / 0.35);
+  }
+  .contact-voie-icone {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: #eaf2fa;
+    color: var(--color-marque);
   }
 </style>
 
-<script define:vars={{ webhookUrl: 'https://academy.mydigipal.com/api/site/contact', pageLang: lang }}>
+<script define:vars={{ webhookUrl: 'https://academy.mydigipal.com/api/site/contact', pageLang: lang, libelleEnvoi: t.form.submit }}>
   const form = document.getElementById('contact-form');
 
   // `?topic=` des liens des pages IA (14/10/2026) : la formation coche « Formation IA ».
@@ -485,20 +628,10 @@ const seo = {
     const libelle = pageLang === 'fr' ? 'Formation IA' : 'AI Training';
     const puce = form.querySelector('input[name="services"][value="' + libelle + '"]');
     if (puce) puce.checked = true;
+    // La puce cochée doit se voir : on ouvre le repli des champs facultatifs.
+    const repli = document.getElementById('optional-fields-group');
+    if (puce && repli) repli.open = true;
   })();
-  const messageField = document.getElementById('message');
-  const optionalGroup = document.getElementById('optional-fields-group');
-
-  // Progressive disclosure: reveal optional fields when user starts typing in message
-  if (messageField && optionalGroup) {
-    messageField.addEventListener('input', function reveal() {
-      if (messageField.value.trim().length > 0) {
-        optionalGroup.classList.remove('optional-fields-collapsed');
-        messageField.removeEventListener('input', reveal);
-      }
-    });
-  }
-
   const submitBtn = document.getElementById('submit-btn');
   const btnText = document.getElementById('btn-text');
   const btnIcon = document.getElementById('btn-icon');
@@ -682,7 +815,7 @@ const seo = {
       errorMsg?.classList.remove('hidden');
     } finally {
       // Reset button state
-      btnText.textContent = pageLang === 'fr' ? 'Envoyer le Message' : 'Send Message';
+      btnText.textContent = libelleEnvoi;
       btnIcon?.classList.remove('hidden');
       btnSpinner?.classList.add('hidden');
       submitBtn.disabled = false;
