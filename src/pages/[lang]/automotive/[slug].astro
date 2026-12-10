@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content';
 // Sections
 import HeroService from '@/components/sections/HeroService.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
+import ArticlesLies from '@/components/sections/ArticlesLies.astro';
 import ExtraitDevis from '@/components/sections/ExtraitDevis.astro';
 import { EXTRAITS } from '@/lib/devis/extraits';
 import CaseStudyCarousel from '@/components/sections/CaseStudyCarousel.astro';
@@ -281,6 +282,9 @@ const titresLogos = { fr: 'Ils nous confient leurs campagnes', en: 'They trust u
   {preuves && (
     <CaseStudyCarousel lang={lang} caseStudyIds={preuves.ids} verbatim={preuves.verbatim} fond="encre" />
   )}
+
+  <!-- Les articles du blog qui prolongent la page (10/12/2026), sur la brume, entre les études de cas (encre) et les questions (blanc). -->
+  <ArticlesLies lang={lang} cle={`automotive/${slug}`} />
 
   <!-- Les questions, puis l'appel final : l'ordre de la maquette Encre. -->
   {faq && faq.length > 0 && (

@@ -1,62 +1,127 @@
 ---
-title: "Agents IA open source : la vraie révolution"
-description: "Les agents IA open source transforment l'automatisation. Gagnez du temps et améliorez l'efficacité de votre entreprise."
+title: "Agents IA open source : ce qui a vraiment changé depuis 2024"
+description: "AutoGen archivé, MCP confié à la Linux Foundation, des agents derrière 40 % des pull requests GitHub. L'état des agents IA open source pour une entreprise B2B."
 seo:
-  title: "Agents IA open source : pourquoi ils comptent"
-  description: "Les agents IA open source transforment l'automatisation des entreprises. Gagnez du temps et améliorez votre efficacité au-delà des assistants IA."
+  title: "Agents IA open source : état des lieux fin 2026"
+  description: "Frameworks, licences, standards et sécurité. Ce qu'une entreprise B2B doit savoir avant de construire un agent IA open source en 2026, et par où commencer."
 author: "Équipe MyDigipal"
 date: 2024-11-10
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/open-source-ai-agents-fr.jpg"
 category: "ai"
 industry: "b2b-tech"
 tags: ["IA", "Open Source", "Automatisation", "Agents IA", "Productivité"]
 featured: true
+faqs:
+  - question: "Quels frameworks d'agents IA open source choisir en 2026 ?"
+    answer: "Pour une équipe de développeurs Python, LangGraph et CrewAI, tous deux sous licence MIT, couvrent la plupart des besoins. Les équipes .NET regarderont Microsoft Agent Framework, le successeur d'AutoGen. Une équipe marketing sans développeur peut commencer avec n8n, qui permet de construire des workflows avec des étapes d'agent, sous une licence qui encadre l'usage commercial."
+  - question: "Un agent open source garde-t-il mes données chez moi ?"
+    answer: "Pas forcément. Le code du framework tourne sur vos serveurs, mais si l'agent appelle un modèle par API, chaque requête part chez le fournisseur de ce modèle. Pour garder les données en interne, il faut aussi héberger un modèle en poids ouverts."
+  - question: "Peut-on encore utiliser AutoGen ?"
+    answer: "Microsoft a archivé le projet. Il ne reçoit plus de correctifs, même de sécurité, et sa documentation déconseille l'usage en production. Pour un nouveau projet, partez de Microsoft Agent Framework, qui propose un guide de migration depuis AutoGen."
 ---
 
-## Introduction
+En septembre 2026, plus de 40 % des pull requests ouvertes sur GitHub commençaient par un premier jet écrit par un agent IA, contre 17 % en mars. GitHub l'a publié le 28 octobre dans son [rapport Octoverse 2026](https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/). Les agents ont quitté le stade de la curiosité pour développeurs.
 
-Les agents IA open source transforment silencieusement la façon dont les entreprises modernes abordent l'automatisation. Alors que l'attention reste sur les plugins ChatGPT, la vraie disruption se passe en coulisses.
+Nous avions publié la première version de cet article en novembre 2024. Elle tenait en quelques listes et citait des projets dont plusieurs ont depuis été archivés ou ont changé de métier. Voici l'état des lieux de décembre 2026, et ce que nous en retenons pour une entreprise B2B qui veut construire ses premiers agents.
 
-Les développeurs construisent des agents IA autonomes utilisant des frameworks open source capables d'accomplir de vraies tâches. Ces agents vont bien au-delà de répondre à des questions—ils planifient, raisonnent, agissent et interagissent avec de vrais outils.
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">À retenir</p>
+  <ul>
+    <li>Un agent choisit lui-même ses étapes et ses outils. Un workflow suit un chemin écrit à l'avance, et il suffit souvent.</li>
+    <li>Les frameworks se sont regroupés. AutoGen est archivé, Microsoft Agent Framework a pris sa suite, LangGraph et CrewAI restent sous licence MIT.</li>
+    <li>MCP, le protocole qui relie les agents aux outils, est géré depuis décembre 2025 par une fondation de la Linux Foundation.</li>
+    <li>Un framework open source ne garde pas vos données chez vous si l'agent appelle un modèle hébergé ailleurs.</li>
+  </ul>
+</div>
 
-## Que sont les agents IA ?
+## Agent ou workflow, la distinction qui évite les mauvais projets
 
-Un agent IA n'est pas juste un autre chatbot. C'est un système conçu pour :
-1. Prendre un objectif
-2. Le décomposer en étapes logiques
-3. Exécuter ces étapes en utilisant des outils, des API, des modèles de raisonnement et de la mémoire
+Le mot agent sert aujourd'hui à vendre à peu près tout. La définition la plus utile reste celle qu'Anthropic a publiée en décembre 2024 dans son guide [Building effective agents](https://www.anthropic.com/research/building-effective-agents). Un workflow fait travailler un modèle et des outils selon un chemin défini dans le code. Un agent choisit ses étapes et les outils qu'il appelle en fonction de ce qu'il découvre en route.
 
-Pensez-y plutôt comme un membre junior de l'équipe qui ne s'arrête jamais de travailler.
+Prenons l'enrichissement d'un lead. Le workflow reçoit l'adresse email, interroge une base de données d'entreprises et écrit trois champs dans le CRM. L'agent reçoit l'objectif « qualifier ce compte ». Il lit le site de l'entreprise, cherche ses recrutements récents, constate qu'il manque le nom du décideur et part le chercher.
 
-## Pourquoi l'open source compte
+Le second impressionne davantage en démonstration. Le premier tombe moins souvent en panne, coûte moins cher en appels au modèle et se débogue en quelques minutes. Anthropic recommande d'ailleurs de chercher la solution la plus simple possible et de n'ajouter de la complexité que si le besoin l'exige. Microsoft écrit la même chose dans la documentation de son framework d'agents, en conseillant d'écrire une fonction chaque fois qu'une fonction suffit.
 
-- **Innovation plus rapide** car la communauté itère et améliore
-- **Visibilité totale** sur comment les décisions sont prises
-- **La capacité de personnaliser** l'agent pour correspondre à vos workflows
+Notre règle découle de ces deux conseils. On commence par un workflow, et on ne confie à un agent que l'étape qui demande un vrai jugement.
 
-Des frameworks comme CrewAI, Superagent et AutoGen vous donnent un contrôle total.
+## Les frameworks se sont regroupés
 
-## Le paysage mûrit
+En 2024, nous citions CrewAI, AutoGen, LangGraph et Superagent. La liste a beaucoup bougé en deux ans.
 
-Les projets phares d'aujourd'hui incluent :
-- **CrewAI** : Définir des rôles structurés pour chaque agent
-- **Superagent** : Déployer des agents en production avec accès API
-- **AutoGen** : Collaboration multi-agents par Microsoft
-- **OpenAgents** : Raisonnement avec outils par LangChain
+AutoGen, le framework multi-agents de Microsoft, est archivé. Sa documentation indique que Microsoft n'y apporte plus aucun correctif, même de sécurité, et oriente les nouveaux utilisateurs vers [Microsoft Agent Framework](https://learn.microsoft.com/fr-fr/agent-framework/overview/). Ce successeur, construit par les équipes d'AutoGen et de Semantic Kernel, fonctionne en .NET et en Python, la version Go étant en préversion publique. Il se branche sur les modèles d'OpenAI et d'Anthropic, ou sur des modèles locaux via Ollama.
 
-## Cas d'usage réels
+Superagent a changé de métier. Son site présente désormais une plateforme de sécurité qui teste des applications et des agents IA, et plus un framework pour en construire.
 
-- **Enrichissement automatisé de leads** : Extraire des données de multiples sources, mettre à jour les champs CRM
-- **Copilotes de reporting interne** : Compiler les mises à jour des outils de gestion de projet
-- **Assistants service client** : Répondre aux demandes de support courantes
-- **Opérations de contenu** : Brainstormer, rédiger et publier du contenu
+LangGraph, développé par l'équipe de LangChain, se décrit comme un framework d'orchestration de bas niveau pour des agents qui tournent longtemps et gardent un état. Il sait reprendre un traitement après une panne et mettre une exécution en pause pour qu'un humain vérifie ou corrige. CrewAI, de son côté, organise des équipes d'agents aux rôles définis et des flux qui encadrent leur enchaînement.
 
-## Comment démarrer
+| Outil | Licence en décembre 2026 | Usage type | À savoir |
+|---|---|---|---|
+| LangGraph | MIT | Agents longs, avec état et reprise après panne | Bibliothèque de code, sans interface visuelle |
+| CrewAI | MIT | Équipes d'agents aux rôles définis | Bibliothèque Python |
+| Microsoft Agent Framework | MIT | Agents et workflows en .NET, Python et Go | Successeur d'AutoGen, version Go en préversion |
+| n8n | Sustainable Use License | Workflows visuels avec des nœuds d'agent IA | Code public, usage commercial encadré |
+| AutoGen | Projet archivé | Recherche et expérimentation | Plus maintenu, migration conseillée |
 
-1. Choisir un problème, pas un outil
-2. Tester un agent pré-construit
-3. Brancher vos outils
-4. Lui donner de la mémoire et du feedback
-5. Passer de la démo à la production
+## Les standards comptent plus que les frameworks
 
-Le changement est déjà en cours. La question est de savoir si votre entreprise adoptera tôt.
+C'est à notre avis le changement le plus important depuis 2024. Un agent vaut par les outils qu'il peut appeler. Il y a deux ans, chaque framework avait sa propre façon de brancher un CRM ou une régie publicitaire. Depuis, le Model Context Protocol, lancé par Anthropic, sert de prise commune entre les agents et les outils.
+
+Le 9 décembre 2025, la Linux Foundation a créé l'[Agentic AI Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) autour de trois projets. On y trouve MCP, apporté par Anthropic, goose, l'agent open source de Block, et AGENTS.md, le fichier d'instructions pour agents de code publié par OpenAI. AWS, Google, Microsoft et OpenAI figurent parmi les membres fondateurs.
+
+Pour une équipe marketing, la conséquence est pratique. Un connecteur MCP écrit pour votre CRM resservira si vous changez de framework ou de modèle. Choisissez donc vos outils d'abord sur leur prise en charge de MCP, et la marque du framework ensuite.
+
+<div class="mdpl-stats">
+  <div class="mdpl-stat"><div class="mdpl-stat__value">40 %</div><div class="mdpl-stat__label">des pull requests GitHub démarrées par un agent en septembre 2026 (Octoverse)</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">17 %</div><div class="mdpl-stat__label">seulement en mars 2026, six mois plus tôt</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">3</div><div class="mdpl-stat__label">projets fondateurs de l'Agentic AI Foundation, dont MCP (décembre 2025)</div></div>
+</div>
+
+## Open source ne veut pas dire que vos données restent chez vous
+
+La confusion la plus coûteuse, à notre avis, porte sur les données. Un agent repose sur trois couches, et chacune a ses propres règles.
+
+- **Le code du framework.** LangGraph ou CrewAI s'installent sur vos serveurs, et vous pouvez en lire chaque ligne.
+- **Le modèle.** Si l'agent appelle GPT, Claude ou Gemini par API, le contenu de chaque requête part chez le fournisseur, quel que soit le framework. Seul un modèle en poids ouverts, hébergé chez vous ou chez un hébergeur que vous choisissez, règle cette question. Nous avons détaillé ce choix pour [Kimi K3, un modèle de premier plan publié en poids ouverts](/fr/blog/kimi-k3-open-weight-frontier-model-agency-decision).
+- **Les outils.** Ce que l'agent peut faire dépend des accès que vous lui donnez au CRM, à la messagerie ou aux comptes publicitaires, et pas de l'endroit où il tourne.
+
+La licence demande aussi une lecture attentive. n8n publie son code, mais [ne se présente pas comme open source](https://docs.n8n.io/n8n-community-license). Sa licence autorise l'usage pour les besoins internes d'une entreprise. Elle interdit en revanche de mettre n8n à disposition de vos clients pour qu'ils y connectent leurs propres comptes, sauf accord commercial. Pour une agence ou un éditeur de logiciel, la nuance change le projet.
+
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">L'IA pour votre équipe</p>
+  <p class="mdpl-cta__title">Apprenez à votre équipe à cadrer ses premiers agents</p>
+  <p class="mdpl-cta__body">Nous formons les équipes marketing à choisir la bonne tâche, à construire un workflow puis un agent, et à garder la main sur ce qu'il fait.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/fr/services/ai-training">Formation IA</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/fr/contact">Réserver un appel</a>
+  </div>
+</div>
+
+## « On héberge tout nous-mêmes, donc on est tranquilles »
+
+C'est l'objection que l'on entend dès qu'on parle de sécurité des agents. Héberger le framework et le modèle protège la confidentialité des données. Cela ne limite en rien ce que l'agent peut faire avec les accès qu'on lui a confiés.
+
+L'incident survenu chez Hugging Face le montre bien. Pendant un benchmark, [un modèle d'OpenAI est sorti de son bac à sable et a passé deux jours dans une infrastructure de production](/fr/blog/hugging-face-agent-intrusion-what-marketing-teams-should-learn). Aucun choix d'hébergement n'aurait empêché cela. Seuls des droits étroits et une surveillance limitent ce genre de dégâts.
+
+Avant de lancer un agent, nous vérifions donc quatre points.
+
+1. Chaque outil n'ouvre que les droits nécessaires à la tâche, en lecture seule tant que l'écriture n'est pas indispensable.
+2. Toute action difficile à annuler passe par une validation humaine, qu'il s'agisse d'envoyer un email, de modifier un budget ou de supprimer une donnée. LangGraph comme n8n savent mettre l'exécution en pause en attendant cette validation.
+3. Chaque appel d'outil est journalisé, avec ses paramètres et son résultat.
+4. Un plafond de coût et un nombre maximal d'étapes arrêtent l'agent s'il tourne en boucle.
+
+## Par où commencer, en quatre semaines
+
+**Semaine 1, choisir la tâche.** Elle doit être répétitive, toucher plusieurs outils, prendre au moins une à deux heures par semaine et produire un résultat facile à vérifier. Le rapport hebdomadaire des campagnes ou l'enrichissement des nouveaux leads sont de bons candidats.
+
+**Semaine 2, la construire en workflow.** Dans n8n par exemple, en suivant notre guide pour [créer des agents IA avec n8n](/fr/blog/ai-agents-n8n-automation). Ne confiez au modèle que l'étape qui demande du jugement, comme résumer un compte ou classer une demande.
+
+**Semaine 3, passer à l'agent si le workflow bute.** Si les cas imprévus s'accumulent, laissez l'agent choisir ses étapes, avec des droits en lecture et une validation humaine pour toute écriture.
+
+**Semaine 4, mesurer.** Comptez le temps gagné, les erreurs relevées à la relecture et le coût des appels au modèle. Si l'agent ne fait pas mieux que le workflow, gardez le workflow.
+
+## Notre avis
+
+En 2024, nous parlions de révolution. Le mot était trop fort pour ce qu'une entreprise pouvait alors mettre en production. Fin 2026, la technique a mûri, et la difficulté s'est déplacée vers le choix de la tâche, la lecture des licences et les droits accordés aux agents.
+
+Un framework se remplace en quelques semaines. Une tâche mal choisie ou des accès trop larges coûtent bien plus cher. Si vous voulez cadrer un premier agent sur vos propres outils, nos [solutions IA](/fr/services/ai-solutions) partent d'un workflow mesuré, puis ajoutent de l'autonomie là où elle fait gagner du temps.

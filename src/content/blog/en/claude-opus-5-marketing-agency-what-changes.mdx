@@ -3,6 +3,7 @@ title: "Claude Opus 5: what a million tokens actually changes for an agency"
 description: "Opus 5 landed on 24 July with a one million token context window. What that changes in daily agency work, and where the cost per token becomes the limit."
 author: "MyDigipal Team"
 date: 2026-07-25
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/claude-opus-5-marketing-agency-what-changes-en.jpg"
 category: "ai"
 industry: "general"
@@ -21,7 +22,7 @@ faqs:
     answer: "No, and this is the common mistake. A large window lets you skip some retrieval engineering, but feeding a model contradictory exports from three systems produces a confident answer built on whichever version it weighted most. Clean inputs still decide output quality."
 ---
 
-Anthropic released Claude Opus 5 on 24 July. One million tokens of context, up to 128,000 tokens of output, at 5 dollars per million input and 25 per million output.
+Anthropic [released Claude Opus 5 on 24 July](https://claude.com/changelog/claude-opus-5). One million tokens of context, up to 128,000 tokens of output, at 5 dollars per million input and 25 per million output.
 
 The interesting number is the context window, and not for the reason people usually give.
 
@@ -43,7 +44,7 @@ Optional, not obsolete. Retrieval still wins on cost at scale, and it still wins
 
 At 5 dollars per million input tokens, filling the full window once costs about 5 dollars. That sounds trivial until you do it in a loop.
 
-An agent that re-reads the full context on every step of a ten-step workflow spends 50 dollars on input alone, for one run, for one client. Multiply by an account list and a daily cadence, and the model that felt cheap becomes the largest line in your tooling budget.
+An agent that re-reads the full context on every step of a ten-step workflow spends 50 dollars on input alone, for one run, for one client, unless you use prompt caching, which [bills cached reads at a tenth of the input price](https://platform.claude.com/docs/en/about-claude/pricing). Multiply by an account list and a daily cadence, and the model that felt cheap becomes the largest line in your tooling budget.
 
 This is the practical constraint that replaces the old one. We used to design around context limits. Now we design around context economics. The discipline is the same: put in what the task needs, not everything you have.
 
@@ -110,4 +111,4 @@ We covered this when [Opus 4.8 introduced dynamic workflows](/en/blog/claude-opu
 
 If you are wiring models into workflows that touch client data or ad spend, the [security controls we described in June](/en/blog/ai-agent-security-marketing-stack-anthropic-report) matter more at this capability level, not less.
 
-**Sources:** [Claude Opus 5 versus Fable 5, benchmarks and pricing](https://www.datacamp.com/blog/claude-opus-5-vs-claude-fable-5) - [Claude Opus 5 benchmarks, pricing and guide](https://coursiv.io/blog/claude-opus-5) - [Anthropic Claude model release timeline](https://www.scriptbyai.com/anthropic-claude-timeline/)
+**Sources:** [Anthropic, Claude Opus 5 release note](https://claude.com/changelog/claude-opus-5) - [Anthropic, API pricing](https://platform.claude.com/docs/en/about-claude/pricing)

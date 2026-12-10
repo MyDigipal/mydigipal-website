@@ -30,6 +30,7 @@ import TrainingAgenda from '@/components/sections/TrainingAgenda.astro';
 import PreuvesFormation from '@/components/formation/PreuvesFormation.astro';
 import ServiceFAQ from '@/components/sections/ServiceFAQ.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
+import ArticlesLies from '@/components/sections/ArticlesLies.astro';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'fr' } }, { params: { lang: 'en' } }];
@@ -119,6 +120,8 @@ const finale = lang === 'fr'
   <ApresFormation lang={lang} />                       <!-- encre : ce qu'ils en font le lendemain -->
   <TrainingUseCases lang={lang} fond="blanc" premiers={['bar-chart']} />
   <PreuvesFormation lang={lang} note={faits.note} retours={faits.retours} />  <!-- encre -->
+  <!-- Les articles du blog qui prolongent la page (10/12/2026), sur la brume, entre les preuves (encre) et l'Academy (blanc). -->
+  <ArticlesLies lang={lang} cle="services/ai-training" />
   <TarifsFormation client:load partie="academy"
     lang={lang}
     academyTtc={academyTtc}
