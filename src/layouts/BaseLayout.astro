@@ -600,6 +600,113 @@ const canonical = canonicalURL || Astro.url.href;
       })();
     </script>
 
+    <!-- Les clics sur les boutons d'action et la lecture des vidéos (10/12/2026).
+         cta_click : un libellé stable (`data-cta`, sinon le texte visible) et un emplacement
+         (`data-cta-emplacement` sur l'élément ou un parent, sinon l'en-tête, le pied, la section
+         par son id ou le titre qui la nomme, sinon son rang).
+         La balise GTM « GA4 - Event - CTA Click » écoutait tous les liens (déclencheur Click,
+         sans emplacement) : elle doit passer sur cet événement, sinon rien n'arrive dans GA4.
+         video_start, video_progress (50 %), video_complete : les noms recommandés par GA4,
+         pour les <video> du site (la mesure améliorée de GA4 ne suit que YouTube). Une vidéo
+         décorative (muette, en lecture automatique ou en boucle) n'est pas comptée. -->
+    <script is:inline>
+      (function() {
+        function pousser(nom, donnees) {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push(Object.assign({ event: nom }, donnees));
+        }
+        function texteDe(el) {
+          var t = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!t) t = el.getAttribute('aria-label') || el.getAttribute('title') || '';
+          if (!t) {
+            var img = el.querySelector('img[alt]');
+            if (img) t = img.getAttribute('alt') || '';
+          }
+          return t.slice(0, 100);
+        }
+        function emplacementDe(el) {
+          var marque = el.closest('[data-cta-emplacement]');
+          if (marque) return marque.getAttribute('data-cta-emplacement');
+          if (el.closest('header')) return 'entete';
+          if (el.closest('footer')) return 'pied';
+          if (el.closest('nav')) return 'navigation';
+          var section = el.closest('section');
+          if (section) {
+            if (section.id) return section.id;
+            // « portes-titre » → « portes » : le titre qui nomme la section.
+            var titre = section.getAttribute('aria-labelledby');
+            if (titre) return titre.replace(/-titre$/, '');
+            var toutes = Array.prototype.slice.call(document.querySelectorAll('main section, body > section'));
+            var rang = toutes.indexOf(section);
+            if (rang >= 0) return 'section_' + (rang + 1);
+          }
+          return 'page';
+        }
+        var BOUTONS = '[data-cta], a.pilule, a.bouton-plein, a.bouton, a.btn, a.bg-marque';
+        document.addEventListener('click', function(e) {
+          var cible = e.target && e.target.closest ? e.target.closest(BOUTONS) : null;
+          if (!cible || !cible.closest('a[href], button, [data-cta]')) return;
+          var texte = texteDe(cible);
+          pousser('cta_click', {
+            cta_label: cible.getAttribute('data-cta') || texte || '(sans texte)',
+            cta_text: texte,
+            cta_placement: emplacementDe(cible),
+            link_url: cible.href || ''
+          });
+        }, true);
+
+        var vues = new WeakMap();
+        function decorative(v) {
+          if (v.hasAttribute('data-video-suivi')) return false;
+          return v.muted && (v.autoplay || v.loop);
+        }
+        function infosVideo(v, pourcent) {
+          var source = v.currentSrc || v.getAttribute('src') || '';
+          var titre = v.getAttribute('data-video-titre') || v.getAttribute('title') || v.getAttribute('aria-label') || '';
+          if (!titre) {
+            var legende = v.closest('figure') && v.closest('figure').querySelector('figcaption');
+            if (legende) titre = (legende.textContent || '').replace(/\s+/g, ' ').trim();
+          }
+          if (!titre) titre = source.split('/').pop().split('?')[0];
+          return {
+            video_title: titre.slice(0, 100),
+            video_url: source.split('?')[0],
+            video_provider: 'site',
+            video_percent: pourcent,
+            video_duration: isFinite(v.duration) ? Math.round(v.duration) : undefined,
+            video_current_time: Math.round(v.currentTime || 0)
+          };
+        }
+        document.addEventListener('play', function(e) {
+          var v = e.target;
+          if (!v || v.tagName !== 'VIDEO' || decorative(v)) return;
+          var etat = vues.get(v) || {};
+          if (etat.debut) return;
+          etat.debut = true;
+          vues.set(v, etat);
+          pousser('video_start', infosVideo(v, 0));
+        }, true);
+        document.addEventListener('timeupdate', function(e) {
+          var v = e.target;
+          if (!v || v.tagName !== 'VIDEO' || !isFinite(v.duration) || v.duration <= 0) return;
+          var etat = vues.get(v);
+          if (!etat || !etat.debut || etat.moitie) return;
+          if (v.currentTime / v.duration >= 0.5) {
+            etat.moitie = true;
+            pousser('video_progress', infosVideo(v, 50));
+          }
+        }, true);
+        document.addEventListener('ended', function(e) {
+          var v = e.target;
+          if (!v || v.tagName !== 'VIDEO') return;
+          var etat = vues.get(v);
+          if (!etat || !etat.debut || etat.fin) return;
+          etat.fin = true;
+          pousser('video_complete', infosVideo(v, 100));
+        }, true);
+      })();
+    </script>
+
     <!-- Phone and Email Click Tracking -->
     <script is:inline>
       (function() {

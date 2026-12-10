@@ -29,7 +29,7 @@ import EstimateurAuto from '@/components/etudes/EstimateurAuto.astro';
 import { railParcours } from '@/components/motion/donnees-automobile';
 import { mesurerLogos } from '@/lib/logos-mesures';
 import { GROUPES } from '@/data/etudes-classement';
-import { LOGOS, enLettres, portrait } from '@/components/accueil/donnees';
+import { EQUIPE, LOGOS, enLettres, portrait } from '@/components/accueil/donnees';
 
 export function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({ params: { lang } }));
@@ -37,6 +37,12 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: Language };
 const fr = lang === 'fr';
+// Une personne de l'équipe telle que l'accueil la présente : nom accentué, intitulé de poste.
+const membre = (slug: string) => {
+  const m = EQUIPE.find((e) => e.slug === slug);
+  if (!m) throw new Error(`Automobile : « ${slug} » absent de EQUIPE (components/accueil/donnees.ts)`);
+  return { nom: m.nom, photo: portrait(slug), role: m.role[lang] };
+};
 const L = fr ? 'fr' : 'en';
 
 /* ------------------------------------------------------------ les fiches */
@@ -374,24 +380,26 @@ const methode = {
     : 'The same people from the audit to the monthly review, reports you can read without us, and every manufacturer’s rules respected.',
   temps: fr
     ? [
-        { quand: 'Avant de commencer', titre: 'L’audit offert', texte: 'Nous regardons vos annonces Google, Facebook et Instagram, votre site et votre stock, et nous vous montrons ce que nous changerions. Sans engagement.' },
+        { quand: 'Avant de commencer', titre: 'L’audit offert', texte: 'Nous regardons vos annonces Google, Facebook et Instagram, votre site et votre stock, et nous vous montrons ce que nous changerions. Il ne vous engage à rien.' },
         { quand: 'Les premières semaines', titre: 'Le lancement', texte: 'Comptes rangés par marque et par concession, conversions vérifiées, stock relié aux annonces, formulaires reliés à vos équipes.' },
         { quand: 'Chaque mois', titre: 'Le point mensuel', texte: 'Ce qui a marché, ce qu’on arrête, et où va le budget le mois suivant, avec les mêmes interlocuteurs qu’à l’audit.' },
         { quand: 'Chaque matin', titre: 'Le rapport relié au CRM', texte: 'Dépense, contacts et ventes sur un seul écran, par marque et par concession, à lire sans nous.' },
       ]
     : [
-        { quand: 'Before we start', titre: 'The free audit', texte: 'We look at your Google, Facebook and Instagram ads, your website and your stock, and show you what we would change. No commitment.' },
+        { quand: 'Before we start', titre: 'The free audit', texte: 'We look at your Google, Facebook and Instagram ads, your website and your stock, and show you what we would change. It commits you to nothing.' },
         { quand: 'The first weeks', titre: 'The launch', texte: 'Accounts organised by brand and by dealership, conversions checked, stock connected to the ads, forms connected to your teams.' },
         { quand: 'Every month', titre: 'The monthly review', texte: 'What worked, what we stop, and where the budget goes next month, with the same people as at the audit.' },
         { quand: 'Every morning', titre: 'The report tied to your CRM', texte: 'Spend, leads and sales on one screen, by brand and by dealership, readable without us.' },
       ],
   equipeTitre: fr ? 'Les personnes qui pilotent vos campagnes' : 'The people who run your campaigns',
   equipe: [
-    { nom: 'Jordan Langlois', photo: portrait('jordan-langlois'), role: fr ? 'Responsable marketing digital, responsable des comptes automobiles' : 'Digital marketing lead, in charge of automotive accounts', detail: fr ? 'Stratégie et suivi' : 'Strategy and follow-up' },
-    { nom: 'Juliette Joire', photo: portrait('juliette-joire'), role: fr ? 'Manager de compte' : 'Account manager', detail: fr ? 'Suivi quotidien des campagnes, enchères, budgets et rapports' : 'Day-to-day campaigns, bids, budgets and reports' },
-    { nom: 'Alexandre Echement', photo: portrait('alexandre-echement'), role: fr ? 'Mise en œuvre et données' : 'Implementation and data', detail: fr ? 'Flux, Merchant Center, mesure, créations et tests' : 'Feeds, Merchant Center, tracking, creative and tests' },
+    // Le nom et l'intitulé viennent de `EQUIPE` (accueil), pour qu'une même personne porte le même
+    // titre partout (revue du 10/12/2026) ; `detail` dit ce qu'elle fait sur un compte automobile.
+    { ...membre('jordan-langlois'), detail: fr ? 'Responsable des comptes automobiles : stratégie et suivi' : 'In charge of automotive accounts: strategy and follow-up' },
+    { ...membre('juliette-joire'), detail: fr ? 'Suivi quotidien des campagnes, enchères, budgets et rapports' : 'Day-to-day campaigns, bids, budgets and reports' },
+    { ...membre('alexandre-echement'), detail: fr ? 'Mise en œuvre et données : flux, Merchant Center, mesure, créations et tests' : 'Implementation and data: feeds, Merchant Center, tracking, creative and tests' },
     { nom: 'Dikra Béchard', photo: '/images/team/Team_Dikra_Bechard.webp', role: fr ? 'Développement commercial' : 'Business development', detail: fr ? 'Votre premier contact chez nous' : 'Your first point of contact' },
-    { nom: 'Paul Andre', photo: portrait('paul-andre'), role: fr ? 'Fondateur' : 'Founder', detail: fr ? 'Il suit chaque compte de près' : 'Keeps a close eye on every account' },
+    { ...membre('paul-andre'), detail: fr ? 'Il suit chaque compte de près' : 'Keeps a close eye on every account' },
   ],
 };
 
