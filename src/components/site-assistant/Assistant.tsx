@@ -43,8 +43,8 @@ import type { Currency, ServiceDomain } from '../calculator/types';
 import { ENDPOINT, SYMBOLE, type Devise, type Jour30Data } from '../academy/data';
 import { provenance, trackQuestion } from '../academy/track';
 import {
-  MAX_CARACTERES, demanderOuverture, envoyerMessage, envoyerReponse, lireFil, noterFaq, ouvrirFil, type Contexte, type EtatIa, type Fil, type MessageFil,
-  type Ouverture,
+  MAX_CARACTERES, actionsValides, demanderOuverture, envoyerMessage, envoyerReponse, lireFil, noterFaq, ouvrirFil, type ActionChat, type Contexte, type EtatIa,
+  type Fil, type MessageFil, type Ouverture,
 } from './api';
 import { suivreComportement, type Suivi, type Surface } from './comportement';
 import { garderConversation, lireConversation } from '../academy-v2/conversation-cookie';
@@ -58,8 +58,8 @@ type Etape = 'accueil' | 'menu' | 'service' | Champ | 'fin' | 'libre' | 'faq';
 type Choix = { id: string; label: string; href?: string };
 type Item =
   | { k: 'bot'; texte: string }
-  /** Une réponse de l'assistant IA (29/09/2026), étiquetée comme telle. */
-  | { k: 'ia'; texte: string }
+  /** Une réponse de l'assistant IA (29/09/2026), étiquetée comme telle, avec ses boutons d'action (10/12/2026). */
+  | { k: 'ia'; texte: string; actions?: ActionChat[] }
   | { k: 'moi'; texte: string }
   | { k: 'paul'; texte: string; at: string }
   | { k: 'evt'; texte: string }
@@ -454,7 +454,11 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
         if (paul === 0) items.push({ k: 'evt', texte: c.paulRejoint });
         paul += 1;
         items.push({ k: 'paul', texte: n.texte, at: n.at });
-      } else items.push({ k: n.auteur === 'ia' ? 'ia' : 'bot', texte: n.texte });
+      } else if (n.auteur === 'ia') {
+        const actions = actionsValides(n.actions);
+        items.push(actions.length ? { k: 'ia', texte: n.texte, actions } : { k: 'ia', texte: n.texte });
+        if (actions.length) pousser('site_assistant_action_proposee', { assistant_action: actions.map((a) => a.id).join(','), assistant_page: window.location.pathname });
+      } else items.push({ k: 'bot', texte: n.texte });
     }
     const arrivees = paul - x.paulVus;
     maj((y) => ({ ...y, items, srv: liste.length, paulVus: paul, etat: etat ?? y.etat }));
@@ -465,6 +469,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   // page d'accueil est quand même assez basique »).
   const accueilTexte = () => {
     if (academy) return nb(qc.accueil);
+    if (surCalculateur) return c.accueilCalcul;
     const f = ficheRef.current;
     if (!f) return service ? c.accueilService(domainName(service, lang)) : c.accueil;
     if (f.k === 'case') return c.accueilCas(f.cl || f.t, f.r);
@@ -632,6 +637,45 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     return () => { window.removeEventListener('scroll', maj); window.removeEventListener('resize', maj); };
   }, []);
 
+  // Le visage ne couvre plus un champ ni un bouton d'envoi (10/12/2026) : au téléphone, il
+  // cachait la flèche d'envoi du calculateur et le bouton du formulaire de contact (captures 05
+  // et 06). Quand un champ, une liste ou un bouton d'envoi de la page passe sous lui, il se
+  // retire, et revient dès que la voie est libre. Rien ne bouge sur une page sans formulaire.
+  const flottantRef = useRef<HTMLDivElement>(null);
+  const [masque, setMasque] = useState(false);
+  useEffect(() => {
+    if (academy || ouvert) { setMasque(false); return; }
+    const CIBLES = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea, select, button[type=submit], input[type=submit], form button';
+    let image = 0;
+    const mesurer = () => {
+      image = 0;
+      const el = flottantRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const points: [number, number][] = [
+        [r.left + r.width / 2, r.top + r.height / 2], [r.left + 6, r.top + 6], [r.right - 6, r.top + 6],
+        [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6],
+      ];
+      const couvre = points.some(([x, y]) =>
+        document.elementsFromPoint(x, y).some((n) => !el.contains(n) && !!(n as Element).closest?.(CIBLES)));
+      setMasque(couvre);
+    };
+    // `setTimeout` et non `requestAnimationFrame` : même règle que la question d'ouverture.
+    const planifier = () => { if (!image) image = window.setTimeout(mesurer, 120); };
+    mesurer();
+    window.addEventListener('scroll', planifier, { passive: true });
+    window.addEventListener('resize', planifier);
+    // Une étape du calculateur ou un formulaire qui s'ouvre change la page sans défilement.
+    const minuteur = window.setInterval(planifier, 1000);
+    return () => {
+      window.removeEventListener('scroll', planifier);
+      window.removeEventListener('resize', planifier);
+      window.clearInterval(minuteur);
+      if (image) window.clearTimeout(image);
+    };
+  }, [academy, ouvert]);
+
   // ⚠️ Le bandeau cookies (`#cookie-consent-banner`, `fixed bottom-0 z-50`) recouvrait le
   // champ de saisie du panneau sur téléphone tant que le visiteur n'avait pas choisi (vu le
   // 29/09/2026). Le visage, l'invitation et le panneau se posent donc au-dessus de lui, et
@@ -671,7 +715,8 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       const items: Item[] = lu.messages.map((n) =>
         n.auteur === 'visiteur' ? { k: 'moi', texte: n.texte }
           : n.auteur === 'paul' ? { k: 'paul', texte: n.texte, at: n.at }
-            : { k: n.auteur === 'ia' ? 'ia' : 'bot', texte: n.texte }
+            : n.auteur === 'ia' ? { k: 'ia', texte: n.texte, actions: actionsValides(n.actions) }
+              : { k: 'bot', texte: n.texte }
       );
       maj((x) => ({
         ...x,
@@ -1113,9 +1158,23 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       if (f.c) liste.push({ id: 'cas', label: c.chezUnClient });
       liste.push({ id: 'plan', label: d ? c.votrePrix : c.votrePlan });
     }
-    liste.push({ id: 'paul', label: c.poser });
+    if (!questionsPage().length) liste.push({ id: 'paul', label: c.poser });
     const faits = sRef.current.faits ?? [];
     return liste.filter((x) => !faits.includes(x.id));
+  };
+
+  /**
+   * Deux ou trois questions qu'on pose souvent, selon la page (10/12/2026) : un clic les envoie
+   * à l'assistant IA. Elles remplacent « Poser une question », qui ne faisait qu'ouvrir le champ.
+   */
+  const questionsPage = (): string[] => {
+    if (academy) return [];
+    if (surCalculateur) return c.questionsPage.calculateur;
+    const f = ficheRef.current;
+    if (!f || f.k === 'home' || f.k === 'services' || f.k === 'cases') return c.questionsPage.home;
+    if (f.k === 'auto') return c.questionsPage.auto;
+    if (f.k === 'service' || f.k === 'ia') return c.questionsPage.service;
+    return [];
   };
 
   /** Les pages à proposer en plus : l'étude de cas du service, le service de l'article, le calculateur. */
@@ -1193,6 +1252,17 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
               {liste.map((x, i) => <button key={x.id} type="button" className={i === 0 && !academy ? th.puceForte : th.puce} onClick={() => void agir(x)}>{x.label}</button>)}
             </div>
           )}
+          {e !== 'fin' && s.messages === 0 && questionsPage().length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`text-[12.5px] font-semibold uppercase tracking-wide ${th.etiquette}`}>{c.questionsFrequentes}</span>
+              {questionsPage().map((q) => (
+                <button key={q} type="button" className={th.puce}
+                  onClick={() => { pousser('site_assistant_suggestion', { assistant_question: q, assistant_page: window.location.pathname }); void envoyer(q); }}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
           {e === 'fin' && (
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13.5px]">
               <a href={cheminContact(lang)} className={`${lienTexte} ${th.lien}`}>{c.contacter}</a>
@@ -1242,7 +1312,17 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   };
 
   const bas = surelever ? 'bottom-[8.5rem] lg:bottom-6' : 'bottom-4 sm:bottom-6';
+  // Devant le calculateur, l'invitation en grand « Une question sur ce devis ? » se tait aussi :
+  // elle couvrait le prix (capture 05 du 10/12/2026). Le visage reste.
+  const grandVisible = grand && !!devisCourant && !devantZone;
   const close = s.etat?.fin === 'hors_sujet';
+  const derniereIa = s.items.reduce((d, it, i) => (it.k === 'ia' ? i : d), -1);
+  const libelleAction = (a: ActionChat): string =>
+    a.id === 'calculateur' ? c.actionCalculateur
+      : a.id === 'devis_audit' ? c.actionDevisAudit
+        : a.id === 'cas' ? c.actionCas(a.client ?? '')
+          : a.id === 'audit_auto' ? c.actionAuditAuto
+            : c.actionContact;
   const aide = close
     ? c.finHors
     : s.etat?.relais || s.etat?.fin
@@ -1312,8 +1392,8 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
         // En colonne : la phrase ou l'invitation AU-DESSUS du visage, pour ne jamais couvrir le
         // bouton « Calculer mon budget » posé à sa gauche (les deux appels à l'action du site).
         // Sur la page de vente de l'Academy, le visage se pose au-dessus de « Commencer » sous lg.
-        <div
-          className={`fixed right-4 z-[45] flex flex-col items-end gap-2 ${
+        <div ref={flottantRef} aria-hidden={masque || undefined}
+          className={`fixed right-4 z-[45] flex flex-col items-end gap-2 transition-opacity duration-200 motion-reduce:transition-none ${masque ? 'pointer-events-none opacity-0' : ''} ${
             surVente
               ? `transition-[bottom] duration-300 motion-reduce:transition-none lg:bottom-[calc(1.5rem+var(--bandeau,0px))] lg:right-6 ${
                   dansHero ? 'bottom-[calc(1rem+var(--bandeau,0px))]' : 'bottom-[calc(5.5rem+var(--bandeau,0px))]'
@@ -1321,7 +1401,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
               : `sm:right-6 ${bas}`
           }`}
           style={!surVente && bandeau ? { bottom: Math.max(bandeau + 16, surelever ? 136 : 0) } : undefined}>
-          {grand && devisCourant ? (
+          {grandVisible ? (
             <div className="w-[min(340px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[calc(1rem+var(--bandeau,0px))] max-sm:w-auto">
               <div className="flex items-start gap-3">
                 {photo(48)}
@@ -1393,7 +1473,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
               )}
             </div>
           ) : null}
-          {!(grand && devisCourant) && visage()}
+          {!grandVisible && visage()}
         </div>
       )}
 
@@ -1430,12 +1510,27 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
                   const nouveauLocuteur = !avant || avant.k !== it.k;
                   const nom = it.k === 'moi' ? c.vous : it.k === 'paul' ? c.paul : it.k === 'ia' ? c.assistantIa : c.assistant;
                   const texteAffiche = it.k === 'moi' ? it.texte : avecLiens(it.texte, (href) => pousser('site_assistant_lien', { assistant_lien: href, assistant_source: it.k }));
+                  // Les boutons d'action : seulement sous la dernière réponse de l'IA, pour ne pas
+                  // empiler des choix périmés dans la conversation.
+                  const actions = it.k === 'ia' && n === derniereIa && !close ? it.actions ?? [] : [];
                   return (
                     <div key={n} className={`flex flex-col ${it.k === 'moi' ? 'items-end' : 'items-start'}`}>
                       {nouveauLocuteur && <p className={`mb-1 px-1 text-[11.5px] font-semibold ${th.discret}`}>{nom}</p>}
                       <p className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[14.5px] leading-snug ${
                         it.k === 'moi' ? th.moi : it.k === 'paul' ? th.paul : th.bot
                       }`}>{texteAffiche}</p>
+                      {actions.length > 0 && (
+                        // Côte à côte, jamais empilés : au besoin la rangée défile de côté.
+                        <div className="mt-2 flex max-w-full gap-2 overflow-x-auto pb-0.5">
+                          {actions.map((a, i) => (
+                            <a key={a.id + a.href} href={a.href} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap max-sm:px-2.5 max-sm:text-[13px] ${i === 0 ? th.puceForte : th.puce}`}
+                              onClick={() => pousser('site_assistant_action', { assistant_action: a.id, assistant_lien: a.href, assistant_page: window.location.pathname })}>
+                              {libelleAction(a)}
+                              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" className="shrink-0 max-sm:hidden"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                            </a>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

@@ -37,6 +37,37 @@ export interface MessageFil {
   auteur: 'visiteur' | 'paul' | 'ia' | 'auto';
   texte: string;
   at: string;
+  /** Les boutons sous une réponse de l'IA (10/12/2026), bâtis et contrôlés par l'application. */
+  actions?: ActionChat[];
+}
+
+/**
+ * Les actions qu'une réponse de l'IA peut proposer en boutons (10/12/2026). La liste est
+ * fermée, et aucun rendez-vous n'y figure (Paul, 25/09/2026). L'application choisit et
+ * contrôle l'adresse ; le panneau revérifie et n'affiche rien d'autre.
+ */
+export const ACTIONS = ['calculateur', 'devis_audit', 'cas', 'audit_auto', 'contact'] as const;
+export type ActionId = (typeof ACTIONS)[number];
+export interface ActionChat {
+  id: ActionId;
+  href: string;
+  client?: string;
+}
+
+/** Seulement une action de la liste, vers une page du site, deux au plus. */
+export function actionsValides(brut: unknown): ActionChat[] {
+  if (!Array.isArray(brut)) return [];
+  return brut
+    .filter((a): a is ActionChat => {
+      if (!a || typeof a !== 'object') return false;
+      const x = a as Partial<ActionChat>;
+      return (
+        typeof x.id === 'string' && (ACTIONS as readonly string[]).includes(x.id) &&
+        typeof x.href === 'string' && /^\/(fr|en)\/[a-z0-9/_-]*(\?service=[a-z0-9-]+)?$/i.test(x.href) &&
+        (x.client === undefined || (typeof x.client === 'string' && x.client.length <= 120))
+      );
+    })
+    .slice(0, 2);
 }
 
 /** Ce que l'application dit de l'assistant IA dans la conversation. */
