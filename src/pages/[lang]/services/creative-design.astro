@@ -31,6 +31,7 @@ import PrixCreative from '@/components/creative/PrixCreative.astro';
 import TarifsCreative from '@/components/creative/TarifsCreative.tsx';
 import ServiceFAQ from '@/components/sections/ServiceFAQ.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
+import ArticlesLies from '@/components/sections/ArticlesLies.astro';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'fr' } }, { params: { lang: 'en' } }];
@@ -95,6 +96,8 @@ const url = `/${lang}/services/creative-design`;
   <CeQuOnProduit lang={lang} />
   <Parcours lang={lang} />
   <Realisations lang={lang} />
+  <!-- Les articles du blog qui prolongent la page (10/12/2026), sur la brume, entre les réalisations (blanc) et les prix (encre). -->
+  <ArticlesLies lang={lang} cle="services/creative-design" />
   <PrixCreative lang={lang} />
   <TarifsCreative client:load lang={lang} partie="simulateur" contactHref={`/${lang}/contact`} />
   <ServiceFAQ lang={lang} service="creative-design" contenu={faqCreative(lang)} />

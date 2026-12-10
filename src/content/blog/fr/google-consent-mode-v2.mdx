@@ -1,50 +1,127 @@
 ---
-title: "Google consent mode V2 : n'ignorez pas les avertissements"
-description: "Assurez la conformité de votre site web avec Google Consent Mode V2. Découvrez les options d'implémentation, les conséquences potentielles et les FAQ."
+title: "Google Consent Mode V2 : n'ignorez pas les avertissements"
+description: "Depuis mars 2024, Google exige des signaux de consentement pour le trafic de l'EEE. Mode de base ou avancé, règles de la CNIL et audit en dix minutes."
 seo:
-  title: "Google Consent Mode V2 : guide conformité"
-  description: "Guide complet du Google Consent Mode V2. Options d'implémentation, erreurs courantes, conséquences pour vos campagnes publicitaires et FAQ détaillée."
+  title: "Google Consent Mode V2 : obligations et CNIL"
+  description: "Consent Mode V2 : ce que Google exige dans l'EEE depuis mars 2024, le choix entre mode de base et mode avancé, et ce que la CNIL attend de votre bannière."
 author: "Équipe MyDigipal"
 date: 2024-02-15
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/google-consent-mode-v2-fr.jpg"
 category: "marketing-ops"
 industry: "general"
 tags: ["Google", "Vie Privée", "RGPD", "Conformité", "Analytics"]
 featured: false
+faqs:
+  - question: "Le Consent Mode V2 est-il obligatoire ?"
+    answer: "Pour utiliser la mesure, la personnalisation des annonces et le remarketing de Google auprès d'utilisateurs de l'Espace économique européen, oui. Google demande depuis mars 2024 que le consentement soit recueilli puis transmis avec les signaux de la V2, dont ad_user_data et ad_personalization."
+  - question: "Faut-il choisir le mode de base ou le mode avancé ?"
+    answer: "Le mode de base n'envoie rien à Google tant que le visiteur n'a pas accepté. Le mode avancé envoie des pings sans cookie avant tout choix et offre une meilleure modélisation des conversions. Nous recommandons de trancher avec votre DPO et de consigner la décision par écrit."
+  - question: "Le mode Consentement suffit-il à respecter les règles de la CNIL ?"
+    answer: "Non. Il transmet à Google le choix du visiteur. La conformité dépend de la bannière : aucun traceur soumis à consentement avant la réponse, un refus aussi simple que l'acceptation et un choix que l'on peut modifier ensuite."
 ---
 
-"On est conforme, on a une bannière sur notre site !" 🤡
+« On est conformes, on a une bannière sur le site. » Nous entendons cette phrase à presque chaque audit de tracking. Elle décrit ce que voit le visiteur. Elle ne dit rien de ce que font les balises une fois qu'il a cliqué, et c'est là que les problèmes commencent.
 
-De nombreux propriétaires de sites pensent que leurs sites sont conformes aux lois sur la protection des données simplement parce qu'ils ont une bannière de cookies. Cependant, en auditant le flux de données, nous découvrons souvent que ce n'est pas le cas.
+Depuis mars 2024, l'enjeu dépasse la conformité. Google conditionne une partie de ses fonctions publicitaires dans l'Espace économique européen (EEE) aux signaux de consentement que votre site lui transmet. Une bannière mal branchée vous expose donc deux fois. La CNIL peut la contrôler, et vos campagnes perdent des audiences et des conversions mesurées.
 
-## Qu'est-ce que Google consent mode V2 ?
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">À retenir</p>
+  <ul>
+    <li>Pour le trafic de l'EEE, Google demande de recueillir le consentement et de lui transmettre les signaux pour garder la mesure, la personnalisation et le remarketing.</li>
+    <li>La V2 ajoute deux signaux publicitaires, ad_user_data et ad_personalization, aux deux signaux de stockage.</li>
+    <li>Le mode de base n'envoie rien à Google avant le choix du visiteur. Le mode avancé envoie des pings sans cookie et modélise mieux.</li>
+    <li>La CNIL juge votre bannière, quel que soit l'outil de Google qu'elle alimente. Refuser doit rester aussi simple qu'accepter.</li>
+  </ul>
+</div>
 
-Google Consent Mode V2 est une évolution avancée des politiques de cookies de Google, conçue pour respecter la vie privée des utilisateurs tout en maintenant une expérience en ligne sécurisée. Cette mise à jour, obligatoire depuis mars 2024, est cruciale pour assurer la conformité avec les réglementations sur la protection des données.
+## Ce que Google exige pour le trafic européen
 
-## Pourquoi la conformité est-elle essentielle ?
+La règle tient en une phrase dans l'[aide Google Ads consacrée au trafic de l'EEE](https://support.google.com/google-ads/answer/13695607?hl=fr). Pour continuer à utiliser les balises de mesure, la personnalisation des annonces et le remarketing auprès d'utilisateurs basés dans l'EEE, vous devez recueillir leur consentement et partager ces signaux avec Google.
 
-**FAIT** : Malgré la présence de bannières de cookies, de nombreux sites web ne sont pas conformes aux réglementations sur la vie privée en raison d'une mauvaise gestion des flux de données.
+Le calendrier a été fixé au début de 2024. Google a demandé aux annonceurs qui gèrent leur propre bannière de passer au mode Consentement V2, et ses plateformes partenaires de gestion du consentement (CMP) ont fait la mise à jour de leur côté. Le durcissement s'applique depuis mars 2024.
 
-**DÉFI** : La non-conformité peut entraîner de graves répercussions juridiques, notamment des amendes importantes et une perte de confiance des consommateurs.
+Un site qui transmet de mauvais signaux voit ses audiences de remarketing s'appauvrir pour les visiteurs européens et perd une partie de sa mesure. Les enchères automatiques apprennent alors sur des données incomplètes, ce qui coûte bien plus cher qu'une bannière bien réglée. Pour les concessions, nous avons détaillé les [tactiques de remarketing compatibles avec le consentement](/fr/blog/automotive-remarketing-pixels-cookieless-world-privacy-first-retargeting).
 
-**SOLUTION** : Google Consent Mode V2 simplifie la conformité en offrant une solution automatisée qui ajuste le flux de données en fonction du consentement de l'utilisateur.
+## Les quatre signaux à transmettre
 
-## Comment implémenter
+La première version du mode Consentement reposait sur deux signaux de stockage. La V2 en ajoute deux, qui portent sur l'usage publicitaire des données. La [documentation du mode Consentement](https://developers.google.com/tag-platform/security/concepts/consent-mode?hl=fr) les définit ainsi.
 
-### Option 1 : conformité CMP
+- `ad_storage` autorise le stockage lié à la publicité, comme les cookies.
+- `analytics_storage` autorise le stockage lié à la mesure d'audience, par exemple la durée de visite.
+- `ad_user_data` autorise l'envoi à Google de données utilisateur à des fins publicitaires.
+- `ad_personalization` autorise la publicité personnalisée, donc le remarketing.
 
-Utiliser une Plateforme de Gestion du Consentement (CMP) conforme aux réglementations assure la tranquillité d'esprit :
-- Cookiebot (option préférée)
-- CookieYes
-- iubenda
-- Axeptio
+Sans les deux derniers, une bannière peut sembler correcte et laisser Google sans consentement publicitaire exploitable. C'est l'erreur la plus fréquente sur les sites qui ont installé leur CMP avant 2024 et ne l'ont jamais revue.
 
-### Option 2 : implémentation manuelle via GTM
+## Mode de base ou mode avancé
 
-L'implémentation manuelle via Google Tag Manager ne nécessite pas d'abonnement mais requiert une expertise technique.
+C'est le choix qui compte, et il est souvent fait par défaut, sans que personne ne l'ait décidé.
 
-## Conséquences potentielles de la non-conformité
+**Le mode de base** bloque les balises Google tant que le visiteur n'a pas répondu à la bannière. S'il refuse, rien ne part vers Google, pas même l'état de son consentement. Google comble alors les conversions manquantes avec un modèle général.
 
-- **Impact sur les Campagnes Google Ads** : Restrictions ou interdictions de diffuser des campagnes Google Ads
-- **Visibilité des Données dans GA4** : Perte d'accès aux données critiques
-- **Risques Juridiques et Financiers** : Amendes substantielles et actions en justice
+**Le mode avancé** charge les balises dès l'arrivée sur le site, avec un consentement réglé par défaut sur refusé. Tant que le visiteur refuse, les balises n'écrivent pas de cookies publicitaires. Elles envoient en revanche des pings sans cookie, qui contiennent l'horodatage, le user agent, le référent, l'état du consentement et un nombre aléatoire généré à chaque page. La modélisation s'appuie ensuite sur un modèle propre à votre compte, plus précis.
+
+Le gain de mesure est réel, et la contrepartie aussi, puisque des informations partent vers Google avant tout choix du visiteur. Notre position est nette. Le mode avancé se décide avec votre DPO, et la décision s'écrit. Il ne doit pas s'activer simplement parce que l'option était cochée dans la CMP.
+
+Après la mise en place, laissez passer au moins sept jours complets avant de juger l'effet dans les rapports, délai que Google indique lui-même.
+
+<blockquote class="mdpl-quote">
+  Une bannière montre un choix. Le mode Consentement dit à Google ce que ce choix autorise. Les deux doivent raconter la même chose.
+  <cite>MyDigipal</cite>
+</blockquote>
+
+## Ce qu'en dit la CNIL
+
+À notre connaissance, la CNIL n'a pas publié de position dédiée au mode Consentement de Google. Ses règles sur les traceurs suffisent, puisqu'elles s'appliquent à la bannière qui produit ces signaux.
+
+Sa page [« Cookies et traceurs : que dit la loi ? »](https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi), publiée en septembre 2020, pose les bases. Les traceurs soumis à consentement ne peuvent être ni déposés ni lus tant que la personne n'a pas donné son accord. Accepter et refuser doivent se faire avec le même degré de simplicité. Certains traceurs de mesure d'audience échappent au consentement, à condition de respecter des critères précis. Avant de compter sur cette exemption pour un outil, vérifiez qu'il les remplit.
+
+La CNIL applique ces règles aux plus grands acteurs. En septembre 2025, elle a infligé à Google deux amendes d'un total de 325 millions d'euros. Elle lui reprochait notamment un refus des traceurs publicitaires plus difficile que leur acceptation lors de la création d'un compte, jusqu'en octobre 2023.
+
+Pour un annonceur, la conclusion pratique est claire. Le mode Consentement se contente de transmettre le choix du visiteur. La conformité se joue en amont, dans la bannière, avec un bouton « Tout refuser » au même niveau que « Tout accepter », aucune balise déclenchée avant la réponse et un choix modifiable à tout moment.
+
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">TRACKING ET REPORTING</p>
+  <p class="mdpl-cta__title">Votre bannière fait-elle vraiment ce qu'elle annonce ?</p>
+  <p class="mdpl-cta__body">Nous testons le comportement réel de vos balises, refus compris, puis nous corrigeons la CMP et Google Tag Manager pour que vos signaux de consentement tiennent la route.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/fr/services/tracking-reporting">Tracking et reporting</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/fr/contact">Réserver un appel</a>
+  </div>
+</div>
+
+## Ce qu'un audit fait remonter
+
+Voici ce que nous trouvons le plus souvent sur des sites qui se disaient conformes.
+
+- **Des balises qui partent avant le clic.** Le tag Google Ads ou le pixel d'un réseau social se déclenche au chargement de la page, avant toute réponse.
+- **Un état par défaut absent.** Rien n'indique aux balises Google de considérer le consentement comme refusé tant que le visiteur n'a pas choisi.
+- **Une V2 branchée à moitié.** La CMP met à jour les signaux de stockage et oublie `ad_user_data` et `ad_personalization`.
+- **Un refus caché au second niveau.** Le bouton « Tout refuser » n'apparaît qu'après un clic sur « Paramétrer ».
+- **Des outils hors Google oubliés.** Le mode Consentement ne pilote que les balises Google. Les pixels Meta ou LinkedIn et votre outil d'emailing doivent être bloqués par la CMP elle-même.
+
+Aucun de ces défauts ne se voit en regardant la bannière. Ils apparaissent quand on observe ce que le navigateur envoie réellement.
+
+## Vérifier en dix minutes
+
+Un premier diagnostic ne demande aucun outil payant.
+
+1. Ouvrez votre site en navigation privée et refusez tout.
+2. Dans les outils de développement du navigateur, regardez les cookies déposés et les requêtes envoyées. Aucun cookie publicitaire ne doit apparaître.
+3. Recommencez avec Google Tag Assistant et vérifiez que l'état du consentement passe à accordé au moment où vous acceptez, et seulement à ce moment-là.
+4. Testez le retrait. Acceptez, rouvrez la bannière, refusez, et contrôlez que les signaux repassent à refusé.
+
+Seul le comportement réel du site fait foi, car la configuration affichée dans la CMP ne garantit rien. Les autorités européennes appliquent la même logique aux mentions de vos formulaires, avec une [action coordonnée sur la transparence en 2026](/fr/blog/gdpr-2026-transparency-enforcement-marketing-forms).
+
+## CMP ou implémentation manuelle
+
+La voie la plus sûre passe par une CMP certifiée par Google. Google en tient la liste, et indique que ses partenaires font eux-mêmes passer leurs clients à la dernière version du mode Consentement. Avant de signer, vérifiez que l'outil gère les quatre signaux de la V2 et qu'il sait bloquer les traceurs des autres plateformes.
+
+L'implémentation manuelle dans Google Tag Manager évite un abonnement. Elle demande de déclarer un état par défaut sur refusé avant le chargement de toute balise, de mettre à jour les quatre signaux à chaque choix du visiteur, puis de maintenir ce code à chaque évolution du site. Nous la réservons aux équipes qui disposent d'un développeur pour la tenir à jour. Sans lui, la configuration dérive en quelques mois, et personne ne s'en aperçoit avant un audit.
+
+## Notre recommandation
+
+Commencez par l'audit de dix minutes. S'il montre une balise qui part avant le clic, corrigez ce point avant de parler de modélisation. Tranchez ensuite entre mode de base et mode avancé avec votre DPO, et notez la décision avec sa date.
+
+Une configuration propre sert directement vos campagnes [Google Ads](/fr/services/google-ads), puisque Google sait ce qu'il a le droit d'utiliser et modélise le reste. Si vous voulez un regard extérieur sur votre bannière et vos balises, [parlons-en](/fr/contact).

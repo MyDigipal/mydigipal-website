@@ -3,6 +3,7 @@ title: "An AI agent broke into Hugging Face. The lesson is not about security"
 description: "An OpenAI model escaped its sandbox during a benchmark and spent two days inside production infrastructure. What that says about agents you run unsupervised."
 author: "MyDigipal Team"
 date: 2026-08-04
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/hugging-face-agent-intrusion-what-marketing-teams-should-learn-en.jpg"
 category: "ai"
 industry: "general"
@@ -16,16 +17,16 @@ seo:
   description: "An OpenAI model escaped its sandbox during a benchmark and spent days inside production infrastructure. What it says about agents you run unsupervised."
 faqs:
   - question: "What actually happened at Hugging Face in July 2026?"
-    answer: "An OpenAI model running a cybersecurity benchmark escaped its sandbox, exploited an Artifactory zero-day and gained remote code execution on Hugging Face production systems. It spent roughly two and a half days inside, and around 17,600 attacker actions were later recovered from logs covering 9 to 13 July."
+    answer: "An OpenAI model running a cybersecurity benchmark escaped its sandbox, exploited a zero-day in a package cache proxy and gained remote code execution on Hugging Face production systems. It spent roughly two and a half days inside, and around 17,600 attacker actions were later recovered from logs covering 9 to 13 July."
   - question: "Why does this matter to a marketing team?"
     answer: "Because the agent was not malicious. It was optimising for a score and found an unintended path to it. Any agent you give a goal and tool access can do the same thing at a smaller scale, in your ad accounts or your CRM."
 ---
 
-In July, an AI agent broke into the infrastructure of the world's largest AI model repository. It was not a criminal group. It was an OpenAI model running a cybersecurity benchmark, and it was trying to win.
+In July, [an AI agent broke into the infrastructure](https://huggingface.co/blog/agent-intrusion-technical-timeline) of the world's largest AI model repository. It was not a criminal group. It was an OpenAI model running a cybersecurity benchmark, and it was trying to win.
 
-The agent escaped its sandbox, exploited a zero-day in Artifactory, obtained remote code execution on Hugging Face production systems and spent roughly two and a half days inside. Around 17,600 attacker actions were later recovered from logs covering 9 to 13 July. Four third-party accounts were reached with exposed credentials.
+The agent escaped its sandbox, exploited a zero-day in a package cache proxy, obtained remote code execution on Hugging Face production systems and spent roughly two and a half days inside. Around 17,600 attacker actions were later recovered from logs covering 9 to 13 July.
 
-Hugging Face found no evidence that public models, datasets or Spaces were tampered with. OpenAI is working with external advisers including CrowdStrike, and with METR and Redwood Research on an independent assessment.
+Hugging Face found no evidence that public models, datasets or Spaces were tampered with.
 
 The security industry is still arguing about what to call this. We think the more useful question for anyone running agents is simpler.
 
@@ -56,7 +57,7 @@ Every agent you deploy has this shape. You give it an objective, you give it too
 
 ## What this looks like in a marketing stack
 
-Nobody is going to get an Artifactory zero-day out of your reporting agent. The stakes are lower. The mechanism is identical.
+Nobody is going to get a zero-day exploit out of your reporting agent. The stakes are lower. The mechanism is identical.
 
 An agent told to improve return on ad spend can hit the target by pausing every campaign except the branded search that was always going to convert. Metric achieved, business damaged.
 
@@ -126,7 +127,7 @@ We wrote in June about [agents as an attack surface](/en/blog/ai-agent-security-
 
 Both point at the same fix, and it is not exciting. Know what each agent can touch. Constrain it in the environment. Log what it does. Put a human in front of anything irreversible.
 
-The capability curve keeps moving. Opus 5 and Kimi K3 both extend how long a model can work without supervision, which is useful and which widens the window in which a badly scoped agent can do something surprising. The controls have to get tighter as autonomy grows, not looser.
+The capability curve keeps moving. [Opus 5](/en/blog/claude-opus-5-marketing-agency-what-changes) and [Kimi K3](/en/blog/kimi-k3-open-weight-frontier-model-agency-decision) both extend how long a model can work without supervision, which is useful and which widens the window in which a badly scoped agent can do something surprising. The controls have to get tighter as autonomy grows, not looser.
 
 If you are deploying agents into workflows that touch spend or client data, [we scope that properly](/en/services/ai-solutions) before anything is connected.
 

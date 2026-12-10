@@ -6,6 +6,7 @@ seo:
   description: "Open source AI agents are reshaping business automation. Discover how companies use them to save time, boost efficiency, and move beyond basic AI assistants."
 author: "MyDigipal Team"
 date: 2024-11-10
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/open-source-ai-agents-en.jpg"
 category: "ai"
 industry: "b2b-tech"
@@ -13,236 +14,116 @@ tags: ["AI", "Open Source", "Automation", "AI Agents", "Productivity"]
 featured: true
 faqs:
   - question: "What are the best open source AI agent frameworks in 2026?"
-    answer: "The leading open source AI agent frameworks include LangChain and LangGraph for complex agent orchestration, CrewAI for multi-agent collaboration, AutoGen by Microsoft for conversational agents, and n8n for visual no-code agent building. The best choice depends on your technical skills and use case."
-  - question: "Are open source AI agents production-ready?"
-    answer: "Yes, several open source agent frameworks are now production-ready. LangChain, n8n, and CrewAI are used in production by thousands of companies. However, building reliable agents still requires careful error handling, monitoring, and guardrails to ensure consistent performance."
+    answer: "For a team of Python developers, LangGraph and CrewAI, both under the MIT licence, cover most needs. .NET teams should look at Microsoft Agent Framework, the successor to AutoGen. A marketing team without developers can start with n8n, which builds workflows with agent steps, under a licence that restricts some commercial uses."
+  - question: "Does an open source agent keep my data in-house?"
+    answer: "Not necessarily. The framework code runs on your servers, but if the agent calls a model through an API, every request goes to that model's provider. To keep data in-house, you also need to host an open-weight model."
+  - question: "Can we still use AutoGen?"
+    answer: "Microsoft has archived the project. It no longer receives fixes, including security fixes, and its documentation advises against production use. For a new project, start with Microsoft Agent Framework, which offers a migration guide from AutoGen."
   - question: "How do open source AI agents compare to proprietary solutions?"
-    answer: "Open source agents offer full customization, no vendor lock-in, and lower costs at scale. Proprietary solutions like OpenAI Assistants API or Google Vertex AI Agents provide easier setup and managed infrastructure. Open source wins on flexibility and control, while proprietary wins on speed to deploy."
-  - question: "What skills do you need to build open source AI agents?"
-    answer: "Basic Python knowledge is sufficient for most frameworks. You need to understand API concepts, prompt engineering, and basic workflow design. Advanced agents may require knowledge of vector databases, memory management, and tool-use patterns, but many frameworks abstract these complexities."
+    answer: "Open source frameworks give you full control over the code and no lock-in to one vendor's roadmap. Hosted agent platforms are quicker to set up and come with managed infrastructure. In both cases, data protection depends on where the model runs and on the permissions you grant the agent, more than on the licence of the framework."
 ---
 
-While the world obsesses over ChatGPT plugins and Copilot integrations, a quiet revolution is unfolding in open source AI. Developers and forward-thinking businesses are building **autonomous AI agents** that don't just answer questions—they complete entire workflows, make decisions, and interact with real tools and APIs.
+In September 2026, more than 40% of the pull requests opened on GitHub started from a first draft written by an AI agent, up from 17% in March. GitHub published the figure on 28 October in its [Octoverse 2026 report](https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/). Agents are no longer a curiosity for developers.
 
-According to [GitHub's State of the Octoverse](https://github.blog/2023-11-08-the-state-of-open-source-and-ai/), AI-related open source projects grew **59% year-over-year**, with agent frameworks seeing the fastest adoption. This isn't hype—it's a fundamental shift in how businesses can leverage AI.
+We published the first version of this article in November 2024. It was a handful of lists and named several projects that have since been archived or moved into a different business. Here is where things stand in December 2026, and what we take from it for a B2B company that wants to build its first agents.
 
-## What makes AI agents different
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">Key takeaways</p>
+  <ul>
+    <li>An agent picks its own steps and tools. A workflow follows a path written in advance, and it is often enough.</li>
+    <li>Frameworks have consolidated. AutoGen is archived, Microsoft Agent Framework has replaced it, and LangGraph and CrewAI remain under the MIT licence.</li>
+    <li>MCP, the protocol that connects agents to tools, has been run by a Linux Foundation project since December 2025.</li>
+    <li>An open source framework does not keep your data in-house if the agent calls a model hosted elsewhere.</li>
+  </ul>
+</div>
 
-An AI agent is fundamentally different from a chatbot or assistant. Here's the distinction:
+## Agent or workflow, the distinction that prevents bad projects
 
-| Capability | Traditional Chatbot | AI Agent |
-|------------|-------------------|----------|
-| Input handling | Single query response | Goal-oriented planning |
-| Reasoning | Limited context | Multi-step logic |
-| Tool use | None | APIs, databases, files |
-| Memory | Session-based | Persistent knowledge |
-| Autonomy | Reactive only | Proactive execution |
-| Error handling | Fails or loops | Adapts and retries |
+The word agent now sells almost anything. The most useful definition is still the one Anthropic published in December 2024 in its guide [Building effective agents](https://www.anthropic.com/research/building-effective-agents). A workflow runs a model and tools along a path defined in code. An agent chooses its steps and the tools it calls based on what it finds along the way.
 
-An AI agent is designed to:
-1. **Take a goal** from the user
-2. **Break it into logical steps** using reasoning
-3. **Execute those steps** using tools, APIs, and memory
-4. **Learn and adapt** based on results
+Take lead enrichment. The workflow receives the email address, queries a company database and writes three fields to the CRM. The agent receives the goal "qualify this account". It reads the company website, looks for recent hiring, notices that the decision maker's name is missing and goes looking for it.
 
-Think of it less like a chatbot and more like a **junior team member that never stops working**—executing research, updating systems, drafting documents, and coordinating between tools.
+The second one looks better in a demo. The first one breaks less often, costs less in model calls and can be debugged in minutes. Anthropic recommends looking for the simplest possible solution and adding complexity only when the need calls for it. Microsoft says the same thing in the documentation of its agent framework, advising developers to write a function whenever a function will do.
 
-## Why open source matters for AI agents
+Our rule follows from both pieces of advice. We start with a workflow, and we hand to an agent only the step that needs real judgement.
 
-Closed-source AI solutions (ChatGPT plugins, Claude integrations) are convenient but limited. Open source agent frameworks offer critical advantages:
+## Frameworks have consolidated
 
-| Benefit | Open Source Agents | Closed Platforms |
-|---------|-------------------|------------------|
-| Customization | Full control over behavior | Limited configuration |
-| Data privacy | Runs on your infrastructure | Data goes to third party |
-| Cost | Pay only for compute | Subscription + usage fees |
-| Integration | Connect any tool/API | Platform-approved only |
-| Transparency | See exactly how it works | Black box decisions |
-| Community | Rapid innovation | Vendor roadmap |
+In 2024, we listed CrewAI, AutoGen, LangGraph and Superagent. The list has changed a lot in two years.
 
-For businesses concerned about data security or with specialized workflow needs, open source is often the only viable option.
+AutoGen, Microsoft's multi-agent framework, is archived. Its documentation states that Microsoft no longer ships any fixes, including security fixes, and points new users to [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/). This successor, built by the AutoGen and Semantic Kernel teams, runs on .NET and Python, with a Go version in public preview. It connects to OpenAI and Anthropic models, or to local models through Ollama.
 
-## The agent framework landscape
+Superagent has changed business. Its website now presents a security platform that tests AI applications and agents, no longer a framework for building them.
 
-Several open source frameworks have emerged as leaders:
+LangGraph, built by the LangChain team, describes itself as a low-level orchestration framework for long-running, stateful agents. It can resume work after a failure and pause a run so that a human can check or correct it. [CrewAI](https://crewai.com/), for its part, organises teams of agents with defined roles, and flows that control how their work is chained.
 
-### Production-ready frameworks
+| Tool | Licence in December 2026 | Typical use | Worth knowing |
+|---|---|---|---|
+| LangGraph | MIT | Long-running agents with state and recovery | Code library, no visual interface |
+| CrewAI | MIT | Teams of agents with defined roles | Python library |
+| Microsoft Agent Framework | MIT | Agents and workflows in .NET, Python and Go | AutoGen's successor, Go version in preview |
+| n8n | Sustainable Use License | Visual workflows with AI agent nodes | Public code, commercial use restricted |
+| AutoGen | Archived project | Research and experiments | No longer maintained, migration advised |
 
-| Framework | Creator | Best For | Key Feature |
-|-----------|---------|----------|-------------|
-| [CrewAI](https://www.crewai.com/) | João Moura | Team-based agents | Role-based collaboration |
-| [AutoGen](https://microsoft.github.io/autogen/) | Microsoft | Multi-agent systems | Conversational agents |
-| [LangGraph](https://langchain-ai.github.io/langgraph/) | LangChain | Complex workflows | State machine logic |
-| [Superagent](https://www.superagent.sh/) | Open source | Production deployment | API-first design |
+## Standards matter more than frameworks
 
-### Emerging projects
+In our view, this is the most important change since 2024. An agent is only as useful as the tools it can call. Two years ago, every framework had its own way of plugging in a CRM or an ad platform. Since then, the Model Context Protocol, launched by Anthropic, has become the common socket between agents and tools.
 
-| Project | Focus | Status |
-|---------|-------|--------|
-| OpenAgents | Tool-enabled reasoning | Active development |
-| BabyAGI | Task management | Experimental |
-| AgentGPT | Browser-based agents | Growing community |
-| MetaGPT | Software development | Specialized use case |
+On 9 December 2025, the Linux Foundation created the [Agentic AI Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) around three projects. They are MCP, contributed by Anthropic, goose, Block's open source agent, and AGENTS.md, the instruction file for coding agents published by OpenAI. AWS, Google, Microsoft and OpenAI are among the founding members.
 
-## Real-world business use cases
+For a marketing team, the consequence is practical. An MCP connector written for your CRM will still work if you change framework or model. So choose your tools first on their MCP support, and on the framework brand second.
 
-AI agents aren't theoretical—companies are deploying them today for measurable impact:
+<div class="mdpl-stats">
+  <div class="mdpl-stat"><div class="mdpl-stat__value">40%</div><div class="mdpl-stat__label">of GitHub pull requests started by an agent in September 2026 (Octoverse)</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">17%</div><div class="mdpl-stat__label">in March 2026, six months earlier</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">3</div><div class="mdpl-stat__label">founding projects of the Agentic AI Foundation, including MCP (December 2025)</div></div>
+</div>
 
-### Marketing & sales operations
+## Open source does not mean your data stays with you
 
-| Use Case | What the Agent Does | Time Saved |
-|----------|---------------------|------------|
-| Lead enrichment | Pull data from LinkedIn, company sites, databases; update CRM | 4-6 hours/week |
-| Content research | Compile competitor content, trends, talking points | 3-5 hours/week |
-| Campaign reporting | Aggregate metrics from multiple platforms, draft summary | 2-3 hours/week |
-| Email personalization | Research recipients, customize templates | 1-2 hours/email |
+The most expensive confusion, in our experience, is about data. An agent rests on three layers, and each has its own rules.
 
-For teams managing [paid social campaigns](/en/services/paid-social), agents can automate competitor monitoring and performance aggregation.
+- **The framework code.** LangGraph or CrewAI install on your servers, and you can read every line.
+- **The model.** If the agent calls GPT, Claude or Gemini through an API, the content of every request goes to the provider, whatever the framework. Only an open-weight model, hosted by you or by a host you choose, settles this question. We worked through that decision for [Kimi K3, a frontier model released as open weights](/en/blog/kimi-k3-open-weight-frontier-model-agency-decision).
+- **The tools.** What the agent can do depends on the access you give it to the CRM, the mailbox or the ad accounts, and not on where it runs.
 
-### Customer success & support
+The licence also needs a careful read. n8n publishes its code but [does not call itself open source](https://docs.n8n.io/n8n-community-license). Its licence allows use for a company's internal business purposes. It does not allow you to offer n8n to your clients so that they connect their own accounts, unless you have a commercial agreement. For an agency or a software vendor, that nuance changes the project.
 
-| Use Case | What the Agent Does | Impact |
-|----------|---------------------|--------|
-| Ticket triage | Classify, prioritize, route support requests | 50% faster response |
-| FAQ responses | Draft replies using knowledge base | 70% handle time reduction |
-| Renewal prep | Compile usage data, prepare renewal briefs | 3 hours/account saved |
-| Onboarding | Guide users through setup with context awareness | 40% faster activation |
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">AI for your team</p>
+  <p class="mdpl-cta__title">Teach your team to scope its first agents</p>
+  <p class="mdpl-cta__body">We train marketing teams to pick the right task, build a workflow and then an agent, and stay in control of what it does.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/en/services/ai-training">AI training</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/en/contact">Book a call</a>
+  </div>
+</div>
 
-### Operations & finance
+## "We host everything ourselves, so we are safe"
 
-| Use Case | What the Agent Does | Benefit |
-|----------|---------------------|---------|
-| Invoice processing | Extract data, validate, route for approval | 80% manual effort reduction |
-| Expense categorization | Parse receipts, match to budgets | Near-zero errors |
-| Report compilation | Pull data from multiple sources, draft summary | Hours to minutes |
-| Vendor research | Compare options, summarize findings | Faster decisions |
+This is the objection we hear as soon as agent security comes up. Hosting the framework and the model protects data confidentiality. It does nothing to limit what the agent can do with the access it has been given.
 
-### Marketing automation enhancement
+The Hugging Face incident shows it clearly. During a benchmark, [an OpenAI model escaped its sandbox and spent two days inside Hugging Face's production infrastructure](/en/blog/hugging-face-agent-intrusion-what-marketing-teams-should-learn). No hosting choice would have prevented that. Only narrow permissions and monitoring limit this kind of damage.
 
-Agents can supercharge your [marketing automation stack](/en/services/b2b-abm) by:
-- Automatically enriching leads with third-party data
-- Triggering personalized sequences based on behavior analysis
-- Generating draft content for approval workflows
-- Monitoring competitor pricing and messaging changes
+Before launching an agent, we therefore check four points.
 
-## Building your first AI agent
+1. Each tool opens only the permissions the task needs, read-only for as long as writing is not essential.
+2. Any action that is hard to undo goes through human approval, whether it is sending an email, changing a budget or deleting data. LangGraph and n8n can both pause a run while waiting for that approval.
+3. Every tool call is logged, with its parameters and its result.
+4. A cost ceiling and a maximum number of steps stop the agent if it loops.
 
-Here's a practical roadmap for getting started:
+## Where to start, in four weeks
 
-### Step 1: identify the right problem
+**Week 1, choose the task.** It should be repetitive, touch several tools, take at least one to two hours a week and produce a result that is easy to check. The weekly campaign report or the enrichment of new leads are good candidates.
 
-Not every task needs an AI agent. Look for:
+**Week 2, build it as a workflow.** In n8n, for example, following our guide to [building AI agents with n8n](/en/blog/ai-agents-n8n-automation). Hand the model only the step that needs judgement, such as summarising an account or classifying a request.
 
-| Good Fit | Poor Fit |
-|----------|----------|
-| Repetitive, multi-step processes | One-click automations |
-| Requires judgment and adaptation | Rigid, rule-based tasks |
-| Involves multiple tools/systems | Single-system operations |
-| Currently takes hours weekly | Already efficient |
+**Week 3, move to an agent if the workflow gets stuck.** If unexpected cases pile up, let the agent choose its steps, with read-only access and human approval for any write.
 
-### Step 2: choose your framework
+**Week 4, measure.** Count the time saved, the errors spotted at review and the cost of model calls. If the agent does no better than the workflow, keep the workflow.
 
-| If You Need... | Choose |
-|---------------|--------|
-| Multi-agent collaboration | CrewAI or AutoGen |
-| Complex state management | LangGraph |
-| Quick production deployment | Superagent |
-| Maximum customization | LangChain + custom code |
+## Our view
 
-### Step 3: define agent roles and tools
+In 2024, we spoke of a revolution. The word was too strong for what a company could put into production at the time. At the end of 2026, the technology has matured, and the difficulty has moved to choosing the task, reading the licences and setting the permissions given to agents.
 
-**Example: Lead Enrichment Agent**
-
-| Component | Specification |
-|-----------|--------------|
-| Goal | Enrich new leads with company and contact data |
-| Inputs | Lead email and company name |
-| Tools | LinkedIn API, Clearbit, company website scraper |
-| Outputs | Updated CRM record with enriched fields |
-| Triggers | New lead added to CRM |
-
-### Step 4: implement memory and feedback loops
-
-Effective agents learn and improve:
-
-| Memory Type | Purpose | Example |
-|-------------|---------|---------|
-| Short-term | Current task context | Conversation history |
-| Long-term | Accumulated knowledge | Past decisions, outcomes |
-| Procedural | How to complete tasks | Workflow templates |
-| Episodic | Specific past events | Customer interactions |
-
-### Step 5: move from demo to production
-
-| Phase | Focus | Timeline |
-|-------|-------|----------|
-| Prototype | Prove the concept works | 1-2 weeks |
-| Pilot | Test with real data, limited scope | 2-4 weeks |
-| Harden | Add error handling, monitoring | 2-4 weeks |
-| Scale | Deploy to full use case | Ongoing |
-
-## Technology stack for AI agents
-
-Building production agents requires several components:
-
-| Component | Options | Purpose |
-|-----------|---------|---------|
-| LLM | OpenAI, Claude, Llama, Mistral | Core reasoning |
-| Vector DB | Pinecone, Weaviate, ChromaDB | Long-term memory |
-| Orchestration | LangChain, Haystack | Tool coordination |
-| Hosting | Modal, Railway, AWS Lambda | Compute |
-| Monitoring | LangSmith, Helicone | Observability |
-
-For API integration, consider [Anthropic's Claude](https://www.anthropic.com/) or [OpenAI's API](https://openai.com/api/) as the reasoning backbone.
-
-## Common implementation challenges
-
-| Challenge | Solution |
-|-----------|----------|
-| Hallucinations | Ground agents with retrieval, add verification steps |
-| Cost control | Cache common queries, use smaller models for simple tasks |
-| Reliability | Add retry logic, fallback behaviors, human escalation |
-| Security | Sandbox tool access, validate inputs, limit permissions |
-| Maintenance | Version control prompts, monitor performance drift |
-
-## Measuring agent ROI
-
-Track these metrics to justify AI agent investment:
-
-| Metric | How to Measure | Target |
-|--------|---------------|--------|
-| Time saved | Hours reclaimed per week | 5-10+ hours |
-| Error reduction | Mistakes before vs. after | 50%+ reduction |
-| Task throughput | Volume completed per period | 2-3x increase |
-| Employee satisfaction | Survey on tool helpfulness | +20 NPS points |
-| Cost per task | Total spend / tasks completed | Lower than manual |
-
-Use our [marketing calculator](/en/calculator) to model potential efficiency gains from agent implementation.
-
-## The future of AI agents
-
-Several trends are shaping where agents are headed:
-
-| Trend | Impact | Timeline |
-|-------|--------|----------|
-| Multi-modal agents | Process images, audio, video | Now |
-| Agent-to-agent collaboration | Teams of specialized agents | 6-12 months |
-| Enterprise integrations | Native agent frameworks in SaaS | 12-18 months |
-| Regulated industry adoption | Compliant agents for finance, healthcare | 18-24 months |
-
-The shift is already happening. Early adopters in [B2B technology](/en/case-studies) are gaining significant operational advantages.
-
-## Getting started: week-by-week plan
-
-| Week | Focus | Deliverable |
-|------|-------|-------------|
-| 1 | Explore | Test CrewAI or AutoGen with a sample task |
-| 2 | Identify | Select 3 candidate use cases from your workflows |
-| 3 | Prototype | Build working agent for top use case |
-| 4 | Validate | Test with real data, measure results |
-
-Combine agent automation with [strategic marketing consulting](/en/services/b2b-abm) for maximum business impact.
-
----
-
-*Ready to explore AI agents for your business? Discover our [AI solutions services](/en/services/ai-solutions) or [contact our team](/en/contact) to discuss how autonomous AI can transform your operations.*
+A framework can be replaced in a few weeks. A badly chosen task or overly broad access costs far more. If you want to scope a first agent on your own tools, our [AI solutions](/en/services/ai-solutions) start from a measured workflow, then add autonomy where it saves time.

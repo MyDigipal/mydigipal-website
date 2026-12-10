@@ -1,0 +1,128 @@
+---
+title: "robots.txt IA : refuser l'entraînement sans disparaître des réponses"
+description: "Bing lit dès le 1er février 2027 un refus commun de l'entraînement IA dans le robots.txt, et Google suivra. Ce que couvre cette ligne et comment trancher."
+author: "MyDigipal Team"
+date: 2027-01-08
+image: "/images/Blog Thumbnails/robots-txt-ai-training-opt-out-google-bing-fr.jpg"
+category: "seo"
+industry: "general"
+tags: ["robots.txt", "Robots d'exploration IA", "Google-Extended", "Bing", "Recherche IA"]
+featured: false
+draft: true
+video: "/videos/blog/robots-txt-ai-training-opt-out-google-bing-fr.mp4"
+videoPoster: "/images/Blog Thumbnails/robots-txt-ai-training-opt-out-google-bing-fr-video.jpg"
+seo:
+  title: "robots.txt IA : le refus d'entraînement commun"
+  description: "Un seul groupe du robots.txt dira à Google, Bing et OpenAI s'ils peuvent entraîner leurs modèles sur vos pages. Ce qu'il règle, ce qu'il laisse, vos choix."
+faqs:
+  - question: "Refuser l'entraînement IA fait-il baisser mon référencement Google ou Bing ?"
+    answer: "Selon les deux moteurs, non. Google indique que Google-Extended n'est pas un signal de classement et ne change pas la présence dans la recherche, et Microsoft précise que les nouvelles préférences ne modifient pas l'éligibilité aux résultats de Bing."
+  - question: "Un User-Agent: * avec Disallow vaut-il déjà refus de l'entraînement ?"
+    answer: "Non. Le brouillon de l'IETF précise que les groupes génériques ne doivent pas être lus comme visant le jeton commun. Il faut un groupe qui nomme explicitement __usage_ai-training."
+  - question: "Je bloque déjà GPTBot, dois-je ajouter la nouvelle ligne ?"
+    answer: "Votre règle GPTBot continue de fonctionner, puisque OpenAI indique que le signal commun ne remplace pas ses réglages existants. Le nouveau groupe sert à toucher d'un coup tous les fournisseurs qui l'appliquent."
+---
+
+Le robots.txt IA va enfin avoir une consigne commune. À partir du 1er février 2027, Bing lit un groupe du robots.txt qui indique aux développeurs d'IA s'ils peuvent utiliser vos pages pour entraîner leurs modèles. Google prévoit d'appliquer le même signal en 2027, et OpenAI annonce qu'il le fera aussi.
+
+La décision se prend en un après-midi, mais avec soin, car chez Google la ligne qui refuse l'entraînement peut aussi vous faire sortir des réponses de Gemini.
+
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">À retenir</p>
+  <ul>
+    <li>Un jeton commun, __usage_ai-training, exprime en un seul groupe du robots.txt une préférence d'entraînement pour plusieurs fournisseurs.</li>
+    <li>Bing l'applique à partir du 1er février 2027, et NoArchive et NoCache ne comptent plus comme préférences IA le 1er mars 2027.</li>
+    <li>Chez Google, refuser l'entraînement par le jeton commun sans nommer Google-Extended revient à refuser Google-Extended, ancrage dans les applications Gemini compris.</li>
+    <li>Le classement dans la recherche n'est pas touché, selon Google comme selon Microsoft.</li>
+  </ul>
+</div>
+
+## Ce qui a été annoncé le 30 octobre
+
+Le 30 octobre 2026, Google et Microsoft ont publié chacun un billet renvoyant à un brouillon individuel de l'IETF, « Machine-Readable Training Preference Signal », qui s'appuie sur les travaux du groupe de travail AI Preferences. Son auteur, Kevin Kelley, travaille chez Anthropic. La version actuelle date du 16 novembre 2026 et expire en mai 2027, et l'IETF ne l'a pas validée.
+
+Le brouillon définit un jeton, `__usage_ai-training`, placé dans le robots.txt à la place habituelle du nom d'un robot. L'entraînement y désigne l'usage d'un contenu pour modifier les paramètres appris d'un modèle d'IA générative.
+
+Google dit viser une prise en charge en 2027, et sa documentation sur les robots d'exploration parle du début de 2027. Microsoft donne des dates. Bing applique les nouvelles préférences à partir du 1er février 2027, au fil de ses passages, et ne lit plus NoArchive et NoCache comme préférences d'entraînement ou d'ancrage à partir du 1er mars 2027.
+
+OpenAI a annoncé le même jour qu'il respecterait le signal commun et qu'il comptait le mettre en place dans les prochains mois. Anthropic a commencé à le mettre en œuvre, d'après un message de Kevin Kelley à la liste de diffusion de l'IETF cité par PPC Land, sans date.
+
+<div class="mdpl-stats">
+  <div class="mdpl-stat"><div class="mdpl-stat__value">1er fév. 2027</div><div class="mdpl-stat__label">Bing commence à appliquer les préférences d'entraînement et d'ancrage</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">1er mars 2027</div><div class="mdpl-stat__label">NoArchive et NoCache ne comptent plus comme préférences IA chez Bing</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">Début 2027</div><div class="mdpl-stat__label">objectif de Google pour prendre en charge le signal commun</div></div>
+</div>
+
+## Entraînement, ancrage et recherche se règlent séparément
+
+Microsoft trace la frontière ainsi. L'entraînement modifie un modèle. L'ancrage, ou grounding, utilise votre contenu au moment où un assistant rédige une réponse, et c'est ce qui vous fait citer. L'indexation et le classement dans les résultats classiques n'en relèvent pas.
+
+Les deux entreprises ne découpent pas ces réglages de la même façon.
+
+| Réglage | Ce qu'il couvre | Où le poser |
+|---|---|---|
+| `__usage_ai-training` | L'entraînement, pour tous les fournisseurs qui l'appliquent | robots.txt |
+| `Google-Extended` | L'entraînement et l'ancrage dans les produits d'IA de Google hors recherche, dont Gemini | robots.txt |
+| Search generative AI | AI Overviews, AI Mode et les fonctions d'IA de Discover | Paramètres de Google Search Console |
+| AI Grounding de Bing | L'ancrage dans Copilot et d'autres services d'IA, de Microsoft ou de tiers | Balise meta de la page ou en-tête HTTP |
+
+Le piège est là. Google indique que si vous refusez l'entraînement par le jeton commun sans mentionner Google-Extended, il vous considérera comme ayant interdit Google-Extended. Or Google-Extended régit aussi l'ancrage dans les applications Gemini, si bien qu'un site qui voulait seulement rester hors des données d'entraînement peut sortir des réponses citées par Gemini. Google ajoute que les sites qui autorisent explicitement Google-Extended restent éligibles à ces réponses.
+
+Chez Bing, les deux décisions restent indépendantes. L'ancrage se règle uniquement page par page, avec Allow, DisallowExtended (les seuls services d'IA de Microsoft) ou Disallow, et les deux préférences valent Allow par défaut.
+
+## Robots.txt IA : quel choix pour quel site
+
+**Éditeurs et médias.** Votre contenu est votre produit, et l'entraînement ne vous rapporte rien directement, donc le refuser se défend. L'ancrage est une autre affaire, car c'est par lui que les assistants vous citent et renvoient vers vous. Chez Google, on ne peut pas refuser l'entraînement tout en gardant l'ancrage dans Gemini, puisque les deux dépendent de Google-Extended. Il faut choisir.
+
+**Entreprises B2B qui veulent être citées.** Si vous comptez sur ChatGPT, Gemini ou Copilot pour vous nommer quand un acheteur cherche un fournisseur, nous laisserions l'entraînement ouvert. Personne ne sait encore mesurer l'effet d'une absence des données d'entraînement sur la façon dont un modèle décrit votre marque, et nous privilégierions la visibilité. Notre article sur [le GEO et le SEO en 2026](/fr/blog/geo-vs-seo-2026-rank-chatgpt-perplexity-ai-overviews) détaille le reste du travail de citation.
+
+**E-commerce.** Les fiches produits gagnent à servir dans les réponses des assistants, et l'entraînement sur une description de produit coûte rarement grand-chose. Les guides payants, études originales ou contenus réservés aux membres sont un autre sujet. Le brouillon permet de refuser l'entraînement sur ces seuls chemins.
+
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">SEO &amp; LLMO</p>
+  <p class="mdpl-cta__title">Décidez avant février ce que les robots d'IA peuvent utiliser</p>
+  <p class="mdpl-cta__body">Nous auditons votre robots.txt, vos réglages Bing et Search Console et votre visibilité dans les assistants, puis nous écrivons les règles qui servent vos objectifs.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/fr/services/seo">SEO et LLMO</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/fr/contact">Réserver un appel</a>
+  </div>
+</div>
+
+## Un bloc robots.txt qui fait ce que vous croyez
+
+Voici un bloc pour un éditeur qui refuse l'entraînement IA sur tout le site, garde son espace presse ouvert et ne touche pas à Googlebot.
+
+```
+# Préférence commune d'entraînement IA
+User-Agent: __usage_ai-training
+Disallow: /
+Allow: /presse/
+
+# L'exploration classique reste inchangée
+User-Agent: *
+Allow: /
+```
+
+Trois vérifications avant de le copier.
+
+- Un groupe `User-Agent: *` ne vaut jamais préférence d'entraînement, car le brouillon interdit de lire les groupes génériques comme visant le jeton.
+- Allow et Disallow suivent la règle habituelle du robots.txt, où le chemin le plus long l'emporte. C'est ce qui garde `/presse/` ouvert.
+- Pour garder l'ancrage dans Gemini, ajoutez un groupe `Google-Extended` avec `Allow: /`. Vous acceptez alors que Google entraîne aussi ses modèles sur vos contenus.
+
+Si vous bloquez déjà GPTBot, cette règle continue de s'appliquer, puisque OpenAI indique que le signal commun ne remplace pas ses réglages existants. Le groupe commun touche en plus les fournisseurs que vous n'avez pas nommés.
+
+## À faire avant le 1er février
+
+1. Relisez votre robots.txt et listez chaque règle qui vise l'IA, sachant que celles du groupe générique ne comptent pas.
+2. Vérifiez si vos pages utilisent NoArchive ou NoCache. Microsoft a annoncé pour ces sites une préférence d'ancrage temporaire dans Bing Webmaster Tools à partir du 15 décembre 2026. Une page sans préférence enregistrée au 1er mars passe en Allow pour l'ancrage jusqu'au prochain passage de Bing.
+3. Décidez section par section, puis écrivez les groupes.
+4. Ouvrez Google Search Console et vérifiez le réglage Search generative AI, qui gouverne à part AI Overviews et AI Mode.
+5. Mesurez le trafic venu des assistants avant et après, comme l'explique notre article sur [le canal AI Assistant de GA4](/fr/blog/ga4-ai-assistant-channel-measure-chatgpt-gemini-traffic).
+
+## Notre avis
+
+Le signal commun est une bonne nouvelle, car une règle unique vaut mieux qu'une course derrière chaque nouveau robot. Il reste une préférence sans verrou technique, issue d'un brouillon, et Microsoft écrit qu'aucun de ces choix ne garantit présence, trafic ou rémunération.
+
+Pour la plupart des sites que nous accompagnons, la réponse sera de laisser l'entraînement ouvert et de protéger quelques sections. Les éditeurs ont un arbitrage plus dur chez Google, à faire en connaissance de cause plutôt qu'en copiant un bloc trouvé sur un forum.
+
+**Sources :** [Google Search Central, Supporting a shared AI training control, 30 octobre 2026](https://developers.google.com/search/blog/2026/10/ai-training-control) - [Google, présentation du jeton Google-Extended](https://developers.google.com/crawling/docs/google-extended) - [Aide Google Search Console, réglage Search generative AI](https://support.google.com/webmasters/answer/16908024?hl=fr) - [Microsoft Bing, préférences d'entraînement et d'ancrage, 30 octobre 2026](https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/) - [IETF, draft-kelley-aipref-training-preference-signal](https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/) - [OpenAI, Helping websites express AI training preferences](https://openai.com/index/helping-websites-express-ai-training-preferences/) - [PPC Land, 31 octobre 2026](https://ppc.land/google-microsoft-openai-and-anthropic-back-one-ai-training-opt-out/)

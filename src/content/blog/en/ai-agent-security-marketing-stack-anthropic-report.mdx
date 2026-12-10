@@ -3,6 +3,7 @@ title: "Your AI agents are now an attack surface"
 description: "Anthropic mapped a year of AI-enabled cyberattacks to MITRE ATT&CK. Here is what it means for the marketing agents holding your CRM and ad account keys."
 author: "MyDigipal Team"
 date: 2026-06-10
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/ai-agent-security-marketing-stack-anthropic-report-en.jpg"
 category: "ai"
 industry: "general"
@@ -21,7 +22,7 @@ faqs:
     answer: "No. It means scoping that access properly. An agent that reads campaign data needs read-only credentials, not the same admin token your team uses. Separate the keys, log the calls, and cap what each agent can spend or delete."
 ---
 
-On 3 June, Anthropic published something more useful than another warning about AI and cybercrime. Its threat intelligence team took 832 accounts banned for malicious activity between March 2025 and March 2026, and mapped every case onto MITRE ATT&CK, the standard framework security teams already use to describe attacker behaviour.
+On 3 June, Anthropic published something more useful than another warning about AI and cybercrime. Its threat intelligence team took 832 accounts banned for malicious activity between March 2025 and March 2026, and mapped every case onto [MITRE ATT&CK](https://attack.mitre.org/), the standard framework security teams already use to describe attacker behaviour.
 
 The conclusion is not that AI invented new attacks. It is that AI removed the skill requirement for old ones.
 
@@ -57,7 +58,7 @@ The second is that the volume of accounts involved, 832 over twelve months, desc
 
 Two years ago, the marketing department did not hold credentials that mattered to an attacker. That is no longer true.
 
-Think about what a connected agent touches in a typical setup. It reads your CRM to enrich lead records. It queries your ad accounts to build reports. It has an analytics token. It probably has write access somewhere, because read-only agents are less useful and nobody wanted to configure two sets of keys.
+Think about what a [connected agent](/en/blog/mcp-for-marketers-connect-claude-marketing-stack) touches in a typical setup. It reads your CRM to enrich lead records. It queries your ad accounts to build reports. It has an analytics token. It probably has write access somewhere, because read-only agents are less useful and nobody wanted to configure two sets of keys.
 
 Now consider how those credentials were provisioned. In most companies we audit, the answer is the same: someone pasted an existing admin key into a configuration file, because it worked and the deadline was Friday.
 
@@ -87,7 +88,7 @@ We run agents across client accounts, so this is not theoretical for us. Four th
 
 **Spend caps at the platform level, not in the prompt.** Telling an agent not to exceed a budget is a suggestion. Setting a campaign-level cap in the ad platform is a rule. Never rely on instructions to enforce something a setting can enforce.
 
-**Every tool call logged, with the arguments.** When something goes wrong you need to know what the agent did, not what it said it did. Anthropic recovered roughly 17,600 attacker actions from logs during a later incident. Logs are what turned that case from a mystery into a timeline.
+**Every tool call logged, with the arguments.** When something goes wrong you need to know what the agent did, not what it said it did. Logs are what turn an incident from a mystery into a timeline you can act on, and the investigation starts from them.
 
 **A human gate on anything irreversible.** Publishing, sending, deleting, spending. An agent can prepare all of it. A person confirms it. We wrote about this when we looked at [what you can safely delegate to agents](/en/blog/claude-opus-4-8-dynamic-workflows-agency-automation), and the boundary has not moved.
 

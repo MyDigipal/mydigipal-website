@@ -35,6 +35,7 @@ import PublieSuivi from '@/components/contenu/PublieSuivi.astro';
 import ExtraitDevis from '@/components/sections/ExtraitDevis.astro';
 import ServiceFAQ from '@/components/sections/ServiceFAQ.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
+import ArticlesLies from '@/components/sections/ArticlesLies.astro';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'fr' } }, { params: { lang: 'en' } }];
@@ -99,6 +100,8 @@ const url = `/${lang}/services/ai-content`;
   <VideosArticles lang={lang} />
   <RelectureRegles lang={lang} />
   <PublieSuivi lang={lang} />
+  <!-- Les articles du blog qui prolongent la page (10/12/2026), sur la brume, entre la publication (encre) et le site lisible (blanc). -->
+  <ArticlesLies lang={lang} cle="services/ai-content" />
   <SiteLisible lang={lang} />
   <ExtraitDevis lang={lang} cle="service:ai-content" fond="brume" />
   <ServiceFAQ lang={lang} service="ai-content" contenu={faqContenu(lang)} />

@@ -3,6 +3,7 @@ title: "Délivrabilité email en 2026 : pourquoi vos campagnes n'arrivent plus"
 description: "Un taux d'ouverture qui s'effondre est presque toujours un problème de placement, pas de copywriting. Les contrôles d'authentification et d'hygiène à mener."
 author: "MyDigipal Team"
 date: 2026-07-15
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/email-deliverability-2026-b2b-inbox-placement-fr.jpg"
 category: "marketing-ops"
 industry: "general"
@@ -31,7 +32,7 @@ La délivrabilité est la partie la moins séduisante de l'email marketing, et c
   <p class="mdpl-takeaways__title">À retenir</p>
   <ul>
     <li>Diagnostiquez par domaine destinataire avant de toucher au créatif. Des écarts d'ouverture signalent du placement, pas du contenu.</li>
-    <li>L'authentification est devenue un prérequis : SPF, DKIM et une politique DMARC qui ne soit pas sur none.</li>
+    <li>L'authentification est devenue un prérequis : SPF, DKIM et DMARC. Google accepte une politique DMARC sur none, et nous conseillons quand même d'aller au-delà.</li>
     <li>L'engagement pilote la réputation. Ce sont les envois à ceux qui n'ouvrent jamais qui vous abîment.</li>
     <li>Réparer une réputation brûlée demande des semaines d'envois disciplinés : la prévention coûte bien moins cher.</li>
   </ul>
@@ -47,7 +48,7 @@ Cette vérification de cinq minutes vous dit laquelle des deux sections suivante
 
 ## Les trois couches de la délivrabilité
 
-**Couche un : l'authentification.** SPF, DKIM et DMARC ne sont plus optionnels, et le niveau exigé des expéditeurs en volume a encore monté. Publiez les trois. Réglez votre politique DMARC sur autre chose que none, parce qu'une politique none indique aux fournisseurs que vous ne prenez pas au sérieux la protection de votre propre domaine. C'est une configuration ponctuelle que la plupart des équipes ont faite à moitié et jamais revue.
+**Couche un : l'authentification.** SPF, DKIM et DMARC ne sont plus optionnels, et [le niveau exigé des expéditeurs en volume](https://support.google.com/mail/answer/81126?hl=fr) a encore monté. Publiez les trois. Google accepte une politique DMARC sur none de la part des expéditeurs en volume, mais none se contente de surveiller : elle ne demande pas aux fournisseurs d'agir sur les messages qui échouent à l'authentification. Une fois vos rapports propres, passez à quarantine, puis à reject. C'est une configuration ponctuelle que la plupart des équipes ont faite à moitié et jamais revue.
 
 **Couche deux : la réputation.** Les fournisseurs de messagerie notent votre domaine d'envoi et votre IP selon le comportement des destinataires. Les ouvertures et les réponses aident. Les suppressions sans ouverture, les plaintes pour spam et les rebonds durs vous pénalisent. La réputation se gagne lentement et se perd vite. Elle appartient au domaine, donc une réputation brûlée vous suit chez votre nouvelle plateforme d'emailing.
 
@@ -56,7 +57,7 @@ Cette vérification de cinq minutes vous dit laquelle des deux sections suivante
 <div class="mdpl-stats">
   <div class="mdpl-stat"><div class="mdpl-stat__value">3</div><div class="mdpl-stat__label">enregistrements d'authentification devenus incontournables</div></div>
   <div class="mdpl-stat"><div class="mdpl-stat__value">90 jours</div><div class="mdpl-stat__label">la fenêtre d'engagement qui définit un contact actif</div></div>
-  <div class="mdpl-stat"><div class="mdpl-stat__value">36:1</div><div class="mdpl-stat__label">le ROI de l'email quand il atteint la boîte de réception</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">0,3 %</div><div class="mdpl-stat__label">le taux de spam que Google demande aux expéditeurs en volume de ne jamais atteindre (visez moins de 0,1 %)</div></div>
 </div>
 
 <div class="mdpl-cta">
@@ -104,9 +105,9 @@ Deux choses accélèrent le processus. Les réponses sont le signal positif le p
 
 Il faut le dire clairement, parce que beaucoup d'équipes rapportent encore des chiffres qui ont cessé de vouloir dire quelque chose.
 
-Les taux d'ouverture sont devenus peu fiables depuis que les fournisseurs préchargent les images pour le compte de leurs utilisateurs. Une ouverture peut désormais signifier qu'une machine a chargé un pixel. La métrique garde une valeur directionnelle, surtout ventilée par fournisseur comme décrit plus haut, mais elle ne mesure plus une attention humaine.
+Les taux d'ouverture sont devenus peu fiables depuis qu'Apple Mail [charge le contenu distant en privé pour le compte de ses utilisateurs](https://support.apple.com/fr-fr/guide/mail/mlhlp1205/mac), pixels de suivi compris. Une ouverture peut désormais signifier qu'une machine a chargé un pixel. La métrique garde une valeur directionnelle, surtout ventilée par fournisseur comme décrit plus haut, mais elle ne mesure plus une attention humaine.
 
-Ce qu'il faut rapporter à la place : les réponses, les clics vers une destination tracée, et le pipeline attribué à la campagne. Les trois sont plus difficiles à collecter, et les trois survivent à une conversation avec une direction financière.
+Ce qu'il faut rapporter à la place : les réponses, les clics vers une destination tracée, et le [pipeline attribué à la campagne](/fr/blog/marketing-automation-roi-measurement-beyond-open-rates). Les trois sont plus difficiles à collecter, et les trois survivent à une conversation avec une direction financière.
 
 C'est pour cette raison que le chantier délivrabilité et le [chantier mesure](/fr/services/tracking-reporting) sont en pratique le même projet. Si votre plateforme d'emailing est le seul système qui sait ce qui s'est passé, vous ne pouvez ni prouver que le canal fonctionne, ni le diagnostiquer quand il cesse de fonctionner.
 
@@ -122,10 +123,10 @@ Les deux problèmes ont le même remède. Une liste propre, avec un consentement
 2. Vérifiez que SPF, DKIM et DMARC sont bien publiés, et sortez DMARC de la politique none.
 3. Construisez le segment des 90 jours sans engagement. Regardez sa taille. Restez un moment avec ce chiffre.
 4. Lancez une séquence de réengagement, puis supprimez ceux qui n'ont pas réagi.
-5. Corrigez le tracking pour mesurer les réponses et le pipeline plutôt que les ouvertures, devenues peu fiables depuis que les fournisseurs préchargent les images. Ce travail de mesure repose sur [les mêmes fondations](/fr/services/tracking-reporting) que tout le reste.
+5. Corrigez le tracking pour mesurer les réponses et le pipeline plutôt que les ouvertures, devenues peu fiables depuis qu'Apple Mail précharge le contenu distant. Ce travail de mesure repose sur [les mêmes fondations](/fr/services/tracking-reporting) que tout le reste.
 
 La délivrabilité n'est pas une campagne qu'on mène une fois. C'est une discipline qu'on tient, et les équipes qui la tiennent finissent avec des listes plus petites qui rapportent davantage que les grandes listes de leurs concurrents.
 
 Si vous voulez savoir ce que coûterait un audit complet de délivrabilité et sa remise en état, [le calculateur vous donne une fourchette](/fr/calculator).
 
-**Sources :** [RGPD 2026, nouvelles obligations et gestion des bases pour les PME](https://www.blaaaz.com/rgpd-2026-nouvelles-obligations-mise-en-conformite-pme/) - [Guide RGPD pour les entreprises, 2026](https://www.dpo-partage.fr/rgpd-entreprise-guide-2026/)
+**Sources :** [Google, consignes pour les expéditeurs d'e-mails](https://support.google.com/mail/answer/81126?hl=fr) - [Apple, protection de la confidentialité dans Mail](https://support.apple.com/fr-fr/guide/mail/mlhlp1205/mac) - [EDPB, action coordonnée 2026 sur la transparence](https://www.edpb.europa.eu/news/cef-2026-edpb-launches-coordinated-enforcement-action-on-transparency-and-information_fr)

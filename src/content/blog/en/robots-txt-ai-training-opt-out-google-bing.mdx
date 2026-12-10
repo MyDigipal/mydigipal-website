@@ -1,0 +1,128 @@
+---
+title: "AI crawlers and robots.txt: the training opt-out to decide on now"
+description: "Bing reads a shared AI training opt-out in robots.txt from 1 February 2027 and Google plans to follow. How to decide what AI crawlers may use, site by site."
+author: "MyDigipal Team"
+date: 2027-01-08
+image: "/images/Blog Thumbnails/robots-txt-ai-training-opt-out-google-bing-en.jpg"
+category: "seo"
+industry: "general"
+tags: ["AI Crawlers", "robots.txt", "Google-Extended", "Bing", "AI Search"]
+featured: false
+draft: true
+video: "/videos/blog/robots-txt-ai-training-opt-out-google-bing-en.mp4"
+videoPoster: "/images/Blog Thumbnails/robots-txt-ai-training-opt-out-google-bing-en-video.jpg"
+seo:
+  title: "AI crawlers: the robots.txt training opt-out"
+  description: "One robots.txt group will tell Google, Bing and OpenAI whether they may train on your pages. What it controls, what it does not, and how to choose by site type."
+faqs:
+  - question: "Will refusing AI training hurt my Google or Bing rankings?"
+    answer: "According to both companies, no. Google says Google-Extended is not a ranking signal and does not affect inclusion in Search, and Microsoft says the new preferences do not change eligibility for Bing results."
+  - question: "Does User-Agent: * with Disallow already count as an AI training refusal?"
+    answer: "No. The IETF draft says wildcard groups must not be read as matching the shared token. You need a group that names __usage_ai-training explicitly."
+  - question: "If I already block GPTBot, do I need the new line?"
+    answer: "Your GPTBot rule keeps working, since OpenAI says the shared signal will not replace its existing robots.txt controls. The new group is useful if you want one rule that reaches every provider that honours it."
+---
+
+AI crawlers are about to get a common instruction. From 1 February 2027, Bing starts reading a robots.txt group that tells AI developers whether they may use your pages for training. Google plans to honour the same signal in 2027, and OpenAI says it will too.
+
+For most sites, the decision takes an afternoon. It deserves a proper one, because at Google the line that refuses training can also take you out of Gemini's answers.
+
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">Key takeaways</p>
+  <ul>
+    <li>A shared token, __usage_ai-training, lets one robots.txt group express a training preference to several AI providers.</li>
+    <li>Bing honours it from 1 February 2027, and NoArchive and NoCache stop counting as AI preferences on 1 March 2027.</li>
+    <li>At Google, refusing training through the shared token without naming Google-Extended counts as refusing Google-Extended, grounding in Gemini apps included.</li>
+    <li>Search rankings are not affected, according to both Google and Microsoft.</li>
+  </ul>
+</div>
+
+## What was announced on 30 October
+
+On 30 October 2026, Google and Microsoft published posts on the same day. Both point to an individual IETF draft, "Machine-Readable Training Preference Signal", which builds on the work of the AI Preferences working group. Its author, Kevin Kelley, works at Anthropic. The current version is dated 16 November 2026 and expires in May 2027, and the IETF has not endorsed it.
+
+The draft defines a policy token, `__usage_ai-training`, that sits in robots.txt where a crawler name would normally go. AI training means using content to modify the learned parameters of a generative AI model.
+
+Google says it aims to support the signal in 2027, and its crawler documentation says early 2027. Microsoft gives dates. Bing starts applying the new preferences on 1 February 2027 as it recrawls, and from 1 March 2027 it no longer reads NoArchive and NoCache as training or grounding preferences.
+
+OpenAI said the same day that it will honour the common signal and aims to implement it "in the coming months". Anthropic has started implementing it, according to a message from Kelley to the IETF mailing list quoted by PPC Land, without a date.
+
+<div class="mdpl-stats">
+  <div class="mdpl-stat"><div class="mdpl-stat__value">1 Feb 2027</div><div class="mdpl-stat__label">Bing starts applying AI training and grounding preferences</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">1 Mar 2027</div><div class="mdpl-stat__label">NoArchive and NoCache stop counting as AI preferences at Bing</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">Early 2027</div><div class="mdpl-stat__label">Google's target to support the shared training signal</div></div>
+</div>
+
+## Training, grounding and search are separate switches
+
+Microsoft's post draws the line clearly. Training changes a model. Grounding uses your content as input when an assistant writes an answer, which is how you get cited. Indexing and ranking pages in classic search results count as neither.
+
+The two companies do not split these switches the same way.
+
+| Control | What it covers | Where you set it |
+|---|---|---|
+| `__usage_ai-training` | Training, for every provider that honours it | robots.txt |
+| `Google-Extended` | Training and grounding in Google's AI products outside Search, such as Gemini apps | robots.txt |
+| Search generative AI control | AI Overviews, AI Mode and Discover's AI features | Google Search Console settings |
+| Bing AI Grounding | Grounding in Copilot and other Microsoft or third-party AI services | Page meta tag or HTTP header |
+
+This creates the trap. Google says that if you refuse training through the shared token and do not mention Google-Extended, it will treat you as having disallowed Google-Extended. Since Google-Extended also governs grounding in Gemini apps, a site that only wanted to stay out of training data could also drop out of Gemini's cited answers. Google adds that sites which specifically allow Google-Extended remain eligible to appear in those responses.
+
+At Bing the two decisions stay independent. Grounding can only be set page by page, with Allow, DisallowExtended (Microsoft's own AI experiences only) or Disallow, and both preferences default to Allow.
+
+## Which choice for which site
+
+**Publishers and media.** Your content is the product, and training on it brings you nothing directly. Refusing training makes sense. Grounding is a separate question, because it is how assistants cite and link to you. At Google, refusing training and keeping Gemini grounding cannot be split, since both sit under Google-Extended. You pick one side.
+
+**B2B companies that want to be cited.** If your marketing plan counts on ChatGPT, Gemini or Copilot naming you when a buyer asks for a supplier, we would leave training open. Nobody can yet show what absence from training data does to how a model describes your brand, and for a company that wants to be recommended we would favour visibility over control. Our article on [GEO and SEO in 2026](/en/blog/geo-vs-seo-2026-rank-chatgpt-perplexity-ai-overviews) covers the rest of the citation work.
+
+**E-commerce.** Product pages gain from being used in AI answers, and training on a product description rarely costs you much. Paid guides, original research or member content are different. The draft lets you refuse training on those paths only.
+
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">SEO &amp; LLMO</p>
+  <p class="mdpl-cta__title">Decide what AI crawlers can use before February</p>
+  <p class="mdpl-cta__body">We audit your robots.txt, your Bing and Search Console settings and your AI visibility, then write the rules that match what you want from assistants.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/en/services/seo">SEO and LLMO</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/en/contact">Book a call</a>
+  </div>
+</div>
+
+## A robots.txt block that does what you think
+
+Here is a block for a publisher that refuses AI training across the site, keeps its press area open and leaves Googlebot untouched.
+
+```
+# Shared AI training preference
+User-Agent: __usage_ai-training
+Disallow: /
+Allow: /press/
+
+# Classic search crawling stays as it was
+User-Agent: *
+Allow: /
+```
+
+Three points to check before you copy it.
+
+- A `User-Agent: *` group never counts as a training preference. The draft says wildcard groups must not be read as matching the token, so a site-wide Disallow under the wildcard expresses nothing here.
+- Allow and Disallow follow the usual robots.txt rule, where the longest matching path wins. That is why `/press/` stays open.
+- If you want to keep Gemini grounding, add a `Google-Extended` group with `Allow: /`. You then accept that Google may also train on your content.
+
+If you already block GPTBot, that rule keeps working, as OpenAI says the shared signal will not replace its existing controls. The shared group is simply the way to reach providers you have not listed by name.
+
+## What to do before 1 February
+
+1. Read your current robots.txt and list every AI rule in it. Rules written under the wildcard group do not count as training preferences.
+2. Check whether your pages use NoArchive or NoCache. Microsoft announced a temporary grounding preference in Bing Webmaster Tools from 15 December 2026 for those sites. Pages with nothing recorded by 1 March default to Allow for grounding until Bing recrawls them.
+3. Decide by section rather than for the whole domain, then write the groups.
+4. Open Google Search Console and check the Search generative AI setting, which governs AI Overviews and AI Mode separately.
+5. Measure AI assistant traffic before and after, as described in our article on [GA4's AI Assistant channel](/en/blog/ga4-ai-assistant-channel-measure-chatgpt-gemini-traffic).
+
+## Our view
+
+The shared signal is a good thing, because one rule beats chasing every new crawler name. It is still a preference, with no technical lock, and it is still a draft. Microsoft states plainly that none of these choices guarantees inclusion, traffic or payment.
+
+For most of the sites we work with, the answer will be to leave training open and protect a few sections. Publishers have a harder trade-off at Google, and should make it knowingly rather than by copying a block from a forum.
+
+**Sources:** [Google Search Central, Supporting a shared AI training control, 30 October 2026](https://developers.google.com/search/blog/2026/10/ai-training-control) - [Google, Overview of the Google-Extended token](https://developers.google.com/crawling/docs/google-extended) - [Google Search Console Help, Search generative AI control](https://support.google.com/webmasters/answer/16908024?hl=en) - [Microsoft Bing, Clearer preferences for training and grounding, 30 October 2026](https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/) - [IETF, draft-kelley-aipref-training-preference-signal](https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/) - [OpenAI, Helping websites express AI training preferences](https://openai.com/index/helping-websites-express-ai-training-preferences/) - [PPC Land, 31 October 2026](https://ppc.land/google-microsoft-openai-and-anthropic-back-one-ai-training-opt-out/)

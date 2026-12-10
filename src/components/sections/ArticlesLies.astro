@@ -1,0 +1,106 @@
+---
+/**
+ * Les articles du blog qui prolongent une page de service (10/12/2026), sur la brume.
+ * La liste vient de `src/data/articles-lies.ts` ; titres, résumés et images sont lus dans
+ * la collection du blog, dans la langue de la page. Un slug absent de la langue fait
+ * échouer le build ; un article en brouillon ou daté du futur est sauté.
+ * À placer entre une section encre (ou blanche) et une section blanche (ou encre), pour
+ * garder l'alternance des fonds.
+ */
+import { getCollection } from 'astro:content';
+import { vignette } from '@/lib/vignettes-blog';
+import { ARTICLES_LIES } from '@/data/articles-lies';
+import type { Language } from '@/i18n/config';
+
+interface Props {
+  lang: Language;
+  /** `services/<slug>` ou `automotive/<slug>` */
+  cle: string;
+}
+const { lang, cle } = Astro.props;
+const slugs = ARTICLES_LIES[cle] ?? [];
+
+const blog = await getCollection('blog');
+const maintenant = Date.now();
+const articles = slugs.flatMap((slug) => {
+  const post = blog.find((p) => p.id === `${lang}/${slug}`);
+  if (!post) throw new Error(`ArticlesLies (${cle}) : l'article ${lang}/${slug} n'existe pas.`);
+  if (post.data.draft || post.data.date.getTime() > maintenant) {
+    console.warn(`ArticlesLies (${cle}) : ${lang}/${slug} n'est pas publié, il est sauté.`);
+    return [];
+  }
+  return [{
+    titre: post.data.title,
+    resume: post.data.description,
+    image: vignette(post.data.image),
+    lien: `/${lang}/blog/${slug}`,
+  }];
+});
+
+const t = {
+  fr: {
+    titre: 'Pour aller plus loin',
+    chapo: 'Des articles de notre blog qui prolongent cette page.',
+    lire: 'Lire l’article',
+    tous: 'Tous les articles',
+  },
+  en: {
+    titre: 'Go further',
+    chapo: 'Articles from our blog that take this page further.',
+    lire: 'Read the article',
+    tous: 'All articles',
+  },
+}[lang];
+const colonnes = articles.length >= 4 ? 'lg:grid-cols-4' : articles.length === 3 ? 'lg:grid-cols-3' : '';
+---
+
+{articles.length > 0 && (
+  <section class="articles-lies section-brume py-20 lg:py-28" aria-labelledby={`articles-lies-${cle.replace('/', '-')}`}>
+    <div class="container-custom">
+      <header class="mb-12 grid max-w-[880px] gap-5">
+        <h2 id={`articles-lies-${cle.replace('/', '-')}`} class="titre-moyen text-encre">{t.titre}</h2>
+        <p class="chapo">{t.chapo}</p>
+      </header>
+
+      <div class:list={['grid gap-8 md:grid-cols-2', colonnes]}>
+        {articles.map((a, i) => (
+          <a
+            href={a.lien}
+            class="group flex flex-col overflow-hidden rounded-[20px] border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-xl"
+            data-reveal
+            style={`--i:${i}`}
+          >
+            <div class="hidden aspect-video overflow-hidden sm:block">
+              <picture>
+                {a.image.avif && <source type="image/avif" srcset={a.image.avif} sizes="(min-width: 1024px) 25vw, 50vw" />}
+                <img
+                  src={a.image.src}
+                  alt=""
+                  width={a.image.largeur}
+                  height={a.image.hauteur}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </picture>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="mb-2 text-lg font-bold text-encre transition-colors group-hover:text-marque">{a.titre}</h3>
+              <p class="mb-4 line-clamp-3 text-sm text-slate-600">{a.resume}</p>
+              <div class="mt-auto flex items-center gap-2 font-semibold text-marque transition-all group-hover:gap-3">
+                <span>{t.lire}</span>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-12">
+        <a href={`/${lang}/blog`} class="pilule pilule-contour">{t.tous}</a>
+      </div>
+    </div>
+  </section>
+)}

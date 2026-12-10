@@ -3,6 +3,7 @@ title: "Email deliverability in 2026: why your campaigns stopped landing"
 description: "A collapsing open rate is almost always an inbox placement problem, not a copywriting problem. The authentication, reputation and hygiene checks that fix it."
 author: "MyDigipal Team"
 date: 2026-07-15
+updatedDate: 2026-12-10
 image: "/images/Blog Thumbnails/email-deliverability-2026-b2b-inbox-placement-en.jpg"
 category: "marketing-ops"
 industry: "general"
@@ -31,7 +32,7 @@ Deliverability is the least glamorous part of email marketing and the one that d
   <p class="mdpl-takeaways__title">Key takeaways</p>
   <ul>
     <li>Diagnose by recipient domain before touching creative. Uneven open rates mean placement, not copy.</li>
-    <li>Authentication is table stakes now: SPF, DKIM and a DMARC policy that is not set to none.</li>
+    <li>Authentication is table stakes now: SPF, DKIM and DMARC. Google accepts a DMARC policy of none, and we still recommend moving beyond it.</li>
     <li>Engagement drives reputation. Sending to people who never open is what damages you.</li>
     <li>Fixing a burned reputation takes weeks of disciplined sending, so prevention is far cheaper.</li>
   </ul>
@@ -47,7 +48,7 @@ This five-minute check tells you which of the next two sections applies. Most te
 
 ## The three layers of deliverability
 
-**Layer one: authentication.** SPF, DKIM and DMARC are no longer optional, and the bar rose again for bulk senders. Publish all three. Set your DMARC policy to something other than none, because a policy of none tells mailbox providers you are not serious about protecting your own domain. This is a one-off configuration task that most teams did partially and never revisited.
+**Layer one: authentication.** SPF, DKIM and DMARC are no longer optional, and [the bar rose again for bulk senders](https://support.google.com/mail/answer/81126). Publish all three. Google accepts a DMARC policy of none from bulk senders, but none only monitors: it does not ask providers to act on mail that fails authentication. Once your reports are clean, move to quarantine, then reject. This is a one-off configuration task that most teams did partially and never revisited.
 
 **Layer two: reputation.** Mailbox providers score your sending domain and IP on how recipients behave. Opens and replies help. Deletions without opening, spam complaints and hard bounces hurt. Reputation is earned slowly and lost fast, and it belongs to the domain, so a burned reputation follows you to a new email platform.
 
@@ -56,7 +57,7 @@ This five-minute check tells you which of the next two sections applies. Most te
 <div class="mdpl-stats">
   <div class="mdpl-stat"><div class="mdpl-stat__value">3</div><div class="mdpl-stat__label">authentication records that are now table stakes</div></div>
   <div class="mdpl-stat"><div class="mdpl-stat__value">90 days</div><div class="mdpl-stat__label">the engagement window we use to define an active contact</div></div>
-  <div class="mdpl-stat"><div class="mdpl-stat__value">36:1</div><div class="mdpl-stat__label">email ROI when it reaches the inbox</div></div>
+  <div class="mdpl-stat"><div class="mdpl-stat__value">0.3%</div><div class="mdpl-stat__label">the spam rate Google tells bulk senders never to reach (aim below 0.1%)</div></div>
 </div>
 
 <div class="mdpl-cta">
@@ -104,9 +105,9 @@ Two things that accelerate it. Replies are the strongest positive signal availab
 
 Worth stating plainly, because plenty of teams still report on numbers that stopped meaning anything.
 
-Open rates became unreliable once mailbox providers started pre-fetching images on behalf of users. An open can now mean a machine loaded a pixel. Directionally the metric still tells you something, particularly when you split it by provider as described above, but it is not a measure of human attention any more.
+Open rates became unreliable once Apple Mail started [loading remote content privately on behalf of users](https://support.apple.com/guide/mail/protect-email-privacy-mlhlp1205/mac), tracking pixels included. An open can now mean a machine loaded a pixel. Directionally the metric still tells you something, particularly when you split it by provider as described above, but it is not a measure of human attention any more.
 
-What to report instead: replies, clicks through to a tracked destination, and pipeline attributed to the campaign. All three are harder to collect and all three survive contact with a CFO.
+What to report instead: replies, clicks through to a tracked destination, and [pipeline attributed to the campaign](/en/blog/marketing-automation-roi-measurement-beyond-open-rates). All three are harder to collect and all three survive contact with a CFO.
 
 This is why the deliverability fix and the [measurement fix](/en/services/tracking-reporting) are the same project in practice. If your email platform is the only system that knows what happened, you cannot prove the channel works, and you cannot diagnose it when it stops working.
 
@@ -122,10 +123,10 @@ The two problems have the same fix. A clean list with documented consent and sta
 2. Check SPF, DKIM and DMARC are all published, and move DMARC off a policy of none.
 3. Build the 90-day engagement segment. Look at how large it is. Sit with that number.
 4. Run one re-engagement sequence, then suppress the non-responders.
-5. Fix the tracking so you measure replies and pipeline, not opens, since open rates became unreliable when providers started pre-fetching images. That measurement work is [the same foundation](/en/services/tracking-reporting) everything else rests on.
+5. Fix the tracking so you measure replies and pipeline, not opens, since open rates became unreliable when Apple Mail started pre-loading remote content. That measurement work is [the same foundation](/en/services/tracking-reporting) everything else rests on.
 
 Deliverability is not a campaign you run once. It is a discipline you keep, and the teams that keep it end up with smaller lists that produce more revenue than their competitors' large ones.
 
 If you want to know what a full deliverability audit and rebuild would cost on your setup, [the calculator gives you a range](/en/calculator).
 
-**Sources:** [RGPD 2026, new obligations and database management for SMEs](https://www.blaaaz.com/rgpd-2026-nouvelles-obligations-mise-en-conformite-pme/) - [GDPR compliance guide for businesses, 2026](https://www.dpo-partage.fr/rgpd-entreprise-guide-2026/)
+**Sources:** [Google, email sender guidelines](https://support.google.com/mail/answer/81126) - [Apple, Mail Privacy Protection](https://support.apple.com/guide/mail/protect-email-privacy-mlhlp1205/mac) - [EDPB, coordinated enforcement action 2026 on transparency](https://www.edpb.europa.eu/news/cef-2026-edpb-launches-coordinated-enforcement-action-on-transparency-and-information_en)

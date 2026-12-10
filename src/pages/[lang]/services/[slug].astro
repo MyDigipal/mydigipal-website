@@ -26,6 +26,7 @@ import LLMOSection from '@/components/sections/LLMOSection.astro';
 import TestimonialSpotlight from '@/components/sections/TestimonialSpotlight.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
 import FAQSection from '@/components/sections/FAQSection.astro';
+import ArticlesLies from '@/components/sections/ArticlesLies.astro';
 
 // Google Ads specific sections
 import GoogleAdsChannels from '@/components/sections/GoogleAdsChannels.astro';
@@ -183,73 +184,6 @@ const isB2BABMService = slug === 'b2b-abm';
 const isTrackingService = slug === 'tracking-reporting';
 // Check if this is the AI Content service page
 const isAIContentService = slug === 'ai-content';
-
-// Check if this is any AI service page (for blog section)
-const isAIService = isAISolutionsService || isAIContentService;
-
-// Blog articles data for AI service pages
-const blogArticles = {
-  en: [
-    {
-      title: "How to train your team on AI",
-      description: "Scalable methods and use cases for building AI capability.",
-      image: "/images/Blog Thumbnails/EN - how-to-train-teams-on-ai.jpg",
-      href: "/en/blog/how-to-train-teams-on-ai"
-    },
-    {
-      title: "Building AI agents with n8n",
-      description: "The complete 2026 guide to autonomous AI workflow automation.",
-      image: "/images/Blog Thumbnails/EN - agents-ia-n8n-automatisation.jpg",
-      href: "/en/blog/ai-agents-n8n-automation"
-    },
-    {
-      title: "Claude Code: developer productivity",
-      description: "Master Anthropic's agentic CLI tool for 3-10x faster coding.",
-      image: "/images/Blog Thumbnails/EN - claude-code-developer-productivity.jpg",
-      href: "/en/blog/claude-code-developer-productivity"
-    }
-  ],
-  fr: [
-    {
-      title: "Former votre équipe à l'IA",
-      description: "Méthodes scalables et cas d'usage pour développer les compétences IA.",
-      image: "/images/Blog Thumbnails/EN - how-to-train-teams-on-ai.jpg",
-      href: "/fr/blog/how-to-train-teams-on-ai"
-    },
-    {
-      title: "Créer des agents IA avec n8n",
-      description: "Le guide complet 2026 pour l'automatisation de workflows autonomes.",
-      image: "/images/Blog Thumbnails/EN - agents-ia-n8n-automatisation.jpg",
-      href: "/fr/blog/ai-agents-n8n-automation"
-    },
-    {
-      title: "Claude Code : productivité développeur",
-      description: "Maîtrisez l'outil CLI d'Anthropic pour coder 3-10x plus vite.",
-      image: "/images/Blog Thumbnails/EN - claude-code-developer-productivity.jpg",
-      href: "/fr/blog/claude-code-developer-productivity"
-    }
-  ]
-};
-
-const blogSectionContent = {
-  en: {
-    badge: "Learn more",
-    title: "Our AI resources",
-    subtitle: "Deep-dive articles to master AI in your organization",
-    readMore: "Read article",
-    viewAll: "View all AI articles"
-  },
-  fr: {
-    badge: "En savoir plus",
-    title: "Nos ressources IA",
-    subtitle: "Des articles approfondis pour maîtriser l'IA dans votre organisation",
-    readMore: "Lire l'article",
-    viewAll: "Voir tous les articles IA"
-  }
-};
-
-const articles = blogArticles[lang] || blogArticles.en;
-const blogContent = blogSectionContent[lang] || blogSectionContent.en;
 
 // SEO Schema data
 const serviceUrl = `https://mydigipal.com/${lang}/services/${slug}`;
@@ -464,53 +398,9 @@ const breadcrumbItems = [
   <!-- Les logos sont dans le hero depuis la direction Encre (30/09/2026) : la seconde
        bande (TrustedBy) qui les répétait plus bas a été retirée. -->
 
-  <!-- AI Blog Articles Section (for AI service pages only) -->
-  {isAIService && (
-    <section class="section-blanc py-20 lg:py-28">
-      <div class="container-custom">
-        <header class="mb-12 grid max-w-[880px] gap-5">
-          <h2 class="titre-moyen text-encre">{blogContent.title}</h2>
-          <p class="chapo">{blogContent.subtitle}</p>
-        </header>
-
-        <div class="grid md:grid-cols-3 gap-8">
-          {articles.map((article, index) => (
-            <a
-              href={article.href}
-              class="group block overflow-hidden rounded-[20px] border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-xl" data-reveal
-              style={`--i:${index}`}
-            >
-              <div class="hidden aspect-video overflow-hidden sm:block">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <div class="p-6">
-                <h3 class="mb-2 text-lg font-bold text-encre transition-colors group-hover:text-marque">
-                  {article.title}
-                </h3>
-                <p class="text-slate-600 text-sm mb-4">
-                  {article.description}
-                </p>
-                <div class="flex items-center gap-2 font-semibold text-marque transition-all group-hover:gap-3">
-                  <span>{blogContent.readMore}</span>
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
-
-        <div class="mt-12">
-          <a href={`/${lang}/blog?category=ai`} class="pilule pilule-contour">{blogContent.viewAll}</a>
-        </div>
-      </div>
-    </section>
-  )}
+  <!-- Les articles du blog qui prolongent la page (10/12/2026), sur la brume, entre le
+       verbatim (encre) et les questions (blanc). Liste : src/data/articles-lies.ts. -->
+  <ArticlesLies lang={lang} cle={`services/${slug}`} />
 
   <!-- Les questions, puis l'appel final, puis le pied de page : l'ordre de la
        maquette Encre (30/09/2026). -->
