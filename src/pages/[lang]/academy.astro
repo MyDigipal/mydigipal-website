@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { type Language, languages } from '@/i18n/config';
 import AcademyV2 from '@/components/academy-v2/AcademyV2';
+import BandeauOffre from '@/components/academy-v2/BandeauOffre.astro';
 import { copyV2 } from '@/components/academy-v2/copy-v2';
 import { jour30Copy } from '@/components/academy/copy';
 import { ENDPOINT, type Jour30Data } from '@/components/academy/data';
@@ -110,6 +111,8 @@ const logos = FORMES.filter((s) => LOGOS[s]).map((s) => ({
 <BaseLayout lang={lang} title={c.meta.titre} description={c.meta.description} image={`/academy/og/academy-${lang}.jpg`}>
   <Header lang={lang} ctaHref="#tarifs" ctaLabel={jour30Copy(lang as 'fr' | 'en').barre.cta} />
   <main class="flex-grow">
+    {/* Offre de fin d’année, jusqu’au 4 janvier 2027 inclus : il se retire seul. */}
+    <BandeauOffre lang={lang as 'fr' | 'en'} />
     <AcademyV2 client:load locale={lang as 'fr' | 'en'} initial={data} outils={outils} logos={logos} />
   </main>
   <Footer lang={lang} termsLink={{ label: c.tarifs.cgv, href: c.tarifs.cgvLien }} />

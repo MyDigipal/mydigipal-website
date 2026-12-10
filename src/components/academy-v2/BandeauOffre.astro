@@ -1,0 +1,127 @@
+---
+/**
+ * Le bandeau de l'offre de fin d'année (validée par Paul le 10/12/2026) :
+ * -20 % sur l'Academy, code NOEL20 sur la page française, XMAS20 sur la page
+ * anglaise, jusqu'au 4 janvier 2027 inclus.
+ *
+ * ⚠️ AUCUN PRIX ICI. Les montants viennent de l'API de l'application ; la remise
+ * s'applique dans le tunnel, quand le visiteur saisit le code.
+ *
+ * Il disparaît seul après le 4 janvier 2027 à 23 h 59, heure de Paris
+ * (CET, UTC+1 en hiver), et cela à deux niveaux :
+ *   1. au build : passé la date, le bandeau n'est plus rendu du tout ;
+ *   2. dans le navigateur : le site est statique et ne se reconstruit pas
+ *      forcément le 5 janvier. Le script qui suit l'élément le retire avant
+ *      l'affichage, puisqu'il s'exécute pendant la lecture de la page.
+ *
+ * En Astro et hors de l'îlot React : rien à hydrater, et l'îlot de la page de
+ * vente reste identique entre le serveur et le navigateur.
+ *
+ * Mesure : `academy_banner_click` avec `banner_id: noel_2026`, au clic sur le
+ * code (qui le copie). Le bouton qui mène aux tarifs reste celui de la page.
+ */
+interface Props {
+  lang: 'fr' | 'en';
+}
+const { lang } = Astro.props;
+
+/** 5 janvier 2027 à 0 h, heure de Paris = 4 janvier 2027 à 23 h UTC. */
+const FIN = Date.UTC(2027, 0, 4, 23, 0, 0);
+const actif = Date.now() < FIN;
+
+const t = {
+  fr: {
+    avant: 'Offre de fin d’année : -20 % sur l’Academy avec le code',
+    code: 'NOEL20',
+    apres: ', jusqu’au 4 janvier.',
+    copier: 'Copier le code NOEL20',
+    copie: 'Copié',
+  },
+  en: {
+    avant: 'Year-end offer: 20% off the Academy with code',
+    code: 'XMAS20',
+    apres: ', until 4 January.',
+    copier: 'Copy the code XMAS20',
+    copie: 'Copied',
+  },
+}[lang];
+---
+
+{
+  actif && (
+    <div
+      id="bandeau-offre"
+      data-theme="nuit"
+      data-fin={FIN}
+      class="border-b border-filet-nuit bg-salle-2 px-4 py-3 sm:px-6"
+    >
+      <p class="mx-auto my-0 max-w-[1180px] text-center text-[14px] leading-[1.6] text-corps-nuit sm:text-[15px]">
+        <span class="text-ivoire">{t.avant}</span>{' '}
+        <button
+          type="button"
+          id="bandeau-offre-code"
+          data-code={t.code}
+          data-copie={t.copie}
+          aria-label={t.copier}
+          title={t.copier}
+          class="mx-0.5 inline-flex items-center gap-1.5 rounded-[6px] border border-dashed border-or/60 px-2 py-0.5 align-baseline font-ac-mono text-[13px] font-semibold tracking-[0.06em] text-or transition-colors duration-150 hover:border-or hover:text-or-vif focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-or sm:text-[14px]"
+        >
+          <span data-libelle>{t.code}</span>
+          <svg data-icone="copier" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+            <path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+          <svg data-icone="fait" class="hidden" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <span class="text-ivoire">{t.apres}</span>
+        <span class="sr-only" aria-live="polite" data-annonce></span>
+      </p>
+    </div>
+  )
+}
+
+{
+  actif && (
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('bandeau-offre');
+        if (!el) return;
+        // Après la date de fin, le bandeau sort avant d'être affiché.
+        if (Date.now() >= Number(el.getAttribute('data-fin'))) {
+          el.remove();
+          return;
+        }
+        var bouton = document.getElementById('bandeau-offre-code');
+        if (!bouton) return;
+        var code = bouton.getAttribute('data-code') || '';
+        var libelle = bouton.querySelector('[data-libelle]');
+        var copier = bouton.querySelector('[data-icone="copier"]');
+        var fait = bouton.querySelector('[data-icone="fait"]');
+        var annonce = el.querySelector('[data-annonce]');
+        var minuterie;
+        function montrerCopie() {
+          if (libelle) libelle.textContent = bouton.getAttribute('data-copie') || code;
+          if (copier) copier.classList.add('hidden');
+          if (fait) fait.classList.remove('hidden');
+          if (annonce) annonce.textContent = bouton.getAttribute('data-copie') || '';
+          clearTimeout(minuterie);
+          minuterie = setTimeout(function () {
+            if (libelle) libelle.textContent = code;
+            if (copier) copier.classList.remove('hidden');
+            if (fait) fait.classList.add('hidden');
+            if (annonce) annonce.textContent = '';
+          }, 2000);
+        }
+        bouton.addEventListener('click', function () {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: 'academy_banner_click', banner_id: 'noel_2026' });
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(montrerCopie, function () {});
+          }
+        });
+      })();
+    </script>
+  )
+}
