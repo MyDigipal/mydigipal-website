@@ -62,7 +62,8 @@ const t = {
       locations: "London • Paris • Remote",
     },
     preuve: {
-      retours: "across {} training reviews",
+      retours: "average score across {} written reviews from participants in our AI training sessions, 2021 to 2026",
+      lire: "Read the reviews",
       logos: "Some of our clients",
     },
     ecrire: {
@@ -139,7 +140,8 @@ const t = {
       locations: "Londres • Paris • Remote",
     },
     preuve: {
-      retours: "sur {} retours de formation",
+      retours: "note moyenne sur {} retours écrits de participants à nos formations IA, de 2021 à 2026",
+      lire: "Lire les retours",
       logos: "Quelques-uns de nos clients",
     },
     ecrire: {
@@ -366,7 +368,11 @@ const seo = {
               <span class="contact-note-chiffre">{noteLocale(avis.note, lang)}/10</span>
               <span class="text-sm text-sur-encre-2">{t.preuve.retours.replace('{}', String(avis.nombre))}</span>
             </p>
-            <ul class="contact-logos mt-4" aria-label={t.preuve.logos}>
+            <p class="mt-2 text-sm">
+              <a class="contact-lire" href={`/${lang}/services/ai-training`} data-cta="contact_lire_retours">{t.preuve.lire}</a>
+            </p>
+            <p class="contact-logos-titre">{t.preuve.logos}</p>
+            <ul class="contact-logos mt-3" aria-label={t.preuve.logos}>
               {LOGOS_CONTACT.map((slug) => (
                 <li>
                   <img
@@ -576,6 +582,18 @@ const seo = {
     font-weight: 800;
     line-height: 1;
     color: #fff;
+  }
+  .contact-lire {
+    color: #7DB8EE;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .contact-logos-titre {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.72);
   }
   .contact-logos {
     display: grid;
