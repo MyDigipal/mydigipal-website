@@ -1520,10 +1520,11 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
                         it.k === 'moi' ? th.moi : it.k === 'paul' ? th.paul : th.bot
                       }`}>{texteAffiche}</p>
                       {actions.length > 0 && (
-                        // Côte à côte, jamais empilés : au besoin la rangée défile de côté.
-                        <div className="mt-2 flex max-w-full gap-2 overflow-x-auto pb-0.5">
+                        // Côte à côte quand ils tiennent ; sinon le second passe à la ligne à sa largeur naturelle,
+                        // jamais coupé ni en défilement de côté.
+                        <div className="mt-2 flex max-w-full flex-wrap items-start gap-2">
                           {actions.map((a, i) => (
-                            <a key={a.id + a.href} href={a.href} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap max-sm:px-2.5 max-sm:text-[13px] ${i === 0 ? th.puceForte : th.puce}`}
+                            <a key={a.id + a.href} href={a.href} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap max-sm:px-2.5 max-sm:text-[13px] ${i === 0 ? th.puceForte : th.puce}`}
                               onClick={() => pousser('site_assistant_action', { assistant_action: a.id, assistant_lien: a.href, assistant_page: window.location.pathname })}>
                               {libelleAction(a)}
                               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" className="shrink-0 max-sm:hidden"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>

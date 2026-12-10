@@ -126,7 +126,7 @@ const FR = {
   // Les boutons sous une réponse de l'IA (10/12/2026). Aucun rendez-vous (Paul, 25/09/2026).
   actionCalculateur: 'Chiffrer mon projet',
   actionDevisAudit: 'Devis et audit flash offert',
-  actionCas: (client: string) => (client.length > 24 ? 'Lire l’étude de cas' : `Lire l’étude ${client}`),
+  actionCas: (client: string) => (client.length > 24 ? 'Étude de cas' : `Étude ${client}`),
   actionAuditAuto: 'Audit automobile offert',
   actionContact: 'Écrire à l’équipe',
   propIntro: 'Voici ce que je vous propose. Tout reste modifiable dans le calculateur.',
@@ -249,7 +249,7 @@ const EN: Copy = {
   },
   actionCalculateur: 'Price my project',
   actionDevisAudit: 'Quote and free flash audit',
-  actionCas: (client: string) => (client.length > 24 ? 'Read the case study' : `Read the ${client} case`),
+  actionCas: (client: string) => (client.length > 24 ? 'Case study' : `${client} case`),
   actionAuditAuto: 'Free automotive audit',
   actionContact: 'Write to the team',
   propIntro: 'Here is what I suggest. Everything can still be changed in the calculator.',
