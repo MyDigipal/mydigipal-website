@@ -17,12 +17,15 @@ import CalculatorV6 from './CalculatorV6';
 import Conseiller, { type RemiseConseiller } from './Conseiller';
 import { encodePlan, type Lang } from './engine';
 import { lirePanier } from '@/lib/devis/panier';
+import type { Preuve } from './preuves';
 
 interface Props {
   lang: Lang;
+  /** Les études de cas validées, lues au build par la page (preuve à côté du prix). */
+  preuves?: Preuve[];
 }
 
-export default function CalculateurConseille({ lang }: Props) {
+export default function CalculateurConseille({ lang, preuves }: Props) {
   const [vue, setVue] = useState<'conseiller' | 'classique' | null>(null);
   const haut = useRef<HTMLDivElement>(null);
   const currency: Currency = lang === 'en' ? 'USD' : 'EUR';
@@ -56,11 +59,14 @@ export default function CalculateurConseille({ lang }: Props) {
   };
 
   return (
-    <div ref={haut} className="scroll-mt-24">
+    // `data-sans-cta-flottant` sur l'enveloppe qui reste montée (10/12/2026) : l'assistant du
+    // site lit ses zones une seule fois, au chargement. Posée sur la grille du conseiller, qui
+    // disparaît au passage au calculateur, elle laissait sa carte d'ouverture passer sur le prix.
+    <div ref={haut} className="scroll-mt-24" data-sans-cta-flottant>
       {vue === 'conseiller' && <Conseiller lang={lang} currency={currency} onClassique={versClassique} onRemettre={remettre} />}
       {/* Caché, pas démonté : il doit pouvoir recevoir le devis composé. */}
       <div hidden={vue !== 'classique'}>
-        <CalculatorV6 lang={lang} />
+        <CalculatorV6 lang={lang} preuves={preuves} />
       </div>
     </div>
   );

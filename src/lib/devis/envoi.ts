@@ -32,6 +32,12 @@ export interface DemandeEnvoi {
   budgetGuide?: number | null;
   /** Page de test du calculateur : n'envoie rien. */
   essai?: boolean;
+  /**
+   * L'offre « devis + audit flash » à un seul champ (10/12/2026) : d'où l'email a été laissé,
+   * le bloc sous le prix ou le pop-up. L'app la note dans le mail de Paul, la bulle Chat et le
+   * CRM (« Audit flash demandé »).
+   */
+  offre?: 'bloc' | 'popup';
 }
 
 export const envoiDEssai = () => typeof window !== 'undefined' && /[?&]envoi=test/.test(window.location.search);
@@ -57,7 +63,12 @@ export async function envoyerDevis(d: DemandeEnvoi): Promise<{ ok: boolean; essa
     ...base,
     ...(audit ? { auditRequest: { website: audit.website.trim(), clients: audit.clients.trim(), whatWorks: audit.works.trim(), priority: audit.priority.trim() } } : {}),
     guidedRecommendation: d.budgetGuide ? { selectedDomains: st.domains, estimatedMonthly: d.budgetGuide } : null,
-    metadata: { ...base.metadata, usedGuidedMode: !!d.budgetGuide, provenance: provenance() },
+    metadata: {
+      ...base.metadata,
+      usedGuidedMode: !!d.budgetGuide,
+      provenance: provenance(),
+      ...(d.offre ? { auditFlash: { demande: true, source: d.offre } } : {})
+    },
     // fbp, fbc et consentement pour l'envoi serveur Meta de l'app (28/09/2026).
     meta_ids: metaIds()
   };
@@ -83,9 +94,11 @@ export async function envoyerDevis(d: DemandeEnvoi): Promise<{ ok: boolean; essa
     currency: devise,
     used_guided_mode: !!d.budgetGuide,
     selected_domains: st.domains.join(','),
+    ...(d.offre ? { offer_source: d.offre } : {}),
     ...(reponse?.user_data ? { user_data: reponse.user_data } : {}),
     // L'identifiant partagé avec l'envoi serveur Meta : la balise le passe en eventID.
     ...(reponse?.event_id ? { event_id: reponse.event_id } : {})
   });
+  if (d.offre) track('calculator_offer_submit', { offer_source: d.offre, calculator_total: Math.round(q.totalFees), currency: devise });
   return { ok: true };
 }

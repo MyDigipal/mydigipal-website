@@ -20,6 +20,8 @@ import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { type Language, languages } from '@/i18n/config';
 import CalculateurConseille from '@/components/calculator-v6/CalculateurConseille';
+import type { Preuve } from '@/components/calculator-v6/preuves';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({ params: { lang } }));
@@ -27,18 +29,34 @@ export async function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: Language };
 
+// Les études de cas dont le client a validé la citation : seules elles servent de preuve à côté
+// du prix (10/12/2026). Le calculateur choisit selon le profil du devis (`preuves.ts`).
+const langueEtudes = lang === 'fr' ? 'fr' : 'en';
+const preuves: Preuve[] = (await getCollection('case-studies'))
+  .filter((f) => f.id.startsWith(`${langueEtudes}/`) && f.data.citation?.validee === true && (f.data.chiffres?.length ?? 0) > 0)
+  .map((f) => {
+    const slug = f.id.slice(langueEtudes.length + 1);
+    return {
+      slug,
+      client: f.data.client,
+      logo: f.data.logo,
+      chiffres: (f.data.chiffres ?? []).slice(0, 2).map((c) => ({ valeur: c.valeur, texte: c.texte })),
+      lien: `/${langueEtudes}/case-studies/${slug}`,
+    };
+  });
+
 const copy = {
   fr: {
     // Mêmes titre et description que l'ancienne page : l'adresse est indexée, on garde ce qui marche.
     title: 'Calculateur de budget marketing gratuit',
     description: 'Composez votre offre marketing sur-mesure avec notre calculateur interactif. Estimation instantanée SEO, Google Ads, Paid Social et plus. Gratuit.',
     headline: 'Calculez votre budget marketing',
-    sub: 'Parlez-nous de votre projet : l’assistant compose le devis, le calculateur le chiffre. Sans engagement.',
+    sub: 'Parlez-nous de votre projet : l’assistant compose le devis, le calculateur le chiffre. Engagement de 4 mois minimum, remise sur 6 et 12 mois.',
     faqTitle: 'Questions fréquentes',
     faq: [
-      ['Comment fonctionne le calculateur ?', 'Choisissez vos services, répondez à quelques questions pour chacun, et le prix se calcule au fil de vos réponses. Vous recevez ensuite le devis par e-mail, avec un audit adapté si vous nous donnez votre site.'],
+      ['Comment fonctionne le calculateur ?', 'Choisissez vos services, répondez à quelques questions pour chacun, et le prix se calcule au fil de vos réponses. Laissez votre email : vous recevez le devis tout de suite, et un audit flash offert de votre site et de vos campagnes sous 2 jours ouvrés.'],
       ['Les prix sont-ils définitifs ?', 'Les prix affichés sont des estimations basées sur nos tarifs standards. Le devis final peut varier selon la complexité de votre projet et vos besoins spécifiques.'],
-      ['Puis-je modifier ma sélection après avoir envoyé le devis ?', 'Oui. Le devis est sans engagement : le lien du mail rouvre votre devis dans le calculateur, et nous ajustons la proposition avec vous lors d’un appel.'],
+      ['Puis-je modifier ma sélection après avoir envoyé le devis ?', 'Oui. Recevoir le devis ne vous engage à rien : le lien du mail rouvre votre devis dans le calculateur, et nous ajustons la proposition avec vous par email. L’engagement de 4 mois ne commence qu’à la signature.'],
       ['Quelle est la durée d’engagement minimum ?', 'La durée minimum est de 4 mois pour les services récurrents. Des remises sont proposées pour des engagements de 6 mois (-5 %) ou 12 mois (-10 %).']
     ]
   },
@@ -46,12 +64,12 @@ const copy = {
     title: 'Marketing Budget Calculator - Free Estimate',
     description: 'Build your custom marketing package with our interactive calculator. Get an instant estimate for SEO, Google Ads, Paid Social and more. Free, no signup.',
     headline: 'Price your marketing plan',
-    sub: 'Tell us about your project: the assistant builds the quote, the calculator prices it. No commitment.',
+    sub: 'Tell us about your project: the assistant builds the quote, the calculator prices it. 4-month minimum term, discount over 6 and 12 months.',
     faqTitle: 'Frequently asked questions',
     faq: [
-      ['How does the calculator work?', 'Pick your services, answer a few questions for each, and the price updates as you go. You then receive the quote by email, with a tailored audit if you share your website.'],
+      ['How does the calculator work?', 'Pick your services, answer a few questions for each, and the price updates as you go. Leave your email: you receive the quote straight away, and a free flash audit of your website and campaigns within 2 working days.'],
       ['Are the prices final?', 'The displayed prices are estimates based on our standard rates. The final quote may vary depending on the complexity of your project and your specific needs.'],
-      ['Can I change my selection after sending the quote?', 'Yes. The quote is non-binding: the link in the email reopens your quote in the calculator, and we adjust the proposal with you on a call.'],
+      ['Can I change my selection after sending the quote?', 'Yes. Receiving the quote does not bind you: the link in the email reopens your quote in the calculator, and we adjust the proposal with you by email. The 4-month term only starts when you sign.'],
       ['What is the minimum commitment period?', 'The minimum duration is 4 months for recurring services. Discounts are offered for 6-month (-5%) or 12-month (-10%) commitments.']
     ]
   }
@@ -66,7 +84,7 @@ const copy = {
         <h1 class="font-display text-[clamp(2rem,1.35rem+2.6vw,3.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-encre [word-spacing:0.06em]">{copy.headline}</h1>
         <p class="mt-3 text-base text-[#3a4a5c] sm:text-lg">{copy.sub}</p>
       </div>
-      <CalculateurConseille client:load lang={lang === 'fr' ? 'fr' : 'en'} />
+      <CalculateurConseille client:load lang={lang === 'fr' ? 'fr' : 'en'} preuves={preuves} />
     </div>
 
     <section class="container-custom mt-20 max-w-3xl" aria-labelledby="faq-calculateur">
