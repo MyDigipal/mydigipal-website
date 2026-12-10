@@ -46,7 +46,7 @@ export interface MessageFil {
  * fermée, et aucun rendez-vous n'y figure (Paul, 25/09/2026). L'application choisit et
  * contrôle l'adresse ; le panneau revérifie et n'affiche rien d'autre.
  */
-export const ACTIONS = ['calculateur', 'devis_audit', 'cas', 'audit_auto', 'contact'] as const;
+export const ACTIONS = ['calculateur', 'devis_audit', 'cas', 'audit_auto', 'avis', 'contact'] as const;
 export type ActionId = (typeof ACTIONS)[number];
 export interface ActionChat {
   id: ActionId;
@@ -63,7 +63,8 @@ export function actionsValides(brut: unknown): ActionChat[] {
       const x = a as Partial<ActionChat>;
       return (
         typeof x.id === 'string' && (ACTIONS as readonly string[]).includes(x.id) &&
-        typeof x.href === 'string' && /^\/(fr|en)\/[a-z0-9/_-]*(\?service=[a-z0-9-]+)?$/i.test(x.href) &&
+        // `#avis` : la section des retours de la page Formation IA (`avis`, 10/12/2026).
+        typeof x.href === 'string' && /^\/(fr|en)\/[a-z0-9/_-]*(\?service=[a-z0-9-]+|#avis)?$/i.test(x.href) &&
         (x.client === undefined || (typeof x.client === 'string' && x.client.length <= 120))
       );
     })
