@@ -1,0 +1,107 @@
+---
+title: "Search Console's Generative AI report: what it shows about AI Overviews and AI Mode"
+description: "Google Search Console now reports clicks and impressions from AI Overviews and AI Mode. What the Generative AI report measures, what it leaves out, and how to use it."
+author: "MyDigipal Team"
+date: 2027-01-20
+image: "/images/Blog Thumbnails/search-console-generative-ai-report-ai-overviews-en.jpg"
+category: "seo"
+industry: "b2b-tech"
+tags: ["Search Console", "AI Overviews", "AI Mode", "Measurement"]
+featured: false
+draft: true
+seo:
+  title: "Search Console AI Overviews report, explained"
+  description: "Search Console now shows clicks and impressions from AI Overviews and AI Mode. What the Generative AI report measures, what it hides, and how B2B teams use it."
+faqs:
+  - question: "Where is the Generative AI report in Search Console?"
+    answer: "It sits with the other performance reports, next to Search results and Discover. Google rolled it out in phases from June 2026 and says it reached all properties worldwide on 31 August 2026. A property with too few appearances in AI features may not see it at all."
+  - question: "Can I see which queries triggered an AI Overview citation?"
+    answer: "Not one by one. The report breaks data down by page, country, device and date. Since December 2026, Google shows themed query groups in the Insights report instead, with an AI impression share band for groups above 100 impressions. The API refuses a grouping by query for this data."
+  - question: "Are AI Overview clicks extra traffic on top of my organic clicks?"
+    answer: "No. Google says these clicks were already counted in the Search results performance report. The Generative AI report isolates the share of them that came through an AI feature."
+  - question: "Does the report cover ChatGPT, Perplexity or Gemini?"
+    answer: "No. It covers AI Overviews and AI Mode in Google Search, plus generative AI features in Discover in a separate report. The Gemini app and Search Labs experiments are excluded. Traffic from other assistants has to be measured in your analytics tool."
+---
+
+For two years, the most common question we heard from B2B marketing teams about AI search was a simple one. Does Google's AI cite us, and does anyone click? Until mid-2026 any reply was a guess, built from rank trackers and screenshots. Search Console now answers part of that question with first-party data, in a report Google calls **Generative AI performance**.
+
+This article explains what the report counts, what it still hides, and how we read it for B2B tech and SaaS sites. Every date and definition below comes from Google's documentation or from our own Search Console property, checked on 11 December 2026.
+
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">Key takeaways</p>
+  <ul>
+    <li>The report shows clicks, impressions and CTR from AI Overviews and AI Mode, by page, country, device and date.</li>
+    <li>There is no average position and no query-level breakdown. Google offers themed query groups instead.</li>
+    <li>Data starts on 18 May 2026, and the same figures are available through the Search Console API since December 2026.</li>
+    <li>These clicks were already inside your organic totals. The report tells you which share came through an AI answer.</li>
+  </ul>
+</div>
+
+## How the report arrived, step by step
+
+Google announced the reports on 3 June 2026 and opened them first to a group of UK site owners, according to [Search Engine Journal's coverage](https://searchenginejournal.com/google-search-console-ai-reports-rolled-out-worldwide/587836). The rollout widened over the summer, and Google's own note says the insights reached all properties worldwide on 31 August 2026. At that stage the report showed impressions only.
+
+Clicks and CTR were added on 1 December 2026, in both the Search and the Discover versions of the report, as [reported by PPC Land](https://ppc.land/google-now-shows-websites-how-many-clicks-its-ai-answers-send/) from Google's Search Central post of the same day. A week later, on 9 December, Google opened the same data in the Search Console API through a new `scope` parameter, as [Search Engine Roundtable described](https://seroundtable.com/google-sc-ai-api-access-42726.html).
+
+So a site that checked the report in September and found it thin should look again. The click data changes how useful it is.
+
+## What the Search Console AI Overviews report measures
+
+The [Search Console help page](https://support.google.com/webmasters/answer/16984139?hl=en) defines the scope precisely. The Search version covers two features, AI Overviews and AI Mode, and Google says the list may grow. Search Labs experiments, the Gemini app and other Google products are not included. Discover has its own generative AI report.
+
+Three metrics are available.
+
+- **Impressions** count how many times links to your site were shown to a user in a generative AI feature. A link has to be shown on screen, which can mean the user expanded the answer first.
+- **Clicks** count visits that came from a link inside one of those features.
+- **CTR** is clicks divided by impressions.
+
+You can break the data down by page, country, device and date, and filter between two search types. "Web: text-based" covers ordinary searches typed in the search bar. "Web: multimodal" covers searches started from an image, such as Google Lens or Circle to Search.
+
+One counting rule matters when you compare numbers. The chart aggregates by property, so two links to your site in the same AI answer count as one impression. The table aggregates by page when you group by page. The total in the chart and the sum of the table can therefore differ, and both are correct.
+
+## What it leaves out
+
+The report has two gaps that B2B teams notice quickly.
+
+**No average position.** Google does not report where your link sat inside the AI answer. You know you were shown, not whether you were the first source or the fifth.
+
+**No individual queries.** Google says it cannot expose individual AI queries while meeting its privacy standards. We confirmed the limit on our own property on 11 December 2026. Asking the API for generative AI data grouped by query returns an error that reads "Request for scope GENERATIVE_AI cannot be grouped by QUERY". Grouping by page, date, country or device works.
+
+Google's partial answer, also added on 1 December, is the **query group**. In the Insights report, a card called "Generative AI features" lists themes of searches that led to your site through AI features, with groups trending up and down. For groups above 100 impressions it adds an **AI impression share**, shown as a band from 0 to 20% up to 80 to 100%. That share is the proportion of AI answers for the group that included at least one link to your site. Google says the card rolls out gradually and needs enough AI impressions to appear, so smaller sites may not see it yet.
+
+## How we read it for a B2B tech site
+
+B2B tech sites tend to have modest search volumes and long, specific queries, which is the territory where AI Overviews appear often. In our experience, the report is most useful when you read it page by page rather than as a single total.
+
+A practical sequence looks like this.
+
+1. **Compare each page with itself.** Export the Search results report and the Generative AI report for the same page and period. The ratio of AI impressions to total impressions shows how exposed the page is to AI answers.
+2. **Look at CTR by page.** A guide that collects AI impressions but almost no clicks is probably answering the question fully inside the AI Overview. That can still help brand recall, but it rarely fills a pipeline on its own.
+3. **Check what the cited pages have in common.** In most audits we run, they define a term clearly, give a dated figure, or answer one precise question per section. Pages that never appear tend to be thin category pages or long sales copy.
+4. **Read query groups, when you have them, as topics.** A group with a low impression share on a theme you sell around is a content gap worth a brief.
+
+Keep in mind that AI Overviews sit on top of Google's core ranking systems. Google's [guide to its AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says a page has to be indexed and eligible to show a snippet, and that no special markup is needed. In other words, the report measures the outcome of ordinary SEO work, and we have seen nothing in it that points to a separate lever. If you want the content side, our [guide to large language model optimization](/en/blog/llmo-large-language-model-optimization-guide-2026) goes through what makes a page easy to cite.
+
+## Pull the data into your own reporting
+
+Since 9 December 2026, the Search Analytics API accepts `scope` set to `generativeAi`. It returns clicks, impressions and CTR with the same dimensions as the interface. On our property, the first day of data returned is 18 May 2026, which matches the start date Google gives.
+
+This matters for anyone who keeps a weekly SEO dashboard, in Looker Studio, BigQuery or elsewhere. You can now store the AI series next to the overall series and track the ratio over time, without someone exporting CSV files by hand. Keep one caution in mind. Google marks the most recent data as preliminary in the interface, so a dashboard should not treat the last two or three days as final.
+
+## Connect it with your analytics
+
+Search Console tells you how often Google's AI sent a visitor. It does not tell you what that visitor did afterwards. In analytics, a click from an AI Overview usually arrives as ordinary Google organic traffic, which makes it hard to isolate.
+
+Google added one partial fix on 1 December 2026. Its documentation on [identifying Google Search traffic](https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic) describes a `googsrc=ai-uk` parameter, appended to organic links clicked in Search generative AI features by users in the United Kingdom. It is not added to Google Ads links. For a UK or international B2B site, a filter or custom dimension on that parameter in GA4 gives a sample of AI-sourced sessions you can follow to a form or a demo request. Check that your redirects keep the query string, otherwise the parameter disappears before the page view is recorded.
+
+Traffic from ChatGPT, Claude or Gemini is a separate question. Those visits arrive with their own referrers, and GA4's [AI Assistant channel](/en/blog/ga4-ai-assistant-channel-measure-chatgpt-gemini-traffic) now groups them. Together, the two sources give a fairer picture of AI search than either alone, although neither covers the many answers that mention a brand without linking to it.
+
+## What we would do this month
+
+If you manage SEO for a B2B tech or SaaS company, three tasks fit in an afternoon.
+
+- Open the Generative AI report, switch to the Pages tab and note the ten pages with the most AI impressions since May 2026.
+- Compare their CTR with the same pages in the Search results report, and list the ones that are shown often but rarely clicked.
+- Add the API series to your SEO dashboard so the trend is tracked every week, not discovered at the next quarterly review.
+
+None of this replaces a rank tracker for AI answers or a brand mention study. It does give you, for the first time, Google's own count of how often its AI showed and sent traffic to your site. If you would like help setting up the reporting or deciding which pages to rework, our [SEO team](/en/services/seo) does this for B2B tech companies in the UK, the US and France.

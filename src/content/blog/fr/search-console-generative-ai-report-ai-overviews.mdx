@@ -1,0 +1,107 @@
+---
+title: "Le rapport IA générative de la Search Console : ce qu'il dit des AI Overviews et de l'AI Mode"
+description: "La Search Console mesure désormais les clics et impressions venus des AI Overviews et de l'AI Mode. Ce que compte le rapport IA générative, ce qu'il cache, et comment s'en servir."
+author: "MyDigipal Team"
+date: 2027-01-20
+image: "/images/Blog Thumbnails/search-console-generative-ai-report-ai-overviews-fr.jpg"
+category: "seo"
+industry: "b2b-tech"
+tags: ["Search Console", "AI Overviews", "AI Mode", "Mesure"]
+featured: false
+draft: true
+seo:
+  title: "Search Console et AI Overviews : le rapport IA"
+  description: "La Search Console montre les clics et impressions des AI Overviews et de l'AI Mode. Ce que mesure le rapport IA générative, ses limites, et son usage en B2B."
+faqs:
+  - question: "Où trouver le rapport IA générative dans la Search Console ?"
+    answer: "Il se trouve avec les autres rapports de performances, à côté de Search results et de Discover. Google l'a ouvert par étapes à partir de juin 2026 et indique qu'il est disponible pour toutes les propriétés depuis le 31 août 2026. Une propriété trop peu présente dans les fonctionnalités IA peut ne pas le voir."
+  - question: "Peut-on voir les requêtes qui ont déclenché une citation dans un AI Overview ?"
+    answer: "Pas une par une. Le rapport ventile les données par page, pays, appareil et date. Depuis décembre 2026, Google propose à la place des groupes de requêtes par thème dans le rapport Insights, avec une tranche de part d'impressions IA pour les groupes de plus de 100 impressions. L'API refuse de regrouper ces données par requête."
+  - question: "Les clics venus des AI Overviews s'ajoutent-ils à mes clics organiques ?"
+    answer: "Non. Google précise que ces clics figuraient déjà dans le rapport de performances Search results. Le rapport IA générative isole simplement la part qui est passée par une fonctionnalité IA."
+  - question: "Le rapport couvre-t-il ChatGPT, Perplexity ou Gemini ?"
+    answer: "Non. Il couvre les AI Overviews et l'AI Mode de la recherche Google, et les fonctionnalités IA de Discover dans un rapport distinct. L'application Gemini et les essais de Search Labs en sont exclus. Le trafic des autres assistants se mesure dans votre outil d'analytics."
+---
+
+Depuis deux ans, les équipes marketing B2B nous posent souvent la même question sur la recherche IA. Est-ce que l'IA de Google nous cite, et est-ce que quelqu'un clique ? Jusqu'à l'été 2026, toute réponse restait une estimation, reconstituée à partir d'outils de suivi de positions et de captures d'écran. La Search Console répond désormais à une partie de la question avec les données de Google lui-même, dans un rapport appelé **Generative AI performance** (performances de l'IA générative).
+
+Cet article explique ce que ce rapport compte, ce qu'il ne montre toujours pas, et comment nous le lisons pour des sites B2B tech et SaaS. Les dates et définitions qui suivent viennent de la documentation de Google ou de notre propre propriété Search Console, vérifiées le 11 décembre 2026.
+
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">À retenir</p>
+  <ul>
+    <li>Le rapport donne les clics, impressions et CTR issus des AI Overviews et de l'AI Mode, par page, pays, appareil et date.</li>
+    <li>Il n'affiche ni position moyenne ni détail par requête. Google propose à la place des groupes de requêtes par thème.</li>
+    <li>Les données commencent le 18 mai 2026, et l'API de la Search Console les fournit depuis décembre 2026.</li>
+    <li>Ces clics étaient déjà comptés dans vos totaux organiques. Le rapport indique la part qui est passée par une réponse IA.</li>
+  </ul>
+</div>
+
+## Comment le rapport est arrivé
+
+Google a annoncé ces rapports le 3 juin 2026 et les a d'abord ouverts à un groupe de propriétaires de sites britanniques, selon [Search Engine Journal](https://searchenginejournal.com/google-search-console-ai-reports-rolled-out-worldwide/587836). Le déploiement s'est élargi pendant l'été, et Google indique qu'il couvre toutes les propriétés depuis le 31 août 2026. À ce stade, le rapport ne montrait que des impressions.
+
+Les clics et le CTR sont arrivés le 1er décembre 2026, dans la version Search comme dans la version Discover du rapport, d'après [PPC Land](https://ppc.land/google-now-shows-websites-how-many-clicks-its-ai-answers-send/), qui reprend l'annonce de Google publiée le même jour sur Search Central. Une semaine plus tard, le 9 décembre, Google a ouvert les mêmes données dans l'API de la Search Console avec un nouveau paramètre `scope`, comme l'a relevé [Search Engine Roundtable](https://seroundtable.com/google-sc-ai-api-access-42726.html).
+
+Si vous aviez ouvert le rapport en septembre et l'aviez trouvé maigre, il mérite un second regard. Avec les clics, il devient nettement plus utile.
+
+## Ce que mesure le rapport AI Overviews de la Search Console
+
+La [page d'aide de la Search Console](https://support.google.com/webmasters/answer/16984139?hl=fr) en fixe le périmètre. La version Search couvre deux fonctionnalités, les AI Overviews et l'AI Mode, et Google prévient que la liste peut s'allonger. Les essais de Search Labs, l'application Gemini et les autres produits Google n'y sont pas. Discover dispose de son propre rapport IA générative.
+
+Trois indicateurs sont disponibles.
+
+- **Les impressions** comptent le nombre de fois où un lien vers votre site a été montré à un internaute dans une fonctionnalité d'IA générative. Le lien doit apparaître à l'écran, ce qui suppose parfois que l'internaute ait déplié la réponse.
+- **Les clics** comptent les visites arrivées par un lien placé dans l'une de ces fonctionnalités.
+- **Le CTR** rapporte les clics aux impressions.
+
+Les données se ventilent par page, pays, appareil et date, et se filtrent entre deux types de recherche. « Web: text-based » regroupe les recherches tapées dans la barre de recherche. « Web: multimodal » regroupe celles qui partent d'une image, comme Google Lens ou Entourer pour chercher.
+
+Une règle de calcul a son importance quand on compare des chiffres. Le graphique agrège par propriété, donc deux liens vers votre site dans la même réponse IA font une seule impression. Le tableau, lui, agrège par page quand on regroupe par page. Le total du graphique et la somme du tableau peuvent donc différer, et les deux sont justes.
+
+## Ce qu'il ne montre pas
+
+Deux manques sautent vite aux yeux des équipes B2B.
+
+**Aucune position moyenne.** Google n'indique pas où se trouvait votre lien dans la réponse IA. Vous savez que vous avez été montré, sans savoir si vous étiez la première source ou la cinquième.
+
+**Aucune requête individuelle.** Google explique ne pas pouvoir exposer les requêtes IA une par une tout en respectant ses règles de confidentialité. Nous avons vérifié la limite sur notre propre propriété le 11 décembre 2026. Demander à l'API les données IA générative regroupées par requête renvoie une erreur, « Request for scope GENERATIVE_AI cannot be grouped by QUERY ». Le regroupement par page, date, pays ou appareil fonctionne.
+
+La réponse partielle de Google, ajoutée elle aussi le 1er décembre, s'appelle le **groupe de requêtes**. Dans le rapport Insights, une carte « Generative AI features » liste les thèmes de recherche qui ont mené à votre site par une fonctionnalité IA, avec les groupes en hausse et en baisse. Pour les groupes de plus de 100 impressions, elle ajoute une **part d'impressions IA**, affichée par tranche, de 0 à 20 % jusqu'à 80 à 100 %. Cette part correspond à la proportion des réponses IA du groupe qui contenaient au moins un lien vers votre site. Google déploie cette carte progressivement et la réserve aux propriétés qui ont assez d'impressions IA, si bien que les petits sites ne la voient pas forcément encore.
+
+## Comment nous le lisons pour un site B2B tech
+
+Les sites B2B tech ont en général des volumes de recherche modestes et des requêtes longues et précises, un terrain où les AI Overviews apparaissent souvent. D'après ce que nous voyons chez nos clients, le rapport sert surtout quand on le lit page par page plutôt que sur un total.
+
+Voici l'ordre que nous suivons.
+
+1. **Comparer chaque page à elle-même.** Exportez le rapport Search results et le rapport IA générative pour la même page et la même période. Le rapport entre impressions IA et impressions totales montre à quel point la page est exposée aux réponses IA.
+2. **Regarder le CTR page par page.** Un guide qui accumule des impressions IA sans presque aucun clic répond probablement à la question en entier dans l'AI Overview. Cela peut servir la notoriété, mais remplit rarement un pipeline à lui seul.
+3. **Chercher ce que les pages citées ont en commun.** Dans la plupart de nos audits, elles définissent clairement un terme, donnent un chiffre daté ou répondent à une question précise par section. Les pages absentes sont souvent des pages de catégorie pauvres en texte ou de longs argumentaires commerciaux.
+4. **Lire les groupes de requêtes, quand vous en avez, comme des thèmes.** Un groupe à faible part d'impressions sur un sujet lié à votre offre signale un contenu à écrire.
+
+Les AI Overviews reposent sur les systèmes de classement habituels de Google. Son [guide sur les fonctionnalités IA](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) précise qu'une page doit être indexée et pouvoir afficher un extrait, et qu'aucun balisage particulier n'est nécessaire. Le rapport mesure donc le résultat d'un travail SEO ordinaire, et rien de ce que nous y avons vu ne désigne un levier à part. Pour le volet contenu, notre [guide du LLMO](/fr/blog/llmo-large-language-model-optimization-guide-2026) détaille ce qui rend une page facile à citer.
+
+## Récupérer les données dans vos propres tableaux de bord
+
+Depuis le 9 décembre 2026, l'API Search Analytics accepte le paramètre `scope` avec la valeur `generativeAi`. Elle renvoie clics, impressions et CTR, avec les mêmes dimensions que l'interface. Sur notre propriété, le premier jour de données est le 18 mai 2026, ce qui correspond à la date de départ annoncée par Google.
+
+Pour qui tient un suivi SEO hebdomadaire dans Looker Studio, BigQuery ou ailleurs, le gain est concret. La série IA se range à côté de la série globale et le ratio se suit dans le temps, sans export manuel de fichiers CSV. Une précaution reste utile. Google marque les données les plus récentes comme provisoires dans l'interface, donc un tableau de bord ne devrait pas tenir les deux ou trois derniers jours pour définitifs.
+
+## Faire le lien avec vos analytics
+
+La Search Console indique combien de fois l'IA de Google vous a envoyé un visiteur. Elle ne dit rien de ce que ce visiteur a fait ensuite. Dans un outil d'analytics, un clic venu d'un AI Overview arrive en général comme du trafic organique Google ordinaire, difficile à isoler.
+
+Google a apporté une solution partielle le 1er décembre 2026. Sa documentation sur [l'identification du trafic de la recherche Google](https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic) décrit un paramètre `googsrc=ai-uk`, ajouté aux liens organiques cliqués dans les fonctionnalités IA de la recherche par des internautes situés au Royaume-Uni. Il n'est pas ajouté aux liens Google Ads. Pour un site B2B présent au Royaume-Uni, un filtre ou une dimension personnalisée sur ce paramètre dans GA4 donne un échantillon de sessions venues de l'IA, que l'on peut suivre jusqu'à un formulaire ou une demande de démo. Vérifiez que vos redirections conservent les paramètres d'URL, sinon celui-ci disparaît avant l'enregistrement de la page vue.
+
+Le trafic de ChatGPT, Claude ou Gemini relève d'une autre mesure. Ces visites arrivent avec leur propre référent, et GA4 les regroupe désormais dans son [canal AI Assistant](/fr/blog/ga4-ai-assistant-channel-measure-chatgpt-gemini-traffic). Les deux sources réunies donnent une image plus juste de la recherche IA que l'une ou l'autre seule, même si aucune ne couvre les nombreuses réponses qui citent une marque sans lien vers son site.
+
+## Ce que nous ferions ce mois-ci
+
+Si vous pilotez le SEO d'une entreprise B2B tech ou SaaS, trois tâches tiennent dans un après-midi.
+
+- Ouvrir le rapport IA générative, passer sur l'onglet Pages et noter les dix pages qui cumulent le plus d'impressions IA depuis mai 2026.
+- Comparer leur CTR avec celui des mêmes pages dans le rapport Search results, et lister celles qui sont souvent montrées et rarement cliquées.
+- Ajouter la série de l'API à votre tableau de bord SEO, pour suivre la tendance chaque semaine plutôt que la découvrir au bilan trimestriel.
+
+Rien de tout cela ne remplace un outil de suivi des réponses IA ou une étude des mentions de marque. Pour la première fois, en revanche, vous disposez du décompte de Google lui-même sur la fréquence à laquelle son IA a montré votre site et vous a envoyé du trafic. Si vous voulez de l'aide pour mettre en place ce suivi ou choisir les pages à retravailler, notre [équipe SEO](/fr/services/seo) le fait pour des entreprises B2B tech en France, au Royaume-Uni et aux États-Unis.
