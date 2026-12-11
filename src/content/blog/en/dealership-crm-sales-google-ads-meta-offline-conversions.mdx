@@ -1,0 +1,134 @@
+---
+title: "Offline conversion tracking for car dealers: sending CRM sales to Google Ads and Meta"
+description: "Your campaigns learn from form fills while your sales close in the showroom. How to send CRM stages back to Google Ads and Meta so bidding finds real buyers."
+author: "MyDigipal Team"
+date: 2027-01-27
+image: "/images/Blog Thumbnails/dealership-crm-sales-google-ads-meta-offline-conversions-en.jpg"
+category: "paid-ads"
+industry: "automotive"
+tags: ["Offline Conversions", "Car Dealers", "Google Ads", "Meta Ads", "CRM", "Smart Bidding"]
+featured: false
+draft: true
+seo:
+  title: "Offline conversion tracking for car dealers"
+  description: "Send appointments, test drives and sales from your dealership CRM to Google Ads and Meta: time limits, data, which stages to pick and the 2026 API change."
+faqs:
+  - question: "How long after a click can a dealership import a sale into Google Ads?"
+    answer: "Up to 90 days after the click when the conversion carries a GCLID, and up to 63 days when it relies on the hashed customer data used by enhanced conversions for leads, according to the Google Ads offline conversion FAQ checked in December 2026. Orders signed later can no longer be matched, which is why earlier stages such as the test drive or the attended appointment are worth sending too."
+  - question: "Does a dealership already importing offline conversions through the Google Ads API need to change anything?"
+    answer: "Accounts that were already importing can keep using the Google Ads API while they migrate. Since 15 June 2026, Google has made the Data Manager API the primary API for these imports and no longer accepts new adopters on the old method. Ask your agency or CRM vendor which route their connector uses."
+  - question: "Do sales sent to Meta also work for leads from the dealership website?"
+    answer: "Meta's conversion leads optimisation only works with Facebook and Instagram instant forms, matched through their lead ID. For website leads, offline events can be sent through the Conversions API, where they mainly support measurement and audiences."
+---
+
+Most dealerships advertising on Google and Meta are, in practice, paying for form fills. The campaigns get a signal when someone requests a test drive or a trade-in valuation, and they go looking for more people like that. The sale itself happens in the showroom a few weeks later, inside a CRM that neither Google nor Meta can see.
+
+Offline conversion tracking closes that gap. The dealership sends each platform the stages that matter to the business, such as an attended appointment, a completed test drive or a signed order, and the bidding algorithms learn to find buyers instead of people who simply fill in forms.
+
+The topic came back in 2026 because Google changed how this data gets imported. This guide covers offline conversion tracking for car dealers on Google first, then on Meta, and the work that sits with the dealership itself.
+
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">Key takeaways</p>
+  <ul>
+    <li>A campaign optimised for form fills learns to produce form fills, including the ones that go nowhere.</li>
+    <li>Google accepts a conversion up to 90 days after the click with a GCLID, or 63 days with hashed customer data.</li>
+    <li>Since 15 June 2026, new API imports go through Google's Data Manager API.</li>
+    <li>Meta's conversion leads optimisation relies on instant forms and a daily upload from the CRM.</li>
+  </ul>
+</div>
+
+## What counts as an offline conversion
+
+An offline conversion is an outcome that happens away from your website or app and is reported to the ad platform afterwards. For a dealership, that usually means an attended appointment, a test drive, a signed order or a vehicle handover.
+
+For the platform to know which ad produced the outcome, something has to connect the click to the CRM record. There are two kinds of connection.
+
+The first is a click identifier. Google appends a parameter called the GCLID to the landing page URL, and the website form can store it in a hidden field and pass it to the CRM along with the contact details. On Meta, a lead from an instant form carries its own lead ID in the same way.
+
+The second is the customer's contact data, such as an email address or phone number, hashed before it is sent. The platform compares it with its signed-in users to work out who saw or clicked an ad. Google calls this enhanced conversions for leads.
+
+The two work best together. A click identifier is precise but easily lost along the way, while hashed contact data covers more cases with a less certain match.
+
+## Why bidding needs this data
+
+Google's automated bid strategies (Smart Bidding) and Meta's campaign optimisation decide in each auction how much a visitor is worth, based on the conversions you report. If the only conversion you report is a form submission, a contact who leaves a fake number counts exactly as much as a customer who signs.
+
+In automotive, the gap between the two is often wide. A share of test drive requests never turn into anything, and that share varies a lot by brand, site and current offer. A campaign that receives sales data can learn that certain audiences, models or keywords bring in buyers, even when they bring in fewer forms. The gain is not guaranteed and depends on sales volume and on how clean the upload is, but without the data the question cannot even be asked.
+
+Our article on [attributing showroom visits to digital campaigns](/en/blog/cross-channel-attribution-automotive-showroom-visits-digital) deals with measurement, meaning which channel contributed to a sale. This one is about the next step, which is using those sales to steer bidding.
+
+## Google Ads: what changed in 2026
+
+### Time limits
+
+Google's [offline conversion imports FAQ](https://support.google.com/google-ads/answer/10029210) sets two limits. A conversion carrying a GCLID can be imported up to 90 days after the click. A conversion that relies only on hashed contact data can be imported up to 63 days after the click. Google recommends uploading at least once a day, or failing that on a steady schedule.
+
+For a dealership, these limits shape which stages to send. Several months between a test drive request and an order is not unusual, especially for new vehicles. An order signed in month four can no longer be tied to the original click, so sending the completed test drive or the attended appointment as well keeps a usable signal.
+
+### The API
+
+On 15 May 2026, Google announced on its [Google Ads API developer blog](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion) a change that took effect on 15 June 2026. The Google Ads API no longer accepts new adopters of offline conversion imports, enhanced conversions for leads included. The Data Manager API is now the primary API for these imports.
+
+Accounts that were already importing can keep using the old method while they migrate. A group starting today, or switching connector, has to use the new one. So the question for your CRM vendor or agency is a short one. Does the connector use the Data Manager API, and if not, when will it?
+
+### The account setting
+
+Google's help page on [upgrading to enhanced conversions for leads](https://support.google.com/google-ads/answer/14274408?hl=en) adds three useful points. Since April 2026, enhanced conversions for web and for leads share a single setting. Each upload needs either a GCLID or at least one piece of contact data (email, phone number or address). And Google strongly recommends filling in the consent field, as conversions without it may not be attributed.
+
+Google also advises against switching over in one go. Let the import run for one or two conversion cycles, or at least four weeks, before making the new action a primary conversion that drives bidding. For Performance Max campaigns, which depend heavily on the goals they are given, our article on [Performance Max for car dealers](/en/blog/performance-max-automobile-2026) shows how that choice affects delivery.
+
+## Meta: conversion leads
+
+Meta offers a dedicated CRM integration, documented under [Conversions API for CRM Integration](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/faq). It lets lead generation campaigns optimise for a chosen stage of your sales funnel rather than for the form submission.
+
+The requirements are specific. The optimisation only works with Facebook and Instagram instant forms. Each event you send back carries the lead ID provided by Meta or hashed contact data, with the action source set to system generated and the event source set to CRM, as described in the [payload specification](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/payload-specification). Meta asks for uploads at least once a day, allows a seven day backfill, and may discard events dated before the lead was created.
+
+One point deserves a check before anything else. Meta says the stage you optimise for should convert at roughly 1% to 40% from the lead. A stage that is too rare (vehicle handover at a small dealership) or too common (first phone call) will not work well.
+
+For leads from your website, Meta also accepts [offline events sent through the Conversions API](https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events), reported as happening in a physical store. They help with measurement and audience building, though they do not give access to conversion leads optimisation. The catalogue campaigns covered in our article on [Facebook dynamic ads for automotive](/en/blog/facebook-dynamic-ads-automotive) can benefit this way.
+
+## Which CRM stages to send
+
+There is no perfect list, but a typical dealership funnel lends itself to four or five stages.
+
+| CRM stage | Value for bidding | Watch out for |
+|---|---|---|
+| Qualified lead (reached, genuine project) | Enough volume, arrives quickly | Depends on how strictly leads are qualified |
+| Attended appointment | Good balance of volume and value | Salespeople have to log it |
+| Completed test drive | Strong intent signal | Often not logged |
+| Signed order | The outcome that matters | May fall outside 63 or 90 days |
+| Handover | Useful for measurement | Too late to steer bidding |
+
+For conversion values, a fixed value per stage is enough to start with. Some groups later separate new and used vehicles, or use an average margin per segment. A simple, stable value usually works better than a precise one that changes every month.
+
+## The work that sits with the dealership
+
+The technical setup typically takes a few days. Most of the effort goes into day-to-day habits at the dealership.
+
+The website form has to capture the GCLID and pass it to the CRM, which often means a tweak to the site or to the connector. Leads from Meta forms have to reach the CRM with their original ID. Salespeople have to move records to the right status at the right time, otherwise the upload sends missing sales, or sales dated when they were logged rather than when they were signed. Duplicates are common when the same customer phones and then fills in a form, and they distort the counts.
+
+Then there is consent. Data sent to Google and Meta is personal data, even when hashed. The form needs to tell customers about this use, and the consent you collect should travel with the upload. In the UK and the EU, review this with whoever handles data protection for the group before going live.
+
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">Tracking</p>
+  <p class="mdpl-cta__title">Let your campaigns learn from your sales</p>
+  <p class="mdpl-cta__body">We connect dealership CRMs to Google Ads and Meta, from the hidden field in the form to the conversion that drives bidding.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/en/contact">Contact us</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/en/services/tracking-reporting">Tracking and reporting</a>
+  </div>
+</div>
+
+## Where to start
+
+In most groups, the following order avoids having to redo work.
+
+1. Pick two CRM stages, one that arrives quickly (attended appointment) and one close to the sale (test drive or order), and check that they are actually logged.
+2. Have the website forms capture the GCLID, then check on a dozen records that it reaches the CRM.
+3. Set up the daily import to Google Ads, through the Data Manager API or a connector that uses it, as a secondary action.
+4. On Meta, connect instant forms to the CRM and send the same stages with the lead ID.
+5. After one or two sales cycles, compare uploaded volumes with the CRM, then make the most reliable stage a primary conversion.
+
+An imperfect upload that runs every day is worth more than a complete project waiting for a CRM overhaul. The first weeks mostly reveal where data gets lost, and fixing those gaps then benefits every campaign, on [Google Ads](/en/automotive/google-ads) and on Meta alike.
+
+**Sources:** [Google Ads API Developer Blog, changes to offline click conversion imports, 15 May 2026](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion) - [Google Ads Help, enhanced conversions for leads](https://support.google.com/google-ads/answer/14274408?hl=en) - [Google Ads Help, offline conversion imports FAQ](https://support.google.com/google-ads/answer/10029210) - [Meta for Developers, Conversions API for CRM Integration](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/faq) - [Meta for Developers, offline events](https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events)

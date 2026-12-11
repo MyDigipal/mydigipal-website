@@ -1,0 +1,134 @@
+---
+title: "Conversions hors ligne en concession : faire remonter les ventes dans Google Ads et Meta"
+description: "Vos campagnes apprennent sur des formulaires, vos ventes se font en showroom. Renvoyer les étapes du CRM à Google Ads et Meta pour enchérir sur les acheteurs."
+author: "MyDigipal Team"
+date: 2027-01-27
+image: "/images/Blog Thumbnails/dealership-crm-sales-google-ads-meta-offline-conversions-fr.jpg"
+category: "paid-ads"
+industry: "automotive"
+tags: ["Conversions hors ligne", "Concessions", "Google Ads", "Meta Ads", "CRM", "Smart Bidding"]
+featured: false
+draft: true
+seo:
+  title: "Conversions hors ligne : le guide concession"
+  description: "Renvoyer les rendez-vous, essais et ventes du CRM de la concession à Google Ads et Meta : délais, données, étapes à choisir et changements de l'API en 2026."
+faqs:
+  - question: "Combien de temps après le clic peut-on importer une vente dans Google Ads ?"
+    answer: "Jusqu'à 90 jours après le clic quand la conversion porte un GCLID, et jusqu'à 63 jours quand elle repose sur les données personnelles hachées des conversions améliorées pour les leads, selon la FAQ de Google Ads consultée en décembre 2026. Une commande signée plus tard ne pourra plus être rattachée, d'où l'intérêt de remonter aussi des étapes plus précoces comme l'essai ou le rendez-vous."
+  - question: "Faut-il changer quelque chose si la concession importe déjà ses conversions hors ligne par l'API Google Ads ?"
+    answer: "Les comptes qui importaient déjà peuvent continuer par l'API Google Ads le temps de migrer. Depuis le 15 juin 2026, Google a fait de la Data Manager API l'API principale pour ces imports et refuse les nouveaux utilisateurs sur l'ancienne méthode. Demandez à votre prestataire ou à l'éditeur de votre CRM quel chemin son connecteur utilise."
+  - question: "Les ventes remontées dans Meta servent-elles aussi pour les formulaires du site ?"
+    answer: "L'optimisation sur les leads de conversion de Meta ne fonctionne qu'avec les formulaires instantanés de Facebook et d'Instagram, rattachés par leur identifiant de lead. Pour les contacts venus du site, on envoie des événements hors ligne par la Conversions API, qui servent surtout à la mesure et aux audiences."
+---
+
+Une concession qui fait de la publicité sur Google et sur Meta paie le plus souvent pour des formulaires. Les campagnes reçoivent un signal quand un visiteur demande un essai ou une reprise, et elles cherchent d'autres visiteurs qui lui ressemblent. La vente, elle, se signe en showroom trois semaines plus tard, dans un CRM que ni Google ni Meta ne voient.
+
+Les conversions hors ligne servent à combler cet écart. Le principe tient en une phrase. La concession renvoie à chaque plateforme les étapes qui comptent pour elle (rendez-vous honoré, essai réalisé, commande) et les algorithmes d'enchères apprennent à trouver des acheteurs plutôt que des remplisseurs de formulaires.
+
+Le sujet est revenu sur la table en 2026, parce que Google a changé la façon d'importer ces données. Voici ce qu'il faut savoir pour mettre en place des conversions hors ligne en concession, côté Google puis côté Meta.
+
+<div class="mdpl-takeaways">
+  <p class="mdpl-takeaways__title">À retenir</p>
+  <ul>
+    <li>Une campagne optimisée sur des formulaires apprend à produire des formulaires, y compris ceux qui ne mènent à rien.</li>
+    <li>Google accepte une conversion jusqu'à 90 jours après le clic avec un GCLID, 63 jours avec des données hachées.</li>
+    <li>Depuis le 15 juin 2026, les nouveaux imports par API passent par la Data Manager API de Google.</li>
+    <li>Chez Meta, l'optimisation sur les leads de conversion s'appuie sur les formulaires instantanés et une remontée quotidienne du CRM.</li>
+  </ul>
+</div>
+
+## Ce qu'on appelle une conversion hors ligne
+
+Une conversion hors ligne est un résultat obtenu en dehors du site ou de l'application, puis déclaré après coup à la plateforme publicitaire. Dans une concession, il s'agit d'un rendez-vous honoré, d'un essai, d'un bon de commande ou d'une livraison.
+
+Pour que la plateforme sache quelle publicité a produit ce résultat, il faut un fil qui relie le clic à la fiche du CRM. Il en existe deux sortes.
+
+Le premier est un identifiant de clic. Google ajoute à l'adresse de la page d'arrivée un paramètre appelé GCLID, que le formulaire du site peut enregistrer dans un champ caché et transmettre au CRM avec le contact. Chez Meta, un lead venu d'un formulaire instantané porte de la même façon un identifiant de lead.
+
+Le second, ce sont les coordonnées du client (adresse e-mail, téléphone), hachées avant l'envoi. La plateforme les compare aux comptes de ses utilisateurs pour retrouver qui a vu ou cliqué une annonce. On parle chez Google de conversions améliorées pour les leads.
+
+Les deux se complètent. Un identifiant de clic est précis mais se perd facilement en chemin, des coordonnées hachées couvrent davantage de cas mais avec un rapprochement moins certain.
+
+## Pourquoi les enchères en ont besoin
+
+Les stratégies d'enchères automatiques de Google (Smart Bidding) et l'optimisation des campagnes Meta décident à chaque enchère combien un visiteur vaut, à partir des conversions qu'on leur déclare. Si la seule conversion déclarée est l'envoi d'un formulaire, un contact qui laisse un faux numéro compte autant qu'un client qui signe.
+
+Dans l'automobile, l'écart entre les deux est souvent large. Une partie des demandes d'essai ne se concrétise jamais, et la part varie beaucoup selon la marque, le site et l'offre du moment. Une campagne qui reçoit les ventes peut apprendre que certaines audiences, certains modèles ou certains mots-clés produisent des acheteurs, même s'ils produisent moins de formulaires. Le gain n'est pas garanti, il dépend du volume de ventes et de la qualité de la remontée, mais sans ces données la question ne peut même pas se poser.
+
+Notre article sur [l'attribution des visites en concession](/fr/blog/cross-channel-attribution-automotive-showroom-visits-digital) traite de la mesure, c'est-à-dire savoir quel canal a contribué à une vente. Celui-ci porte sur l'étape suivante, utiliser ces ventes pour piloter les enchères.
+
+## Côté Google Ads, ce qui a changé en 2026
+
+### Les délais
+
+La [FAQ de Google sur les imports de conversions hors ligne](https://support.google.com/google-ads/answer/10029210) fixe deux limites. Une conversion qui porte un GCLID peut être importée jusqu'à 90 jours après le clic. Une conversion qui repose seulement sur des coordonnées hachées peut l'être jusqu'à 63 jours après. Google recommande un import au moins quotidien, ou à défaut à rythme régulier.
+
+Pour une concession, ces limites orientent le choix des étapes. Un délai de plusieurs mois entre la demande d'essai et la commande n'a rien d'exceptionnel, surtout en véhicule neuf. Une commande signée au quatrième mois ne pourra plus être rattachée au clic d'origine. Remonter aussi l'essai réalisé ou le rendez-vous honoré garde un signal exploitable.
+
+### L'API
+
+Le 15 mai 2026, Google a publié sur son [blog destiné aux développeurs de l'API Google Ads](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion) un changement entré en vigueur le 15 juin 2026. L'API Google Ads n'accepte plus de nouveaux utilisateurs pour l'import de conversions hors ligne, conversions améliorées pour les leads comprises. La Data Manager API devient l'API principale pour ces imports.
+
+Les comptes qui importaient déjà peuvent continuer par l'ancienne méthode pendant leur migration. Un groupe qui démarre aujourd'hui, ou qui change de connecteur, doit en revanche passer par la nouvelle. La question à poser à l'éditeur du CRM ou au prestataire est donc simple. Son connecteur utilise-t-il la Data Manager API, et sinon quand le fera-t-il ?
+
+### Le réglage dans le compte
+
+La page d'aide de Google sur [le passage aux conversions améliorées pour les leads](https://support.google.com/google-ads/answer/14274408?hl=en) précise trois points utiles. Depuis avril 2026, les conversions améliorées pour le Web et pour les leads sont réunies dans un même réglage. Chaque import doit comporter un GCLID ou au moins une coordonnée (e-mail, téléphone ou adresse). Et Google recommande vivement de renseigner le champ de consentement, faute de quoi des conversions peuvent ne pas être attribuées.
+
+Google conseille aussi de ne pas basculer d'un coup. On laisse tourner l'import pendant un ou deux cycles de conversion, ou au moins quatre semaines, avant de faire de la nouvelle action une conversion principale qui pilote les enchères. Pour les campagnes Performance Max, très dépendantes des objectifs qu'on leur donne, notre article sur [Performance Max dans l'automobile](/fr/blog/performance-max-automobile-2026) montre comment ce choix pèse sur la diffusion.
+
+## Côté Meta, les leads de conversion
+
+Meta propose une intégration dédiée au CRM, documentée dans la section [Conversions API for CRM Integration](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/faq). Elle permet d'optimiser les campagnes de génération de leads sur une étape choisie du tunnel commercial plutôt que sur l'envoi du formulaire.
+
+Les exigences sont précises. L'optimisation ne fonctionne qu'avec les formulaires instantanés de Facebook et d'Instagram. Chaque événement renvoyé porte l'identifiant du lead fourni par Meta ou des coordonnées hachées, avec une source d'action déclarée comme générée par le système et une source d'événement déclarée comme CRM, selon la [spécification des données](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/payload-specification). Meta demande un envoi au moins quotidien, accepte un rattrapage sur sept jours, et rejette les événements datés d'avant la création du lead.
+
+Un point est à vérifier avant tout. Meta indique que l'étape à optimiser doit avoir un taux de conversion d'environ 1 % à 40 % depuis le lead. Une étape trop rare (la livraison, dans une petite concession) ou trop fréquente (le premier appel) ne convient pas.
+
+Pour les contacts venus du site, Meta accepte aussi des [événements hors ligne envoyés par la Conversions API](https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events), déclarés comme survenus en magasin. Ils servent à mesurer et à bâtir des audiences, sans ouvrir l'optimisation sur les leads de conversion. Les campagnes catalogue présentées dans notre article sur [les publicités dynamiques Facebook dans l'automobile](/fr/blog/facebook-dynamic-ads-automotive) peuvent en profiter par ce biais.
+
+## Quelles étapes du CRM renvoyer
+
+Il n'existe pas de liste parfaite, mais un tunnel de concession type se prête bien à quatre ou cinq étapes.
+
+| Étape du CRM | Intérêt pour les enchères | Point de vigilance |
+|---|---|---|
+| Lead qualifié (joint, projet réel) | Volume suffisant, arrive vite | Dépend de la rigueur de qualification |
+| Rendez-vous honoré | Bon compromis entre volume et valeur | Le vendeur doit le saisir |
+| Essai réalisé | Signal fort d'intention | Saisie souvent oubliée |
+| Commande signée | Le résultat qui compte | Peut dépasser 63 ou 90 jours |
+| Livraison | Utile pour la mesure | Trop tardive pour piloter |
+
+Pour la valeur, une valeur fixe par étape suffit au départ. Certains groupes affinent ensuite en distinguant véhicule neuf et occasion, ou en utilisant une marge moyenne par segment. Mieux vaut une valeur simple et stable qu'une valeur précise qui change chaque mois.
+
+## Le travail qui revient à la concession
+
+La partie technique se règle en général en quelques jours. Le plus long se joue dans les habitudes de la concession.
+
+Le formulaire du site doit enregistrer le GCLID et le transmettre au CRM, ce qui suppose souvent un ajustement du site ou du connecteur. Les leads des formulaires Meta doivent arriver dans le CRM avec leur identifiant d'origine. Les vendeurs doivent faire avancer les fiches au bon statut, au bon moment, faute de quoi la remontée envoie des ventes manquantes ou datées de la saisie plutôt que de la signature. Les doublons, fréquents quand un même client appelle puis remplit un formulaire, faussent les comptes.
+
+Reste le consentement. Les données envoyées à Google et à Meta sont des données personnelles, même hachées. Le formulaire doit informer le client de cet usage, et le consentement recueilli doit pouvoir accompagner l'envoi. Ce point se relit avec la personne chargée de la protection des données du groupe avant la mise en service.
+
+<div class="mdpl-cta">
+  <p class="mdpl-cta__eyebrow">Tracking</p>
+  <p class="mdpl-cta__title">Faites apprendre vos campagnes sur vos ventes</p>
+  <p class="mdpl-cta__body">Nous relions le CRM des concessions à Google Ads et à Meta, du champ caché du formulaire jusqu'à la conversion qui pilote les enchères.</p>
+  <div class="mdpl-cta__actions">
+    <a class="mdpl-cta__btn mdpl-cta__btn--primary" href="/fr/contact">Nous contacter</a>
+    <a class="mdpl-cta__btn mdpl-cta__btn--ghost" href="/fr/services/tracking-reporting">Tracking et reporting</a>
+  </div>
+</div>
+
+## Par où commencer
+
+Dans la plupart des groupes, l'ordre suivant évite les retours en arrière.
+
+1. Choisir deux étapes du CRM, une rapide (rendez-vous honoré) et une proche de la vente (essai ou commande), et vérifier qu'elles sont réellement saisies.
+2. Faire enregistrer le GCLID par les formulaires du site et vérifier sur une dizaine de fiches qu'il arrive bien dans le CRM.
+3. Brancher l'import quotidien vers Google Ads, par la Data Manager API ou par un connecteur qui l'utilise, en action secondaire.
+4. Côté Meta, relier les formulaires instantanés au CRM et envoyer les mêmes étapes avec l'identifiant du lead.
+5. Après un ou deux cycles de vente, comparer les volumes remontés à ceux du CRM, puis passer l'étape la plus fiable en conversion principale.
+
+Une remontée imparfaite qui tourne tous les jours vaut mieux qu'un projet complet qui attend une refonte du CRM. Les premières semaines servent surtout à repérer où la donnée se perd, et la correction de ces pertes profite ensuite à toutes les campagnes, sur [Google Ads](/fr/automotive/google-ads) comme sur Meta.
+
+**Sources :** [Google Ads API Developer Blog, changements de l'import de conversions hors ligne, 15 mai 2026](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion) - [Aide Google Ads, conversions améliorées pour les leads](https://support.google.com/google-ads/answer/14274408?hl=en) - [Aide Google Ads, FAQ des imports de conversions hors ligne](https://support.google.com/google-ads/answer/10029210) - [Meta for Developers, Conversions API for CRM Integration](https://developers.facebook.com/documentation/ads-commerce/conversions-api/conversion-leads-integration/faq) - [Meta for Developers, événements hors ligne](https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events)
