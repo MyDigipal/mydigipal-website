@@ -16,7 +16,7 @@ faqs:
   - question: "How long after a click can a dealership import a sale into Google Ads?"
     answer: "Up to 90 days after the click when the conversion carries a GCLID, and up to 63 days when it relies on the hashed customer data used by enhanced conversions for leads, according to the Google Ads offline conversion FAQ checked in December 2026. Orders signed later can no longer be matched, which is why earlier stages such as the test drive or the attended appointment are worth sending too."
   - question: "Does a dealership already importing offline conversions through the Google Ads API need to change anything?"
-    answer: "Accounts that were already importing can keep using the Google Ads API while they migrate. Since 15 June 2026, Google has made the Data Manager API the primary API for these imports and no longer accepts new adopters on the old method. Ask your agency or CRM vendor which route their connector uses."
+    answer: "Developers who imported offline conversions through the Google Ads API between December 2025 and May 2026 can keep using it while they migrate; others get an error. Since 15 June 2026, Google has made the Data Manager API the primary API for these imports and no longer accepts new adopters on the old method. Ask your agency or CRM vendor which route their connector uses."
   - question: "Do sales sent to Meta also work for leads from the dealership website?"
     answer: "Meta's conversion leads optimisation only works with Facebook and Instagram instant forms, matched through their lead ID. For website leads, offline events can be sent through the Conversions API, where they mainly support measurement and audiences."
 ---
@@ -69,13 +69,13 @@ For a dealership, these limits shape which stages to send. Several months betwee
 
 On 15 May 2026, Google announced on its [Google Ads API developer blog](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion) a change that took effect on 15 June 2026. The Google Ads API no longer accepts new adopters of offline conversion imports, enhanced conversions for leads included. The Data Manager API is now the primary API for these imports.
 
-Accounts that were already importing can keep using the old method while they migrate. A group starting today, or switching connector, has to use the new one. So the question for your CRM vendor or agency is a short one. Does the connector use the Data Manager API, and if not, when will it?
+Developers who imported offline conversions between December 2025 and May 2026 can keep using the old method while they migrate, and others get an error. A group starting today, or switching connector, has to use the new one. So the question for your CRM vendor or agency is a short one. Does the connector use the Data Manager API, and if not, when will it?
 
 ### The account setting
 
 Google's help page on [upgrading to enhanced conversions for leads](https://support.google.com/google-ads/answer/14274408?hl=en) adds three useful points. Since April 2026, enhanced conversions for web and for leads share a single setting. Each upload needs either a GCLID or at least one piece of contact data (email, phone number or address). And Google strongly recommends filling in the consent field, as conversions without it may not be attributed.
 
-Google also advises against switching over in one go. Let the import run for one or two conversion cycles, or at least four weeks, before making the new action a primary conversion that drives bidding. For Performance Max campaigns, which depend heavily on the goals they are given, our article on [Performance Max for car dealers](/en/blog/performance-max-automobile-2026) shows how that choice affects delivery.
+Google also advises against switching over in one go. Let the import run for one or two conversion cycles or four weeks, whichever is longer, before making the new action a primary conversion that drives bidding. For Performance Max campaigns, which depend heavily on the goals they are given, our article on [Performance Max for car dealers](/en/blog/performance-max-automobile-2026) shows how that choice affects delivery.
 
 ## Meta: conversion leads
 
