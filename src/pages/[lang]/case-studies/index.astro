@@ -95,13 +95,16 @@ const groupes = GROUPES.map((g) => {
   return { ...g, principale, logo, carre, liens: [...autres, ...cites] };
 });
 const auto = groupes.filter((g) => g.principale.data.category === 'automotive');
-const b2b = groupes.filter((g) => g.principale.data.category !== 'automotive');
+const b2b = groupes.filter((g) => g.principale.data.category === 'b2b-tech');
+const formation = groupes.filter((g) => g.principale.data.category === 'formation');
+const titreFormation = fr ? 'Formation IA' : 'AI training';
 
 // Vue par secteur.
 const secteurs = [
   { id: 'automotive', titre: fr ? 'Automobile' : 'Automotive', etudes: caseStudies.filter((s) => s.data.category === 'automotive') },
-  { id: 'b2b-tech', titre: 'B2B Tech', etudes: caseStudies.filter((s) => s.data.category !== 'automotive') },
-];
+  { id: 'b2b-tech', titre: 'B2B Tech', etudes: caseStudies.filter((s) => s.data.category === 'b2b-tech') },
+  { id: 'formation', titre: titreFormation, etudes: caseStudies.filter((s) => s.data.category === 'formation') },
+].filter((s) => s.etudes.length > 0);
 
 const vedettes = caseStudies.filter((s) => s.data.featured);
 const cite = vedettes.find((s) => s.data.testimonial) ?? caseStudies.find((s) => s.data.testimonial);
@@ -141,7 +144,7 @@ const cite = vedettes.find((s) => s.data.testimonial) ?? caseStudies.find((s) =>
 
       <!-- Par entreprise -->
       <div id="vue-groupe" role="tabpanel" aria-labelledby="onglet-groupe" data-vue-panneau="groupe" class="grid gap-14" hidden>
-        {[{ titre: fr ? 'Automobile' : 'Automotive', liste: auto }, { titre: 'B2B Tech', liste: b2b }].map((bloc) => (
+        {[{ titre: fr ? 'Automobile' : 'Automotive', liste: auto }, { titre: 'B2B Tech', liste: b2b }, { titre: titreFormation, liste: formation }].filter((bloc) => bloc.liste.length > 0).map((bloc) => (
           <div class="grid gap-4">
             <h3 class="font-display text-2xl font-extrabold tracking-[-0.03em] text-encre lg:text-3xl">{bloc.titre}</h3>
             <ul class="groupes">

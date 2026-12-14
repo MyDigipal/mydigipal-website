@@ -46,6 +46,15 @@ export const PROBLEMES: { id: string; titre: Txt; chapo: Txt; etudes: string[] }
     },
     etudes: ['servion', 'quantum-metrics', 'genesys', 'gwi', 'symbl-ai'],
   },
+  {
+    id: 'formation',
+    titre: { fr: 'Former les équipes à l’IA', en: 'Train teams in AI' },
+    chapo: {
+      fr: 'Des séances sur l’outil et les tâches de chacun, notées à la fin de chaque séance.',
+      en: 'Sessions on each team’s own tool and tasks, rated at the end of every session.',
+    },
+    etudes: ['kering'],
+  },
 ];
 
 // Un groupe = son étude principale d'abord (le portrait), puis ses autres études.
@@ -63,6 +72,7 @@ export const GROUPES: { id: string; nom: Txt; motCle?: string; etudes: string[] 
   { id: 'genesys', nom: { fr: 'Genesys', en: 'Genesys' }, etudes: ['genesys'] },
   { id: 'gwi', nom: { fr: 'GWI', en: 'GWI' }, etudes: ['gwi'] },
   { id: 'symbl', nom: { fr: 'Symbl.ai', en: 'Symbl.ai' }, etudes: ['symbl-ai'] },
+  { id: 'kering', nom: { fr: 'Kering', en: 'Kering' }, etudes: ['kering'] },
 ];
 
 // Les dossiers thématiques, qui ne sont l'étude d'aucun groupe en propre : ils apparaissent

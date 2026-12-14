@@ -28,6 +28,18 @@ const t = {
   en: { retour: 'All case studies', lire: 'Read the case study', autres: 'Other case studies', portrait: 'Portrait', dossier: 'Deep dive',
     ctaTitle: 'What would it look like for your dealerships?', ctaText: 'The calculator prices your campaigns in two minutes. Or write to us: we reply within 24 hours.' },
 }[lang];
+/* Une étude de la Formation IA mène au simulateur de la page Formation IA, pas au calculateur
+   des campagnes (14/12/2026). */
+const formation = d.category === 'formation';
+const cta = formation
+  ? {
+      titre: fr ? 'Et pour vos équipes ?' : 'And for your teams?',
+      texte: fr
+        ? 'Le simulateur de la page Formation IA donne le prix d’une séance en une minute. Ou écrivez-nous : réponse sous 24 h.'
+        : 'The simulator on the AI Training page prices a session in a minute. Or write to us: we reply within 24 hours.',
+      lien: `/${lang}/services/ai-training#simulateur`,
+    }
+  : { titre: t.ctaTitle, texte: t.ctaText, lien: undefined };
 /* Un plan d'encre qui suit un plan clair monte dessus (coins arrondis) ; jamais deux encres collées. */
 const plans = (d.plans ?? []) as any[];
 const fondApres = (i: number) => (i === 0 ? 'encre' : plans[i - 1].fond);
@@ -35,6 +47,8 @@ const fondApres = (i: number) => (i === 0 ? 'encre' : plans[i - 1].fond);
 const citationClaire = plans.length > 0 && plans[plans.length - 1].fond === 'encre';
 /* Des chiffres en grille pleine : quatre sur une ligne, deux par deux, sinon par trois. */
 const colonnes = (n: number) => `--cols:${n === 4 ? 4 : n === 2 ? 2 : 3}`;
+/* Deux ou quatre cartes se rangent deux par deux : à trois colonnes, la quatrième resterait seule. */
+const paires = (n: number) => (n === 2 || n === 4 ? 'cartes-paires' : '');
 /* L'estimateur des études automobiles, juste avant les questions (ou avant les autres études).
    Son fond suit le voisinage : brume ou blanc s'il diffère des deux sections voisines ; sinon
    (un blanc avant, une brume après), une section d'encre qui monte sur la précédente. */
@@ -117,7 +131,7 @@ const fondEstimateur = (['brume', 'blanc'] as const).find((f) => f !== fondAvant
         </div>
       )}
       {p.cartes && (
-        <div class="cartes-etude">
+        <div class={`cartes-etude ${paires(p.cartes.length)}`}>
           {p.cartes.map((c: any) => (<div><b>{c.titre}</b><p set:html={enrichir(c.texte)} /></div>))}
         </div>
       )}
@@ -147,7 +161,7 @@ const fondEstimateur = (['brume', 'blanc'] as const).find((f) => f !== fondAvant
       {d.retenir && (
         <div class="grid gap-6">
           <div class="grid gap-3"><p class="rubrique">{d.retenir.rubrique}</p><h2 class={`titre-moyen ${citationClaire ? 'text-encre' : 'text-white'}`}>{d.retenir.titre}</h2></div>
-          <div class="cartes-etude cartes-encre">
+          <div class={`cartes-etude cartes-encre ${paires(d.retenir.items.length)}`}>
             {d.retenir.items.map((c: any) => (<div><b>{c.titre}</b><p set:html={enrichir(c.texte)} /></div>))}
           </div>
         </div>
@@ -213,7 +227,7 @@ const fondEstimateur = (['brume', 'blanc'] as const).find((f) => f !== fondAvant
   </section>
 )}
 
-<FinalCTA lang={lang} title={t.ctaTitle} subtitle={t.ctaText} />
+<FinalCTA lang={lang} title={cta.titre} subtitle={cta.texte} lienBudget={cta.lien} />
 
 <script>
   /* Chaque scène ne joue que lorsqu'elle est à l'écran ; sinon elle reste sur son image de repos.
@@ -281,8 +295,12 @@ const fondEstimateur = (['brume', 'blanc'] as const).find((f) => f !== fondAvant
   :global(.section-encre) .cartes-etude, :global(.section-encre) .cartes-etude > div { border-color: rgb(125 184 238 / 0.2); }
   :global(.section-encre) .cartes-etude b { color: #fff; }
   :global(.section-encre) .cartes-etude p { color: var(--texte-sombre-2); }
+  .cartes-etude.cartes-paires { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartes-etude.cartes-paires > div { border-right: 0; padding-left: 0; padding-right: 0; }
+  .cartes-etude.cartes-paires > div:nth-child(odd) { border-right: 1px solid var(--filet); padding-right: 24px; }
+  .cartes-etude.cartes-paires > div:nth-child(even) { padding-left: 24px; }
   @media (max-width: 900px) {
-    .cartes-etude { grid-template-columns: minmax(0, 1fr); }
+    .cartes-etude, .cartes-etude.cartes-paires { grid-template-columns: minmax(0, 1fr); }
     .cartes-etude > div { border-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
   }
 
