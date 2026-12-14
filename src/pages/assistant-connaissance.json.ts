@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { nommeMarqueInterdite } from '@/components/academy/data';
+import { prixPourAssistant } from '@/lib/formation/assistant';
+import { COPY as COPY_FORMATION } from '@/components/formation/copy';
 
 /**
  * Ce que l'assistant IA du site sait de l'agence (29/09/2026).
@@ -15,7 +17,9 @@ import { nommeMarqueInterdite } from '@/components/academy/data';
  * le jour de sa mise en ligne. Aucun chiffre n'est écrit ici, ils viennent tous du contenu.
  *
  * ⚠️ AUCUN PRIX D'AGENCE dans ce fichier : les tarifs vivent dans le moteur du calculateur, et
- * l'assistant renvoie vers le calculateur ou vers Paul pour tout ce qui touche au prix.
+ * l'assistant renvoie vers le calculateur ou vers Paul pour tout ce qui touche au prix. Seule
+ * exception, voulue par Paul le 14/12/2026 : les prix de la Formation IA (`formation`), calculés
+ * ici depuis sa grille (`lib/formation/assistant.ts`), jamais recopiés.
  *
  * ⚠️ Les marques interdites (`MARQUES_INTERDITES` de `academy/data.ts`) sont écartées partout :
  * une étude de cas, un avis ou un logo qui les nomme n'arrive pas jusqu'à l'assistant.
@@ -104,6 +108,7 @@ export const GET: APIRoute = async () => {
       services: serviceListe,
       cas: casListe,
       secteurs,
+      formation: prixPourAssistant(lang, COPY_FORMATION[lang].inclus),
     };
   }
 

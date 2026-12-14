@@ -13,12 +13,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GRILLE, DEVISES, SYMBOLE, type Devise, type Duree, type Mode, type PrixAcademy, type Zone } from '@/lib/formation/grille';
 import { academyHT, chiffrer, depuisAdresse, etatDefaut, montant, recommandation, versAdresse, type Etat, type Lang } from '@/lib/formation/moteur';
 import { etatFormation, fixerPrixAcademy, reponsesFormation, type QuoteState } from '@/components/calculator-v6/engine';
-import { fixerOrigineMesure } from '@/components/calculator/tracking';
+import { avertissementConfirmation } from '@/lib/expediteur-confirmations';
+import { fixerOrigineMesure, track } from '@/components/calculator/tracking';
 import { usePanierSimulateur } from '@/lib/devis/usePanierSimulateur';
-import { envoyerDevis } from '@/lib/devis/envoi';
+import { envoyerDevis, envoiDEssai } from '@/lib/devis/envoi';
 import AutresServices from '@/components/devis/AutresServices';
-import Remerciement from '@/components/devis/Remerciement';
 import { COPY } from './copy';
+import { PHOTO } from '@/components/site-assistant/copy';
 import './tarifs.css';
 
 interface Props {
@@ -87,7 +88,6 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
   const [bouge, setBouge] = useState(false);
   const [joues, setJoues] = useState<Record<string, boolean>>({});
   const [partage, setPartage] = useState('');
-  const [formulaire, setFormulaire] = useState(false);
   const etatRef = useRef<Etat>(etat);
   etatRef.current = etat;
   const [son, setSon] = useState(false);
@@ -107,8 +107,11 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
     const depuis = depuisAdresse(window.location.hash, etatDefaut(lang));
     // Sans lien partagé, le devis d'une visite précédente (ou composé sur le calculateur).
     const repris = depuis || partie !== 'simulateur' ? null : panier.reprise();
-    if (depuis) setEtat(depuis);
-    else if (repris) {
+    if (depuis) {
+      setEtat(depuis);
+      // Un lien partagé ou le bouton de l'assistant : la page s'ouvre sur le simulateur réglé.
+      if (partie === 'simulateur') window.requestAnimationFrame(() => document.getElementById('simulateur')?.scrollIntoView({ block: 'start' }));
+    } else if (repris) {
       const e = etatFormation(repris.st.answers, repris.devise);
       setEtat(e);
       window.dispatchEvent(new CustomEvent(EVENEMENT, { detail: { etat: e, de: partie } }));
@@ -151,6 +154,21 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
     };
     window.addEventListener(EVENEMENT, ecoute);
     return () => window.removeEventListener(EVENEMENT, ecoute);
+  }, [partie]);
+
+  // L'assistant du site règle le simulateur sur la page même (`#chiffrage&...`, 14/12/2026) : les
+  // trois îlots relisent l'adresse, et le simulateur vient à l'écran.
+  useEffect(() => {
+    const surHash = () => {
+      const e = depuisAdresse(window.location.hash, etatRef.current);
+      if (!e) return;
+      setEtat(e);
+      if (partie !== 'simulateur') return;
+      setTouche(true);
+      document.getElementById('simulateur')?.scrollIntoView({ block: 'start' });
+    };
+    window.addEventListener('hashchange', surHash);
+    return () => window.removeEventListener('hashchange', surHash);
   }, [partie]);
 
   // L'adresse suit le chiffrage dès que le visiteur a touché à quelque chose (le simulateur seul l'écrit).
@@ -284,7 +302,7 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
       )}
 
       {partie === 'simulateur' && (
-      <section className="section-brume tf-simulateur" id="simulateur" data-sans-cta-flottant="">
+      <section className="section-brume tf-simulateur" id="simulateur" data-sans-cta-flottant="" data-devise-formation={etat.devise}>
         <div className="container-custom">
           <header className="tf-sim-tete">
             <h2 className="titre-moyen text-encre">{t.sim.titre}</h2>
@@ -342,8 +360,10 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
               </label>
             </div>
 
+            <AssistantCarte lang={lang} n={etat.n} />
+
             <aside className="tf-ticket" aria-live="polite">
-              <div className="tf-ticket-haut"><span>{t.sim.horsTaxes}</span><Devises valeur={etat.devise} surChoix={(d) => changer({ devise: d })} sombre /></div>
+              <div className="tf-ticket-haut"><span>{t.sim.afficherEn}</span><Devises valeur={etat.devise} surChoix={(d) => changer({ devise: d })} sombre /></div>
               <div className="tf-ticket-pp"><span className="chiffre">{M(r.parPersonne)}</span><span>{t.sim.ppLegende(r.n)}</span></div>
               <dl className="tf-lignes">
                 {r.lignes.map((l) => (
@@ -354,8 +374,8 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
               <p className="tf-mention">{t.sim.mention}</p>
               {reco && <p className="tf-reco">{reco}</p>}
               <AutresServices lang={lang} autres={panier.autres} devise={etat.devise} avantDePartir={() => panier.synchroniser(reponsesFormation(etat), etat.devise)} />
+              <OffreDevis lang={lang} devise={etat.devise} devis={() => panier.complet(reponsesFormation(etat))} />
               <div className="pilules">
-                <button type="button" className="pilule pilule-pleine" onClick={() => { setFormulaire(true); pousser('training_quote_open', { currency: etat.devise }); }}>{t.sim.recevoir}</button>
                 <button type="button" className="pilule pilule-claire" onClick={partager}>{Icone.lien}<span className="tf-long">{t.sim.partager}</span><span className="tf-court">{t.sim.partagerCourt}</span></button>
               </div>
               <p className="tf-partage" role="status">{partage}</p>
@@ -367,39 +387,57 @@ export default function TarifsFormation({ lang, partie, academyTtc, academyFaits
 
       )}
 
-      {formulaire && <Formulaire lang={lang} etat={etat} devis={() => panier.complet(reponsesFormation(etat))} surFermer={() => setFormulaire(false)} />}
     </>
   );
 }
 
-/** Recevoir le chiffrage : le devis complet du visiteur (formation comprise) part comme tous les devis du site. */
-function Formulaire({ lang, etat, devis, surFermer }: { lang: Lang; etat: Etat; devis: () => QuoteState; surFermer: () => void }) {
-  const t = COPY[lang].form;
-  const [champs, setChamps] = useState({ nom: '', email: '', societe: '', message: '', piege: '' });
+/**
+ * L'offre « devis + audit flash » à un seul champ, sous le prix (14/12/2026, décision de Paul) :
+ * la mécanique du calculateur général depuis le 10/12 (`CalculatorV6`, `renderOffreForm`). Le
+ * devis complet du visiteur (formation comprise) part par `lib/devis/envoi.ts` avec `offre: 'bloc'` :
+ * mail au prospect, mail interne, ligne au CRM, `calculator_form_submit` et `calculator_offer_submit`.
+ * Entreprise et site restent facultatifs, repliés. Pas de pop-up ici : le bloc est toujours visible.
+ */
+function OffreDevis({ lang, devise, devis }: { lang: Lang; devise: Devise; devis: () => QuoteState }) {
+  const t = COPY[lang].offre;
+  const [email, setEmail] = useState('');
+  const [societe, setSociete] = useState('');
+  const [site, setSite] = useState('');
+  const [piege, setPiege] = useState('');
+  const [details, setDetails] = useState(false);
   const [etape, setEtape] = useState<'saisie' | 'envoi' | 'ok' | 'erreur'>('saisie');
   const [erreur, setErreur] = useState('');
-  const ouvertA = useRef(Date.now());
-  const premier = useRef<HTMLInputElement>(null);
+  const [essai, setEssai] = useState(false);
+  const monteA = useRef(Date.now());
+  const blocRef = useRef<HTMLDivElement>(null);
 
+  // `calculator_offer_view` quand le bloc est vu à moitié, une fois, comme sous le prix du calculateur.
   useEffect(() => {
-    premier.current?.focus();
-    const echap = (e: KeyboardEvent) => { if (e.key === 'Escape') surFermer(); };
-    window.addEventListener('keydown', echap);
-    return () => window.removeEventListener('keydown', echap);
-  }, [surFermer]);
+    const el = blocRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver((entrees) => {
+      if (!entrees.some((x) => x.isIntersecting)) return;
+      track('calculator_offer_view', { offer_source: 'bloc' });
+      obs.disconnect();
+    }, { threshold: 0.5 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
     setErreur('');
-    if (champs.piege.trim() || Date.now() - ouvertA.current < 2500) return;
-    if (!champs.nom.trim() || !champs.societe.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(champs.email.trim())) { setErreur(t.erreurChamps); return; }
+    if (piege.trim() || Date.now() - monteA.current < 3000) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setErreur(t.erreurEmail); return; }
     setEtape('envoi');
     try {
-      await envoyerDevis({
-        st: devis(), devise: etat.devise, lang, formulaire: 'training_simulator',
+      const r = await envoyerDevis({
+        st: devis(), devise, lang, formulaire: 'training_simulator', offre: 'bloc',
         origine: { id: 'formation', libelle: lang === 'fr' ? 'la page AI Training' : 'the AI Training page' },
-        contact: { name: champs.nom, email: champs.email, company: champs.societe, message: champs.message }
+        contact: { name: '', email: email.trim(), company: societe.trim() },
+        ...(site.trim() ? { audit: { website: site.trim(), clients: '', works: '', priority: '' } } : {}),
       });
+      setEssai(!!r.essai || envoiDEssai());
       setEtape('ok');
     } catch {
       setEtape('erreur');
@@ -407,32 +445,65 @@ function Formulaire({ lang, etat, devis, surFermer }: { lang: Lang; etat: Etat; 
     }
   };
 
-  const champ = (cle: 'nom' | 'email' | 'societe', type: string, auto: string) => (
-    <label className="tf-champ">
-      <span>{t[cle]}</span>
-      <input ref={cle === 'nom' ? premier : undefined} type={type} autoComplete={auto} required value={champs[cle]} onChange={(e) => setChamps({ ...champs, [cle]: e.target.value })} />
-    </label>
-  );
-
   return (
-    <div className="tf-voile" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) surFermer(); }}>
-      <div className="tf-fenetre" role="dialog" aria-modal="true" aria-labelledby="tf-form-titre">
-        <button type="button" className="tf-fermer" aria-label={t.fermer} onClick={surFermer}>{Icone.fermer}</button>
-        {etape !== 'ok' && <h3 id="tf-form-titre">{t.titre}</h3>}
-        {etape === 'ok' ? (
-          <Remerciement lang={lang} prenom={champs.nom} suite={t.ok} />
-        ) : (
-          <form onSubmit={envoyer} noValidate>
-            <p className="tf-form-texte">{t.texte}</p>
-            {champ('nom', 'text', 'name')}
-            {champ('email', 'email', 'email')}
-            {champ('societe', 'text', 'organization')}
-            <label className="tf-champ"><span>{t.message}</span><textarea rows={3} value={champs.message} onChange={(e) => setChamps({ ...champs, message: e.target.value })} /></label>
-            <input className="tf-piege" tabIndex={-1} autoComplete="off" aria-hidden="true" value={champs.piege} onChange={(e) => setChamps({ ...champs, piege: e.target.value })} />
-            {erreur && <p className="tf-erreur" role="alert">{erreur}</p>}
+    <div ref={blocRef} className="tf-devis">
+      {etape === 'ok' ? (
+        <div role="status" className="tf-devis-merci">
+          <p className="tf-devis-titre">{lang === 'fr' ? 'Merci, c’est envoyé' : 'Thank you, it’s on its way'}</p>
+          <p>{t.ok}</p>
+          <p className="tf-devis-spam">{avertissementConfirmation(lang, 'devis')}</p>
+          {essai && <p className="tf-devis-essai">{t.essai}</p>}
+        </div>
+      ) : (
+        <form onSubmit={envoyer} noValidate>
+          <p className="tf-devis-titre">{t.titre}</p>
+          <p className="tf-devis-texte">{t.texte}</p>
+          <label className="tf-devis-label" htmlFor="tf-devis-email">{t.email}</label>
+          <div className="tf-devis-ligne">
+            <input id="tf-devis-email" type="email" inputMode="email" autoComplete="email" required placeholder={t.exemple} value={email}
+              aria-invalid={erreur ? true : undefined} aria-describedby={erreur ? 'tf-devis-erreur' : undefined}
+              onChange={(e) => setEmail(e.target.value)} />
             <button type="submit" className="pilule pilule-pleine" disabled={etape === 'envoi'}>{etape === 'envoi' ? t.envoi : t.envoyer}</button>
-          </form>
-        )}
+          </div>
+          <input className="tf-piege" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website_url" value={piege} onChange={(e) => setPiege(e.target.value)} />
+          {erreur && <p id="tf-devis-erreur" className="tf-erreur" role="alert">{erreur}</p>}
+          {details ? (
+            <div className="tf-devis-details">
+              <label className="tf-champ"><span>{t.societe} <small>{t.facultatif}</small></span><input autoComplete="organization" value={societe} onChange={(e) => setSociete(e.target.value)} /></label>
+              <label className="tf-champ"><span>{t.site} <small>{t.facultatif}</small></span><input inputMode="url" autoComplete="url" value={site} onChange={(e) => setSite(e.target.value)} /></label>
+            </div>
+          ) : (
+            <button type="button" className="tf-devis-plus" onClick={() => { setDetails(true); track('calculator_offer_details_open'); }}>{t.details}</button>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
+
+/**
+ * L'assistant du site, à côté du simulateur (14/12/2026, décision de Paul) : trois questions toutes
+ * faites, et le champ libre. Un clic ouvre le panneau de l'assistant (`mdp-assistant:open`) avec la
+ * question, qui part comme si le visiteur l'avait écrite. L'assistant n'est pas encore chargé (il
+ * se charge quand le navigateur est libre) : la question l'attend dans `__mdpAssistantQuestion`.
+ */
+function AssistantCarte({ lang, n }: { lang: Lang; n: number }) {
+  const t = COPY[lang].assistant;
+  const ouvrir = (question?: string) => {
+    if (question) pousser('site_assistant_suggestion', { assistant_question: question, assistant_page: window.location.pathname, suggestion_source: 'simulateur' });
+    const w = window as unknown as { __mdpAssistant?: boolean; __mdpAssistantQuestion?: string | null };
+    if (!w.__mdpAssistant) { w.__mdpAssistantQuestion = question ?? ''; return; }
+    window.dispatchEvent(new CustomEvent('mdp-assistant:open', { detail: { question, source: 'simulateur' } }));
+  };
+  return (
+    <div className="tf-assistant">
+      <div className="tf-assistant-tete">
+        <img src={PHOTO} alt="" width="44" height="44" loading="lazy" />
+        <div><p className="tf-assistant-titre">{t.titre}</p><p className="tf-assistant-texte">{t.texte}</p></div>
+      </div>
+      <div className="tf-assistant-questions">
+        {t.questions(n).map((q) => <button key={q} type="button" onClick={() => ouvrir(q)}>{q}</button>)}
+        <button type="button" className="tf-assistant-ecrire" onClick={() => ouvrir()}>{t.ecrire}</button>
       </div>
     </div>
   );

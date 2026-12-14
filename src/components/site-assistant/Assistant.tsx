@@ -244,6 +244,12 @@ const NUIT: typeof JOUR = {
 };
 const DEVISES: Devise[] = ['EUR', 'GBP', 'USD'];
 /** La devise que la page affiche : publiée par la page de vente, ou lue sur le sélecteur d'une page outil. */
+/** La devise choisie dans le simulateur de la Formation IA (`data-devise-formation`, 14/12/2026) :
+ *  l'assistant du site donne les prix de la formation dans cette devise. */
+const deviseFormation = (): Devise | null => {
+  const d = document.querySelector<HTMLElement>('[data-devise-formation]')?.dataset.deviseFormation;
+  return DEVISES.includes(d as Devise) ? (d as Devise) : null;
+};
 const deviseDeLaPage = (): Devise | null => {
   const d = document.documentElement.dataset.devise
     || document.querySelector<HTMLElement>('[data-devise][aria-pressed="true"]')?.dataset.devise;
@@ -418,7 +424,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     surface: academy ? 'page' : 'site',
     language: lang,
     page: chemin,
-    devise: academy ? deviseAcademy : currency,
+    devise: academy ? deviseAcademy : (deviseFormation() ?? currency),
     secondes: Math.round((Date.now() - debut.current) / 1000),
     provenance: provenance(),
   });
@@ -501,7 +507,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
 
   // --- ouverture --------------------------------------------------------------------------
   // `source` : d'où vient l'ouverture, lu par la mesure de l'Academy (`question_source`).
-  const ouvrir = useCallback((mode: 'normal' | 'guide' | 'devis' = 'normal', source: 'pastille' | 'bulle' | 'reponse' | 'auto' | 'reprise' | 'ouverture' = 'pastille') => {
+  const ouvrir = useCallback((mode: 'normal' | 'guide' | 'devis' = 'normal', source: 'pastille' | 'bulle' | 'reponse' | 'auto' | 'reprise' | 'ouverture' | 'simulateur' = 'pastille') => {
     setInvite(false);
     setGrand(false);
     setNonLu(false);
@@ -533,6 +539,8 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
 
   const ouvrirRef = useRef(ouvrir);
   ouvrirRef.current = ouvrir;
+  /** `envoyer` est défini plus bas : la question posée depuis la page le trouve ici. */
+  const envoyerRef = useRef<((q: string) => Promise<void>) | null>(null);
 
   // Ce que le visiteur fait pendant sa visite : relevé dans l'onglet, jamais envoyé seul (`comportement.ts`).
   useEffect(() => {
@@ -596,10 +604,27 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
 
   // Le calculateur : « Aidez-moi à choisir » ouvre l'assistant, la page de résultat lui passe le devis.
   useEffect(() => {
-    const w = window as unknown as { __mdpAssistant?: boolean; __mdpDevis?: string | null };
+    const w = window as unknown as { __mdpAssistant?: boolean; __mdpDevis?: string | null; __mdpAssistantQuestion?: string | null };
     w.__mdpAssistant = true;
     if (w.__mdpDevis) setDevisCourant(w.__mdpDevis);
-    const surOuvrir = (e: Event) => ouvrir((e as CustomEvent<{ mode?: 'guide' | 'devis' }>).detail?.mode ?? 'normal');
+    // Une question posée depuis la page (la carte à côté du simulateur de la Formation IA,
+    // 14/12/2026) : le panneau s'ouvre et la question part, comme si le visiteur l'avait écrite.
+    const poser = (question: string | undefined, source: 'simulateur' | undefined) => {
+      ouvrir('normal', source ?? 'pastille');
+      const q = question?.trim();
+      if (q) window.setTimeout(() => void envoyerRef.current?.(q), 60);
+    };
+    if (typeof w.__mdpAssistantQuestion === 'string') {
+      // Cliquée avant que l'assistant soit chargé : elle attendait ici.
+      const q = w.__mdpAssistantQuestion;
+      w.__mdpAssistantQuestion = null;
+      poser(q, 'simulateur');
+    }
+    const surOuvrir = (e: Event) => {
+      const d = (e as CustomEvent<{ mode?: 'guide' | 'devis'; question?: string; source?: 'simulateur' }>).detail;
+      if (d?.question !== undefined || d?.source) poser(d.question, d.source);
+      else ouvrir(d?.mode ?? 'normal');
+    };
     const surDevis = (e: Event) => setDevisCourant((e as CustomEvent<{ resume: string | null }>).detail?.resume ?? null);
     window.addEventListener('mdp-assistant:open', surOuvrir);
     window.addEventListener('mdp-assistant:devis', surDevis);
@@ -1321,8 +1346,10 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   const grandVisible = grand && !!devisCourant && !devantZone;
   const close = s.etat?.fin === 'hors_sujet';
   const derniereIa = s.items.reduce((d, it, i) => (it.k === 'ia' ? i : d), -1);
+  envoyerRef.current = envoyer;
   const libelleAction = (a: ActionChat): string =>
-    a.id === 'calculateur' ? c.actionCalculateur
+    a.id === 'simulateur' ? c.actionSimulateur
+      : a.id === 'calculateur' ? c.actionCalculateur
       : a.id === 'devis_audit' ? c.actionDevisAudit
         : a.id === 'cas' ? c.actionCas(a.client ?? '')
           : a.id === 'audit_auto' ? c.actionAuditAuto
@@ -1538,7 +1565,16 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
                                 // `scroll-behavior: smooth` du site, s'arrêtait en route quand le panneau se
                                 // refermait (vu le 10/12/2026 à 375 px), et la section est à plus de 13 000 px.
                                 const [cheminLien, ancre] = a.href.split('#');
-                                const cible = ancre && cheminLien === window.location.pathname.replace(/\/+$/, '') ? document.getElementById(ancre) : null;
+                                const ici = !!ancre && cheminLien === window.location.pathname.replace(/\/+$/, '');
+                                // Le simulateur réglé de la Formation IA (14/12/2026) : sur sa page, l'adresse
+                                // change et le simulateur relit son réglage (`hashchange`) puis vient à l'écran.
+                                if (ici && ancre.startsWith('chiffrage')) {
+                                  e.preventDefault();
+                                  setOuvert(false);
+                                  window.setTimeout(() => { window.location.hash = ancre; }, 80);
+                                  return;
+                                }
+                                const cible = ici ? document.getElementById(ancre) : null;
                                 if (!cible) return;
                                 e.preventDefault();
                                 setOuvert(false);

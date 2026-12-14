@@ -172,7 +172,7 @@ export function chiffrer(e: Etat, prixAcademy: PrixAcademy, lang: Lang = 'fr'): 
     lignes.push({
       cle: 'academy',
       libelle: T(lang, `MyDigipal AI Academy, ${n} accès`, `MyDigipal AI Academy, ${n} ${n > 1 ? 'seats' : 'seat'}`),
-      detail: T(lang, `${m(academyUnitaire)} HT par personne, -${pct} % avec la formation`, `${m(academyUnitaire)} excl. VAT per person, -${pct}% with the training`),
+      detail: T(lang, `${m(academyUnitaire)} par personne, -${pct} % avec la formation`, `${m(academyUnitaire)} per person, -${pct}% with the training`),
       montant: academy,
     });
   }
@@ -195,7 +195,7 @@ export function recommandation(e: Etat, prixAcademy: PrixAcademy, lang: Lang = '
   if (e.groupes === 'pleniere' && r.n > 50) {
     return e.academy
       ? ''
-      : T(lang, `Pour que chacun continue après le webinaire, l'Academy revient à ${m(academyHT(prixAcademy, e.devise, r.n, true))} HT par personne.`, `So everyone keeps going after the webinar, the Academy comes to ${m(academyHT(prixAcademy, e.devise, r.n, true))} per person, excl. VAT.`);
+      : T(lang, `Pour que chacun continue après le webinaire, l'Academy revient à ${m(academyHT(prixAcademy, e.devise, r.n, true))} par personne.`, `So everyone keeps going after the webinar, the Academy comes to ${m(academyHT(prixAcademy, e.devise, r.n, true))} per person.`);
   }
   if (e.groupes === 'pleniere' && r.n > GRILLE.groupeIdeal[1]) {
     const alt = chiffrer({ ...sansAcad, groupes: 'auto' }, prixAcademy, lang);
@@ -207,7 +207,7 @@ export function recommandation(e: Etat, prixAcademy: PrixAcademy, lang: Lang = '
   }
   if (r.n <= 3 && !e.academy) {
     const u = m(academyHT(prixAcademy, e.devise, r.n, false));
-    return T(lang, `Pour ${r.n === 1 ? 'une personne' : r.n + ' personnes'}, l'Academy seule revient à ${u} HT par personne.`, `For ${r.n === 1 ? 'one person' : r.n + ' people'}, the Academy alone comes to ${u} per person, excl. VAT.`);
+    return T(lang, `Pour ${r.n === 1 ? 'une personne' : r.n + ' personnes'}, l'Academy seule revient à ${u} par personne.`, `For ${r.n === 1 ? 'one person' : r.n + ' people'}, the Academy alone comes to ${u} per person.`);
   }
   return '';
 }
