@@ -46,7 +46,7 @@ const FR = {
     erreurs: {
       groupe: 'Indiquez le nom de votre groupe ou de votre concession.',
       email: 'Cette adresse ne semble pas valide.',
-      envoi: 'L’envoi n’a pas abouti. Réessayez, ou écrivez à paul@mydigipal.com.',
+      envoi: 'L’envoi n’a pas abouti. Réessayez, ou écrivez-nous par le formulaire de contact : mydigipal.com/fr/contact.',
       trop: 'Trop de demandes depuis cette connexion. Réessayez dans quelques minutes.',
     },
     merciTitre: 'On vous envoie votre audit sous 24 h',
@@ -79,7 +79,7 @@ const EN: typeof FR = {
     erreurs: {
       groupe: 'Enter the name of your dealer group or dealership.',
       email: 'This email address does not look valid.',
-      envoi: 'Sending failed. Try again, or write to paul@mydigipal.com.',
+      envoi: 'Sending failed. Try again, or write to us through the contact form: mydigipal.com/en/contact.',
       trop: 'Too many requests from this connection. Try again in a few minutes.',
     },
     merciTitre: 'Your audit arrives within 24 hours',

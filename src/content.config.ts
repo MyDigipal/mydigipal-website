@@ -368,7 +368,7 @@ const jobsCollection = defineCollection({
     posted_date: z.date().optional(),
     hide_client: z.boolean().default(false),
     pitch: z.string(),
-    apply_email: z.string().default('heather@mydigipal.com'),
+    apply_email: z.string().default(''),
 
     seo: z.object({
       title: z.string().optional(),

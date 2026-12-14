@@ -707,7 +707,7 @@ export default function Tarifs({
         <p className="mt-3 text-[14px] leading-[1.6] text-brume-nuit">
           {c.rassureAutre}{' '}
           <a
-            href="mailto:paul@mydigipal.com?subject=MyDigipal%20Academy"
+            href={`/${locale}/contact`}
             className="text-or underline decoration-or/50 underline-offset-4 hover:decoration-or"
           >
             {c.rassureAutreLien}

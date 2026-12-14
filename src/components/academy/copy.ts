@@ -868,7 +868,7 @@ const FR = {
       envoyer: 'Envoyer la demande',
       envoi: 'Envoi…',
       merci: 'Bien reçu. Paul vous répond sous un jour ouvré, avec une proposition chiffrée.',
-      erreur: 'La demande n’est pas partie. Réessayez, ou écrivez à academy@mydigipal.com.',
+      erreur: 'La demande n’est pas partie. Réessayez, ou écrivez-nous par le formulaire de contact : mydigipal.com/fr/contact.',
     },
     hausse: (prix: string, date: string) => `La méthode passe à ${prix} € le ${date}.`,
     /** La date de la hausse, écrite en toutes lettres. */
@@ -1685,7 +1685,7 @@ const EN: Jour30Copy = {
       envoyer: 'Send the request',
       envoi: 'Sending…',
       merci: 'Received. Paul replies within one working day, with a priced proposal.',
-      erreur: 'The request did not go through. Try again, or write to academy@mydigipal.com.',
+      erreur: 'The request did not go through. Try again, or write to us through the contact form: mydigipal.com/en/contact.',
     },
     hausse: (prix: string, date: string) => `The method goes up to ${prix} € on ${date}.`,
     dateHausse: (jour: number, mois: string) => `${jour} ${mois}`,
