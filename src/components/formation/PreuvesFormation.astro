@@ -10,6 +10,7 @@ import type { Language } from '@/i18n/config';
 import { AVIS, CLUB_PROTEINE } from '@/data/formation/avis';
 import stats from '@/data/formation/stats-avis.json';
 import { mesurerLogos, type LogoMesure } from '@/lib/logos-mesures';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props {
   lang: Language;
@@ -30,6 +31,7 @@ const T = {
       [`${stats.entreprises}`, 'entreprises formées, en France, au Royaume-Uni et ailleurs'],
     ],
     traduit: 'traduit de l’anglais',
+    etude: 'Lire l’étude de cas Kering',
     logos: 'Ils nous ont confié leurs équipes',
     club: {
       titre: 'Et des dirigeants de petites entreprises',
@@ -48,6 +50,7 @@ const T = {
       [`${stats.entreprises}`, 'companies trained, in France, the UK and beyond'],
     ],
     traduit: 'translated from French',
+    etude: 'Read the Kering case study',
     logos: 'They trusted us with their teams',
     club: {
       titre: 'And small business owners too',
@@ -83,6 +86,8 @@ const hauteur = (m: LogoMesure | undefined, surface: number, min: number, max: n
     <header class="pf-tete">
       <h2 class="titre-moyen">{T.titre}</h2>
       <p class="chapo">{T.chapo}</p>
+      <!-- L'étude de cas Kering, près des avis (14/12/2026). -->
+      <a href={`/${lang}/case-studies/kering`} class="pf-etude" data-cta="etude_kering">{T.etude}<Icon name="arrow-right" size={18} /></a>
     </header>
 
     <dl class="pf-chiffres">
@@ -149,6 +154,8 @@ const hauteur = (m: LogoMesure | undefined, surface: number, min: number, max: n
   .pf { padding: 88px 0 96px; }
   @media (min-width: 1024px) { .pf { padding: 128px 0 136px; } }
   .pf-tete { display: grid; gap: 18px; max-width: 820px; margin-bottom: 40px; }
+  .pf-etude { justify-self: start; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #fff; text-decoration: underline; text-decoration-color: rgb(125 184 238 / 0.6); text-underline-offset: 5px; transition: text-decoration-color 0.2s; }
+  .pf-etude:hover { text-decoration-color: #fff; }
   .pf-chiffres { margin: 0 0 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; }
   @media (min-width: 1024px) { .pf-chiffres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .pf-chiffres div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding-top: 16px; border-top: 1px solid var(--filet-sombre); }

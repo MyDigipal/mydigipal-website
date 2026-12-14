@@ -95,7 +95,8 @@ const caseStudiesCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     client: z.string(),
-    category: z.enum(['automotive', 'b2b-tech']),
+    /* `formation` : les études de la Formation IA (Kering, 14/12/2026). */
+    category: z.enum(['automotive', 'b2b-tech', 'formation']),
     description: z.string(),
     image: z.string(),
     logo: z.string().optional(),
