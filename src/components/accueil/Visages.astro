@@ -191,6 +191,19 @@ const place = (i: number) => {
     word-spacing: 0.08em;
     margin: 0;
   }
+  /* Écran d'ordinateur bas (14/12/2026) : à 1 280 x 800 et 1 366 x 768, les réponses à toucher
+     du chat tombaient sous la ligne de flottaison (y = 877 pour 800). Le titre suit aussi la
+     hauteur de l'écran (10,5 vh : 84 px pour 800, 81 px pour 768), et le haut du hero se
+     resserre, pour que la question, le champ et les quatre réponses tiennent dans le premier
+     écran, au-dessus du bandeau des cookies d'une première visite (59 px en bas de l'écran). */
+  @media (min-width: 1024px) and (max-height: 940px) {
+    .visages {
+      padding-top: 1.25rem;
+    }
+    .visages-titre {
+      font-size: clamp(1.9rem, min(8.5vw, 10.5vh), 6.5rem);
+    }
+  }
   .ligne-poids {
     white-space: nowrap;
   }
@@ -349,6 +362,14 @@ const place = (i: number) => {
     touch-action: manipulation;
     transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
+  /* Téléphone : un cran plus petit, pour que les quatre réponses tiennent sur deux lignes
+     (trois avant, dont deux pastilles seules sur leur ligne, comme une colonne). */
+  @media (max-width: 479px) {
+    .hero-chat-puce {
+      padding: 0 0.625rem;
+      font-size: 0.8125rem;
+    }
+  }
   .hero-chat-puce:hover {
     border-color: var(--color-marque);
     color: var(--color-marque);
@@ -357,6 +378,33 @@ const place = (i: number) => {
     margin-top: 0.625rem;
     font-size: 0.8125rem;
     color: #6b7c8e;
+  }
+
+  /* Écran d'ordinateur bas : les marges entre la promesse, les boutons et le chat se resserrent
+     (voir le titre plus haut). Aucune taille de texte ne change ici, sauf la promesse, un cran
+     plus bas et sur deux lignes. */
+  @media (min-width: 1024px) and (max-height: 940px) {
+    .visages-corps {
+      margin-top: 1.5rem;
+    }
+    /* La promesse prend toute la colonne : deux lignes au lieu de trois. */
+    .visages-sous {
+      font-size: 1.125rem;
+      max-width: none;
+    }
+    .visages-actions {
+      margin-top: 1.25rem;
+    }
+    .hero-chat {
+      margin-top: 1.125rem;
+      padding-top: 0.875rem;
+    }
+    .hero-chat-ligne {
+      margin-top: 0.5rem;
+    }
+    .hero-chat-choix {
+      margin-top: 0.625rem;
+    }
   }
 
   /* Le texte du hero monte sans fondu : un élément qui démarre à opacité

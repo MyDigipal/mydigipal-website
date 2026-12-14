@@ -479,7 +479,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   const suiviRef = useRef<Suivi | null>(null);
   const ouvertRef = useRef(false);
   ouvertRef.current = ouvert;
-  const fondRef = useRef<HTMLDivElement>(null);
+  const defileRef = useRef<HTMLDivElement>(null);
   const champRef = useRef<HTMLTextAreaElement>(null);
 
   const ctx = (): Contexte => ({
@@ -711,7 +711,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       ouvrir('normal', source ?? 'pastille');
       const q = question?.trim();
       if (q) window.setTimeout(() => void envoyerRef.current?.(q), 60);
-      else window.setTimeout(() => champRef.current?.focus(), 80);
+      else window.setTimeout(() => champRef.current?.focus({ preventScroll: true }), 80);
     };
     if (typeof w.__mdpAssistantQuestion === 'string') {
       // Cliquée avant que l'assistant soit chargé : elle attendait ici.
@@ -1002,9 +1002,13 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     return () => window.clearTimeout(t);
   }, [s.ecritA, s.relance, s.adresse, s.paulVus, s.etat, c.absent, c.absentPlus, maj]);
 
-  // Le fil défile jusqu'au dernier message.
+  // Le fil défile jusqu'au dernier message. On déplace la zone du fil elle-même, jamais par
+  // `scrollIntoView` : à l'ouverture, le panneau entre encore par le bas, son fond est hors de
+  // l'écran, et le navigateur faisait aussi défiler la page derrière (décalage vu à 1 280 px en
+  // posant une question depuis le hero de l'accueil, 14/12/2026).
   useEffect(() => {
-    if (ouvert) fondRef.current?.scrollIntoView({ block: 'end' });
+    const z = defileRef.current;
+    if (ouvert && z) z.scrollTop = z.scrollHeight;
   }, [ouvert, s.items.length, s.etape]);
 
   // Panneau ouvert : le bouton flottant « Calculer mon budget » s'efface (StickyCalculatorCTA),
@@ -1178,7 +1182,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
 
   const versLibre = (texteBot = c.libre) => {
     maj((x) => ({ ...x, etape: 'libre', items: [...x.items, { k: 'bot', texte: texteBot }] }));
-    window.setTimeout(() => champRef.current?.focus(), 50);
+    window.setTimeout(() => champRef.current?.focus({ preventScroll: true }), 50);
   };
 
   const recommencer = () => {
@@ -1274,7 +1278,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     pousser('site_assistant_open', { assistant_mode: 'ouverture', assistant_page: window.location.pathname, question_source: 'ouverture' });
     maj((x) => ({ ...x, items: [...x.items, { k: 'ia', texte: o.question }], etape: 'libre', page: chemin }));
     if (choix) void envoyer(choix);
-    else window.setTimeout(() => champRef.current?.focus(), 50);
+    else window.setTimeout(() => champRef.current?.focus({ preventScroll: true }), 50);
   };
 
   /**
@@ -1480,7 +1484,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
               <span className={`text-[12.5px] font-semibold uppercase tracking-wide ${th.etiquette}`}>{c.questionsFrequentes}</span>
               {questionsPage().map((q) => (
                 <button key={q} type="button" className={th.puce}
-                  onClick={() => { pousser('site_assistant_suggestion', { assistant_question: q, assistant_page: window.location.pathname }); void envoyer(q); }}>
+                  onClick={() => { pousser('site_assistant_suggestion', { assistant_question: q, assistant_page: window.location.pathname, suggestion_source: 'panneau' }); void envoyer(q); }}>
                   {q}
                 </button>
               ))}
@@ -1748,7 +1752,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
               </button>
             </header>
 
-            <div className={`flex-1 overflow-y-auto overscroll-contain px-4 py-4 ${th.defile}`}>
+            <div ref={defileRef} className={`flex-1 overflow-y-auto overscroll-contain px-4 py-4 ${th.defile}`}>
               <div className="flex flex-col gap-2.5">
                 {s.items.map((it, n) => {
                   const avant = s.items[n - 1];
@@ -1810,7 +1814,6 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
                 {envoi && <p className={`self-start rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[13.5px] ${th.evt}`} role="status">{c.ecrit}</p>}
                 {s.etat?.relais && <p className={`self-center text-center text-[12.5px] ${th.discret}`}>{c.relais}</p>}
                 <div className="mt-1">{choix()}</div>
-                <div ref={fondRef} />
               </div>
             </div>
 
