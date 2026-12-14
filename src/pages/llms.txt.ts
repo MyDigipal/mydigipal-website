@@ -37,7 +37,6 @@ const CONTACT = `## Contact
 
 - Site : ${site}
 - Formulaire : ${site}/en/contact et ${site}/fr/contact
-- Email : hello@mydigipal.com
 - LinkedIn : https://linkedin.com/company/mydigipal`;
 
 /** Coupe une description a la premiere phrase, pour garder une ligne lisible. */
