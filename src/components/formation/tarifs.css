@@ -152,6 +152,44 @@
 .tf-partage { font-size: 13px; color: var(--marque-clair); min-height: 18px; margin: 0; overflow-wrap: anywhere; }
 .tf-contact { font-size: 14px; color: var(--texte-sombre-2); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 .tf-contact:hover { color: #fff; }
+/* L'offre à un seul champ sous le prix (14/12/2026) : une carte claire dans le ticket sombre. */
+.tf-devis { background: #fff; color: var(--encre); border-radius: 20px; padding: 18px; }
+.tf-devis { min-width: 0; }
+.tf-devis form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.tf-devis-titre { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; font-size: 19px; line-height: 1.2; }
+.tf-devis-texte { margin: 0; font-size: 14px; color: #4B5B6B; }
+.tf-devis-label { font-size: 13px; font-weight: 600; color: #4B5B6B; margin-top: 2px; }
+.tf-devis-ligne { display: flex; gap: 8px; align-items: stretch; }
+.tf-devis-ligne input { flex: 1 1 0; width: 100%; min-width: 0; border: 1px solid var(--filet); border-radius: 999px; padding: 11px 16px; font: inherit; font-size: 16px; color: var(--encre); }
+.tf-devis-ligne input:focus { outline: 2px solid var(--color-marque); outline-offset: 1px; }
+.tf-devis-ligne .pilule { flex: none; white-space: nowrap; }
+.tf-devis-plus { justify-self: start; text-align: left; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: #4B5B6B; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tf-devis-plus:hover { color: var(--encre); }
+.tf-devis-details { display: grid; gap: 10px; }
+@media (min-width: 640px) { .tf-devis-details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tf-devis-details small { font-weight: 400; color: #6B7A89; }
+.tf-devis-merci { display: grid; gap: 8px; font-size: 15px; }
+.tf-devis-merci p { margin: 0; }
+.tf-devis-spam { background: #f1f5f9; border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.tf-devis-essai { background: #FEF9C3; border-radius: 14px; padding: 10px 12px; font-size: 14px; color: #854D0E; }
+
+/* L'assistant à côté du simulateur (14/12/2026). Sur ordinateur sous les réglages, le ticket à
+   droite sur toute la hauteur ; au téléphone après le ticket, pour que le prix vienne d'abord. */
+.tf-assistant { background: #fff; border: 1px solid var(--filet); border-radius: 24px; padding: 20px; display: grid; gap: 14px; order: 3; }
+@media (min-width: 1024px) {
+  .tf-sim-grille > .tf-reglages { grid-column: 1; grid-row: 1; }
+  .tf-sim-grille > .tf-assistant { grid-column: 1; grid-row: 2; order: 0; }
+  .tf-sim-grille > .tf-ticket { grid-column: 2; grid-row: 1 / span 2; }
+}
+.tf-assistant-tete { display: flex; gap: 12px; align-items: center; }
+.tf-assistant-tete img { width: 44px; height: 44px; border-radius: 999px; object-fit: cover; flex: none; }
+.tf-assistant-titre { margin: 0; font-weight: 700; color: var(--encre); font-size: 16px; }
+.tf-assistant-texte { margin: 2px 0 0; font-size: 13px; color: #4B5B6B; }
+.tf-assistant-questions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tf-assistant-questions button { border: 1px solid var(--filet); background: var(--brume); color: var(--encre); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.tf-assistant-questions button:hover { border-color: var(--color-marque); color: var(--color-marque); }
+.tf-assistant-questions .tf-assistant-ecrire { background: #fff; color: var(--color-marque); font-weight: 600; }
+
 /* Les autres services du devis unique (20/10/2026), et le lien pour en ajouter. */
 .tf-autres { display: grid; gap: 8px; font-size: 14px; color: var(--texte-sombre-2); }
 .tf-autres p { margin: 0; display: grid; gap: 2px; }

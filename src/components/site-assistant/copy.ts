@@ -142,6 +142,7 @@ const FR = {
   } as Record<'home' | 'auto' | 'service' | 'calculateur', string[]>,
   // Les boutons sous une réponse de l'IA (10/12/2026). Aucun rendez-vous (Paul, 25/09/2026).
   actionCalculateur: 'Chiffrer mon projet',
+  actionSimulateur: 'Ouvrir le simulateur réglé',
   actionDevisAudit: 'Devis et audit flash offert',
   actionCas: (client: string) => (client.length > 24 ? 'Étude de cas' : `Étude ${client}`),
   actionAuditAuto: 'Audit automobile offert',
@@ -279,6 +280,7 @@ const EN: Copy = {
     calculateur: ['Which services should I start with?', 'What is included in the price?', 'Can we start smaller?'],
   },
   actionCalculateur: 'Price my project',
+  actionSimulateur: 'Open the simulator, set up',
   actionDevisAudit: 'Quote and free flash audit',
   actionCas: (client: string) => (client.length > 24 ? 'Case study' : `${client} case`),
   actionAuditAuto: 'Free automotive audit',

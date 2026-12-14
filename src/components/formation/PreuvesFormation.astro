@@ -7,7 +7,7 @@
  * - les verbatims sont ceux des participants, mot pour mot (`data/formation/avis.ts`).
  */
 import type { Language } from '@/i18n/config';
-import { AVIS } from '@/data/formation/avis';
+import { AVIS, CLUB_PROTEINE } from '@/data/formation/avis';
 import stats from '@/data/formation/stats-avis.json';
 import { mesurerLogos, type LogoMesure } from '@/lib/logos-mesures';
 
@@ -31,6 +31,12 @@ const T = {
     ],
     traduit: 'traduit de l’anglais',
     logos: 'Ils nous ont confié leurs équipes',
+    club: {
+      titre: 'Et des dirigeants de petites entreprises',
+      texte: 'Les avis ci-dessus viennent de grands groupes. Au Club d’affaires Protéine, nous avons formé en ligne des dirigeants de petites entreprises et des indépendants.',
+      source: (genre: 'f' | 'm') => `${genre === 'f' ? 'Participante' : 'Participant'}, Club d’affaires Protéine, ${CLUB_PROTEINE.mois.fr}`,
+      note: 'Messages écrits dans le chat pendant la session du 21 janvier 2026.',
+    },
   },
   en: {
     titre: 'They took it. Here is what they say.',
@@ -43,6 +49,12 @@ const T = {
     ],
     traduit: 'translated from French',
     logos: 'They trusted us with their teams',
+    club: {
+      titre: 'And small business owners too',
+      texte: 'The reviews above come from large groups. At the Club d’affaires Protéine, a French business network, we trained small business owners and freelancers online.',
+      source: () => `Participant, Club d’affaires Protéine, ${CLUB_PROTEINE.mois.en}`,
+      note: 'Messages written in the chat during the session of 21 January 2026.',
+    },
   },
 }[lang];
 
@@ -101,6 +113,29 @@ const hauteur = (m: LogoMesure | undefined, surface: number, min: number, max: n
       ))}
     </ul>
 
+    <div class="pf-club">
+      <div class="pf-club-tete">
+        <h3>{T.club.titre}</h3>
+        <p>{T.club.texte}</p>
+        <dl class="pf-club-sessions">
+          {CLUB_PROTEINE.sessions.map((s) => (
+            <div><dt>{s.sujet[lang]}, {s.date[lang]}</dt><dd>{s.chiffre[lang]}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="pf-club-mots">
+        <ul>
+          {CLUB_PROTEINE.mots.map((m) => (
+            <li>
+              <blockquote><p>{m.texte[lang]}</p></blockquote>
+              <p class="pf-club-qui"><strong>{m.prenom}</strong> {T.club.source(m.genre)}{lang === 'en' && `, ${T.traduit}`}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="pf-club-note">{T.club.note}</p>
+      </div>
+    </div>
+
     <div class="pf-logos">
       <p>{T.logos}</p>
       <ul>
@@ -142,6 +177,24 @@ const hauteur = (m: LogoMesure | undefined, surface: number, min: number, max: n
   .pf-auteur strong { display: block; color: #fff; font-weight: 600; font-size: 14px; }
   .pf-auteur small { display: block; color: var(--texte-sombre-2); font-size: 13px; }
 
+  /* Le Club d'affaires Protéine (14/12/2026) : une partie à part, sans cartes, les mots en colonnes. */
+  .pf-club { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--filet-sombre); display: grid; gap: 28px; }
+  @media (min-width: 1024px) { .pf-club { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; } }
+  .pf-club-tete { display: grid; gap: 14px; align-content: start; }
+  .pf-club-tete h3 { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.15; color: #fff; }
+  .pf-club-tete > p { margin: 0; color: var(--texte-sombre); font-size: 16px; line-height: 1.55; max-width: 46ch; }
+  .pf-club-sessions { margin: 6px 0 0; display: grid; gap: 12px; }
+  .pf-club-sessions div { display: grid; gap: 2px; }
+  .pf-club-sessions dt { font-size: 13px; color: var(--texte-sombre-2); }
+  .pf-club-sessions dd { margin: 0; font-weight: 600; color: #fff; font-size: 15px; }
+  .pf-club-mots ul { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: 40px; }
+  @media (min-width: 768px) { .pf-club-mots ul { columns: 2; } }
+  .pf-club-mots li { break-inside: avoid; padding: 0 0 22px; }
+  .pf-club-mots blockquote { margin: 0; }
+  .pf-club-mots blockquote p { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; font-size: 19px; line-height: 1.35; color: #fff; }
+  .pf-club-qui { margin: 8px 0 0; font-size: 13px; color: var(--texte-sombre-2); }
+  .pf-club-qui strong { color: #fff; font-weight: 600; margin-right: 4px; }
+  .pf-club-note { margin: 4px 0 0; font-size: 13px; color: var(--texte-sombre-2); }
   .pf-logos { margin-top: 56px; display: grid; gap: 18px; }
   .pf-logos p { margin: 0; font-size: 14px; color: var(--texte-sombre-2); }
   .pf-logos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

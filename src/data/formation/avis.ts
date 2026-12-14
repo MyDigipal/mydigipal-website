@@ -124,3 +124,82 @@ export const TACHES: { texte: { fr: string; en: string }; ou: string; ligne: num
   { ligne: 347, ou: 'Datawords', texte: { fr: 'Créer un assistant pour mes demandes de tous les jours', en: 'Build an assistant for my everyday requests' } },
   { ligne: 350, ou: 'Datawords', texte: { fr: 'Automatiser nos processus internes avec des prompts avancés', en: 'Automate our internal processes with advanced prompts' } },
 ];
+
+/**
+ * Le Club d'affaires Protéine (14/12/2026, validé par Paul) : des dirigeants de petites entreprises
+ * et des indépendants, à côté des grands groupes des avis ci-dessus.
+ *
+ * Source : le chat Zoom de la session du 21/01/2026 (`Client Projects/Club Protéine/Formaférence IA/
+ * Webinar Chat.txt`), `heure` = l'heure du message dans ce fichier. Cité MOT POUR MOT ; seules les
+ * fautes de frappe évidentes sont corrigées (accents, majuscules, « ChatGPT », « IA »). Prénom seul,
+ * ni nom, ni société, ni photo : ces personnes n'ont pas donné d'accord écrit. Jamais un organisateur,
+ * jamais Paul, et aucune phrase des mails de l'organisatrice (son accord n'est pas demandé).
+ * Les chiffres de participation sont des faits relevés par Paul, affichés sans guillemets.
+ */
+export interface MotClub {
+  prenom: string;
+  /** Pour accorder « Participant » : le prénom suffit, il est sans ambiguïté pour ces six-là. */
+  genre: 'f' | 'm';
+  heure: string;
+  texte: { fr: string; en: string };
+}
+
+export const CLUB_PROTEINE = {
+  sessions: [
+    {
+      date: { fr: '21 janvier 2026', en: '21 January 2026' },
+      sujet: { fr: 'Webinaire IA et méthode CRAFT', en: 'AI webinar and the CRAFT method' },
+      chiffre: { fr: '80 présents sur 118 inscrits', en: '80 attended, out of 118 registered' },
+    },
+    {
+      date: { fr: '9 septembre 2026', en: '9 September 2026' },
+      sujet: { fr: 'Session Claude, 1 h 30', en: 'Claude session, 1 hour 30' },
+      chiffre: { fr: 'près de 90 connectés jusqu’au bout, sur 154 inscrits', en: 'nearly 90 stayed online to the end, out of 154 registered' },
+    },
+  ],
+  mois: { fr: 'janvier 2026', en: 'January 2026' },
+  mots: [
+    {
+      prenom: 'Noelle', genre: 'f', heure: '10:09:32',
+      texte: {
+        fr: 'Super la méthode, les réponses sont tout de suite précises. L’IA me propose en conclusion des idées intéressantes.',
+        en: 'Great method, the answers are precise straight away. The AI ends by suggesting interesting ideas.',
+      },
+    },
+    {
+      prenom: 'Karine', genre: 'f', heure: '10:12:06',
+      texte: {
+        fr: 'Je suis sur ChatGPT et la méthode fonctionne très bien.',
+        en: 'I am on ChatGPT and the method works very well.',
+      },
+    },
+    {
+      prenom: 'Emilie', genre: 'f', heure: '10:42:49',
+      texte: {
+        fr: 'Merci Paul, ça m’a donné envie de l’utiliser !',
+        en: 'Thank you Paul, it made me want to use it!',
+      },
+    },
+    {
+      prenom: 'Kévin', genre: 'm', heure: '10:51:09',
+      texte: {
+        fr: 'Merci pour cette vulgarisation efficace et le ton adapté à cette heure, dynamique !',
+        en: 'Thank you for making it so accessible, and for a lively tone that suited the time of day!',
+      },
+    },
+    {
+      prenom: 'Fabien', genre: 'm', heure: '10:02:51',
+      texte: {
+        fr: 'J’adore cette méthode !',
+        en: 'I love this method!',
+      },
+    },
+    {
+      prenom: 'Loïc', genre: 'm', heure: '10:42:21',
+      texte: {
+        fr: 'Merci pour cette présentation claire.',
+        en: 'Thank you for such a clear presentation.',
+      },
+    },
+  ] satisfies MotClub[],
+};
