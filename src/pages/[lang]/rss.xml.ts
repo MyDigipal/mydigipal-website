@@ -50,7 +50,6 @@ export const GET: APIRoute = async ({ params }) => {
       <guid isPermaLink="true">${url}</guid>
       <description><![CDATA[${post.data.description}]]></description>
       <pubDate>${pubDate}</pubDate>
-      <author>hello@mydigipal.com (${post.data.author})</author>
       <category>${post.data.category}</category>
       ${post.data.image ? `<enclosure url="${site}${post.data.image}" type="image/png" />` : ''}
     </item>`;
