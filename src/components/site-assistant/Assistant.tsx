@@ -133,6 +133,61 @@ const OUVERTURE_SITE = true;
 const SANS_OUVERTURE = ['case', 'cases', 'blog', 'blogs'];
 /** Le lien qui rouvre le panneau, depuis la bulle de reprise et les courriels. */
 const ANCRE_REPRISE = '#une-question';
+/**
+ * L'invitation qui sort de la bulle (Paul, 14/12/2026) : la question de la page et deux réponses
+ * à toucher, au bout de douze secondes. Pas une fenêtre : ni voile, ni focus pris, une croix.
+ * - une fois par visite (sessionStorage), tout le site confondu, et c'est la seule sollicitation
+ *   de la visite : la question d'ouverture de l'IA ne vient pas après elle (ni elle après l'IA) ;
+ * - jamais dans les sept jours qui suivent une fermeture par la croix (localStorage) ;
+ * - jamais si le visiteur a déjà ouvert le panneau, sur ce navigateur (localStorage) ;
+ * - jamais sur le blog, le calculateur, le contact ni les pages de l'Academy ;
+ * - elle attend que le bandeau cookies soit parti, que le pop-up de l'offre du calculateur soit
+ *   fermé, que l'entrée du chat du hero de l'accueil soit sortie de l'écran, et qu'aucun champ
+ *   de la page ne soit en cours de saisie.
+ */
+const DELAI_INVITATION_MS = 12_000;
+const CLE_INVITATION = 'mdp_assistant_invitation';
+const CLE_INVITATION_FERMEE = 'mdp_assistant_invitation_fermee';
+const CLE_DEJA_OUVERT = 'mdp_assistant_deja_ouvert';
+const SEPT_JOURS = 7 * 24 * 3600 * 1000;
+const SANS_INVITATION = /^\/(?:fr|en)\/(?:blog|contact|calculator)(?:\/|$)/;
+const lireLocal = (cle: string): string | null => {
+  try {
+    return localStorage.getItem(cle);
+  } catch {
+    return null;
+  }
+};
+const ecrireLocal = (cle: string, v: string) => {
+  try {
+    localStorage.setItem(cle, v);
+  } catch {
+    /* stockage indisponible : l'invitation pourra revenir à la prochaine visite, rien de plus */
+  }
+};
+const fermeeRecemment = () => {
+  const t = Number(lireLocal(CLE_INVITATION_FERMEE) || 0);
+  return t > 0 && Date.now() - t < SEPT_JOURS;
+};
+const marquerOuvert = () => ecrireLocal(CLE_DEJA_OUVERT, '1');
+/** Ce que l'invitation ne couvre jamais : un champ, un bouton d'envoi, le bouton principal de la page. */
+const SOUS_INVITATION = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea, select, button[type=submit], input[type=submit], form button, a.bouton-plein, a.pilule, [data-cta-principal]';
+/** Des points répartis sur un rectangle : y a-t-il dessous un élément de `cibles` (hors assistant) ? */
+const couvreUnCta = (r: { left: number; top: number; right: number; bottom: number }, cibles: string) => {
+  for (let i = 0; i <= 4; i += 1) {
+    for (let j = 0; j <= 3; j += 1) {
+      const x = r.left + 4 + ((r.right - r.left - 8) * i) / 4;
+      const y = r.top + 4 + ((r.bottom - r.top - 8) * j) / 3;
+      if (document.elementsFromPoint(x, y).some((n) => !n.closest('#mdp-assistant') && !!n.closest(cibles))) return true;
+    }
+  }
+  return false;
+};
+/** Un champ de la page (pas du panneau) en cours de saisie. */
+const saisieEnCours = () => {
+  const a = document.activeElement as HTMLElement | null;
+  return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.closest('#mdp-assistant');
+};
 /** Les pages de la vente de l'Academy, même règle que l'application (`estPageAcademy`). */
 const estPageAcademy = (chemin: string) => /^\/(?:fr|en)\/academy(?:\/|$)/.test(chemin);
 const EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/i;
@@ -274,6 +329,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   // --- le mode Academy (02/10/2026) -------------------------------------------------------
   const academy = estPageAcademy(chemin);
   mesureAcademy = academy;
+  const invitationIci = !academy && !SANS_INVITATION.test(chemin);
   const th = academy ? NUIT : JOUR;
   const qc = questionCopy(lang);
   // L'espace avant ? ! : ; est insécable en français : sans lui, le signe passe seul à la
@@ -396,6 +452,12 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   /** La hauteur du bandeau cookies tant qu'il est à l'écran, zéro ensuite. */
   const [bandeau, setBandeau] = useState(0);
   const [invite, setInvite] = useState(false);
+  /** L'invitation à deux réponses (14/12/2026), voir `DELAI_INVITATION_MS`. */
+  const [invitation, setInvitation] = useState<{ q: string; r: string[] } | null>(null);
+  const invitationRef = useRef(invitation);
+  invitationRef.current = invitation;
+  /** Un champ de la page a le focus : l'invitation s'efface le temps de la saisie (téléphone). */
+  const [saisie, setSaisie] = useState(false);
   const [grand, setGrand] = useState(false);
   const [nonLu, setNonLu] = useState(false);
   /** Une conversation écrite ailleurs vient d'être reprise : l'invitation le dit. */
@@ -505,9 +567,41 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     return c.inviteHome;
   };
 
+  /**
+   * L'invitation à deux réponses, selon la page (14/12/2026). Sur une page de service, la question
+   * est la phrase d'accueil écrite pour elle (10/12/2026) : c'est aussi le premier message du
+   * panneau quand le visiteur répond.
+   */
+  const invitationDeLaPage = (): { q: string; r: string[] } => {
+    const f = ficheRef.current;
+    if (/^\/(?:fr|en)\/?$/.test(chemin) || f?.k === 'home') return c.invitationHome;
+    if (f?.k === 'case') return c.invitationCas(f.cl || f.t);
+    if (f?.k === 'auto') return c.invitationAuto;
+    if (f && (f.k === 'service' || f.k === 'ia')) {
+      const cle = f.k === 'ia' ? 'ia' : (chemin.match(/\/services\/([^/?#]+)/)?.[1] ?? '');
+      const q = c.accueilPages[cle];
+      const r = c.invitationPages[cle];
+      if (q && r) return { q, r };
+    }
+    return c.invitationDefaut;
+  };
+
+  const fermerInvitation = () => {
+    setInvitation(null);
+    ecrire(CLE_INVITE, true);
+    ecrireLocal(CLE_INVITATION_FERMEE, String(Date.now()));
+    pousser('site_assistant_invite_close', { invite_close_method: 'croix', assistant_page: window.location.pathname });
+  };
+
   // --- ouverture --------------------------------------------------------------------------
   // `source` : d'où vient l'ouverture, lu par la mesure de l'Academy (`question_source`).
-  const ouvrir = useCallback((mode: 'normal' | 'guide' | 'devis' = 'normal', source: 'pastille' | 'bulle' | 'reponse' | 'auto' | 'reprise' | 'ouverture' | 'simulateur' = 'pastille') => {
+  const ouvrir = useCallback((mode: 'normal' | 'guide' | 'devis' = 'normal', source: 'pastille' | 'bulle' | 'reponse' | 'auto' | 'reprise' | 'ouverture' | 'simulateur' | 'accueil' = 'pastille') => {
+    if (invitationRef.current) {
+      // Le visiteur a ouvert le panneau autrement (le visage, le hero) : l'invitation se retire.
+      pousser('site_assistant_invite_close', { invite_close_method: 'ouverture', assistant_page: window.location.pathname });
+      setInvitation(null);
+    }
+    marquerOuvert();
     setInvite(false);
     setGrand(false);
     setNonLu(false);
@@ -563,7 +657,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       return;
     }
     if (!academy && !OUVERTURE_SITE) return;
-    if (lire(CLE_OUVERTURE, false) || lire(CLE_AUTO, false)) return;
+    if (lire(CLE_OUVERTURE, false) || lire(CLE_AUTO, false) || lire(CLE_INVITATION, false)) return;
     const surface: Surface = surCalculateur ? 'calcul' : academy ? 'academy' : 'site';
     let fini = false;
     let t = 0;
@@ -571,7 +665,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       if (fini) return;
       const f = ficheRef.current;
       const deja = !!sRef.current.fil || sRef.current.items.length > 0;
-      if ((f && SANS_OUVERTURE.includes(f.k)) || deja || lire(CLE_INVITE, false)) return;
+      if ((f && SANS_OUVERTURE.includes(f.k)) || deja || lire(CLE_INVITE, false) || lire(CLE_INVITATION, false) || invitationRef.current) return;
       if (ouvertRef.current || !suiviRef.current?.pret(surface)) {
         t = window.setTimeout(() => void tour(), 1000);
         return;
@@ -604,24 +698,31 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
 
   // Le calculateur : « Aidez-moi à choisir » ouvre l'assistant, la page de résultat lui passe le devis.
   useEffect(() => {
-    const w = window as unknown as { __mdpAssistant?: boolean; __mdpDevis?: string | null; __mdpAssistantQuestion?: string | null };
+    const w = window as unknown as {
+      __mdpAssistant?: boolean; __mdpDevis?: string | null; __mdpAssistantQuestion?: string | null;
+      __mdpAssistantSource?: 'simulateur' | 'accueil' | null;
+    };
     w.__mdpAssistant = true;
     if (w.__mdpDevis) setDevisCourant(w.__mdpDevis);
-    // Une question posée depuis la page (la carte à côté du simulateur de la Formation IA,
-    // 14/12/2026) : le panneau s'ouvre et la question part, comme si le visiteur l'avait écrite.
-    const poser = (question: string | undefined, source: 'simulateur' | undefined) => {
+    // Une question posée depuis la page (la carte à côté du simulateur de la Formation IA, l'entrée
+    // du chat dans le hero de l'accueil, 14/12/2026) : le panneau s'ouvre et la question part, comme
+    // si le visiteur l'avait écrite. Sans question (« Autre chose »), le champ du panneau prend le focus.
+    const poser = (question: string | undefined, source: 'simulateur' | 'accueil' | undefined) => {
       ouvrir('normal', source ?? 'pastille');
       const q = question?.trim();
       if (q) window.setTimeout(() => void envoyerRef.current?.(q), 60);
+      else window.setTimeout(() => champRef.current?.focus(), 80);
     };
     if (typeof w.__mdpAssistantQuestion === 'string') {
       // Cliquée avant que l'assistant soit chargé : elle attendait ici.
       const q = w.__mdpAssistantQuestion;
+      const source = w.__mdpAssistantSource ?? 'simulateur';
       w.__mdpAssistantQuestion = null;
-      poser(q, 'simulateur');
+      w.__mdpAssistantSource = null;
+      poser(q, source);
     }
     const surOuvrir = (e: Event) => {
-      const d = (e as CustomEvent<{ mode?: 'guide' | 'devis'; question?: string; source?: 'simulateur' }>).detail;
+      const d = (e as CustomEvent<{ mode?: 'guide' | 'devis'; question?: string; source?: 'simulateur' | 'accueil' }>).detail;
       if (d?.question !== undefined || d?.source) poser(d.question, d.source);
       else ouvrir(d?.mode ?? 'normal');
     };
@@ -639,6 +740,8 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   // et tant que la personne ne l'a pas fermée pendant sa visite. Sur téléphone comme sur ordinateur.
   useEffect(() => {
     if (lire(CLE_INVITE, false) || sRef.current.items.length) return;
+    // Là où l'invitation à deux réponses sort (14/12/2026), la phrase d'une ligne se tait.
+    if (invitationIci) return;
     const t = window.setTimeout(() => {
       // Là où l'IA posera sa question d'ouverture, l'invitation attend (elle revient si l'IA ne répond pas).
       const f = ficheRef.current;
@@ -653,6 +756,8 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
   // (14/10/2026). Le visage reste, et « Paul a répondu » aussi. Même règle que le bouton
   // « Calculer mon budget » (StickyCalculatorCTA).
   const [devantZone, setDevantZone] = useState(false);
+  const devantZoneRef = useRef(false);
+  devantZoneRef.current = devantZone;
   useEffect(() => {
     const zones = Array.from(document.querySelectorAll('[data-sans-cta-flottant]'));
     if (!zones.length) return;
@@ -686,8 +791,12 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
         [r.left + r.width / 2, r.top + r.height / 2], [r.left + 6, r.top + 6], [r.right - 6, r.top + 6],
         [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6],
       ];
-      const couvre = points.some(([x, y]) =>
-        document.elementsFromPoint(x, y).some((n) => !el.contains(n) && !!(n as Element).closest?.(CIBLES)));
+      // L'invitation, plus large que le visage, ne couvre pas non plus le bouton principal de la
+      // page (`bouton-plein`, 14/12/2026) : elle s'efface tant qu'il est dessous.
+      const couvre = invitationRef.current
+        ? couvreUnCta(r, SOUS_INVITATION)
+        : points.some(([x, y]) =>
+          document.elementsFromPoint(x, y).some((n) => !el.contains(n) && !!(n as Element).closest?.(CIBLES)));
       setMasque(couvre);
     };
     // `setTimeout` et non `requestAnimationFrame` : même règle que la question d'ouverture.
@@ -728,6 +837,71 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       mo.disconnect();
       window.removeEventListener('resize', mesurer);
     };
+  }, []);
+
+  // Un champ de la page prend le focus : l'invitation s'efface le temps de la saisie, pour ne
+  // jamais couvrir ce que le visiteur tape sur un téléphone. Elle revient ensuite.
+  useEffect(() => {
+    const maj = () => setSaisie(saisieEnCours());
+    // Au `focusout`, le focus n'a pas encore rejoint l'élément suivant : on relit juste après.
+    const sortie = () => window.setTimeout(maj, 0);
+    document.addEventListener('focusin', maj);
+    document.addEventListener('focusout', sortie);
+    return () => {
+      document.removeEventListener('focusin', maj);
+      document.removeEventListener('focusout', sortie);
+    };
+  }, []);
+
+  // L'invitation à deux réponses (14/12/2026). Au bout de douze secondes, puis à chaque seconde
+  // tant que le moment n'est pas venu : elle ne sort jamais par-dessus le bandeau cookies, le
+  // pop-up de l'offre du calculateur, l'entrée du chat du hero de l'accueil, ni pendant une saisie.
+  useEffect(() => {
+    if (!invitationIci) return;
+    const bloquee = () =>
+      lire(CLE_INVITATION, false) || lire(CLE_INVITE, false) || lire(CLE_OUVERTURE, false)
+      || lireLocal(CLE_DEJA_OUVERT) === '1' || fermeeRecemment() || !!lireConversation();
+    if (bloquee()) return;
+    let fini = false;
+    let t = 0;
+    const libre = (): boolean => {
+      if (document.visibilityState !== 'visible' || saisieEnCours()) return false;
+      if (document.getElementById('cookie-consent-banner')?.classList.contains('translate-y-0')) return false;
+      if (document.querySelector('[data-offre-popup]')) return false;
+      if (devantZoneRef.current) return false;
+      const hero = document.querySelector('[data-hero-assistant]');
+      if (hero) {
+        const r = hero.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) return false;
+      }
+      // La place que l'invitation va prendre, au-dessus du visage : sur un téléphone toute la
+      // largeur, sur un ordinateur 340 px à droite. Un bouton ou un champ dessous : on attend.
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const zone = W < 640
+        ? { left: 16, right: W - 16, top: H - 330, bottom: H - 84 }
+        : { left: W - 24 - 340, right: W - 24, top: H - 300, bottom: H - 96 };
+      return !couvreUnCta(zone, SOUS_INVITATION);
+    };
+    const tour = () => {
+      if (fini) return;
+      const x = sRef.current;
+      if (ouvertRef.current || x.items.length || x.fil || bloquee()) return;
+      if (!libre()) {
+        t = window.setTimeout(tour, 1000);
+        return;
+      }
+      fini = true;
+      ecrire(CLE_INVITATION, true);
+      setInvitation(invitationDeLaPage());
+      pousser('site_assistant_invite_open', { invite_trigger: 'delai', assistant_page: window.location.pathname });
+    };
+    t = window.setTimeout(tour, DELAI_INVITATION_MS);
+    return () => {
+      fini = true;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // La conversation écrite ailleurs (un autre onglet, la page de l'Academy, la visite d'hier) :
@@ -1092,6 +1266,7 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
       ouvrir('guide', 'ouverture');
       return;
     }
+    marquerOuvert();
     setInvite(false);
     setNonLu(false);
     setOuvert(true);
@@ -1100,6 +1275,25 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
     maj((x) => ({ ...x, items: [...x.items, { k: 'ia', texte: o.question }], etape: 'libre', page: chemin }));
     if (choix) void envoyer(choix);
     else window.setTimeout(() => champRef.current?.focus(), 50);
+  };
+
+  /**
+   * Le visiteur touche une réponse de l'invitation (14/12/2026) : le panneau s'ouvre avec la
+   * question de la page en premier message, puis la réponse part comme un message écrit.
+   */
+  const repondreInvitation = (rep: string) => {
+    const inv = invitationRef.current;
+    setInvitation(null);
+    if (!inv) return;
+    pousser('site_assistant_invite_click', { assistant_question: rep, assistant_page: window.location.pathname });
+    marquerOuvert();
+    setInvite(false);
+    setNonLu(false);
+    setOuvert(true);
+    rendreLeTitre();
+    pousser('site_assistant_open', { assistant_mode: 'invitation', assistant_page: window.location.pathname, question_source: 'invitation' });
+    maj((x) => ({ ...x, items: [...x.items, { k: 'bot', texte: inv.q }], etape: 'libre', page: chemin }));
+    void envoyer(rep);
   };
 
   // --- rendu ------------------------------------------------------------------------------
@@ -1493,6 +1687,27 @@ export default function Assistant({ lang, surelever }: AssistantProps) {
                 )}
               </div>
             )
+          ) : invitation && !nonLu && !devantZone && !saisie ? (
+            // L'invitation (14/12/2026) : pas une fenêtre, rien ne prend le focus. Sur téléphone,
+            // elle se pose plus haut que le visage pour laisser libre « Mon budget », à sa gauche.
+            <div role="region" aria-label={c.invitationAria}
+              className="w-[min(340px,calc(100vw-2rem))] rounded-2xl rounded-br-md border border-slate-200 bg-white p-4 shadow-xl motion-safe:animate-fade-in-up max-sm:mb-5">
+              <div className="flex items-start gap-2">
+                <p className="m-0 flex-1 text-[15.5px] font-semibold leading-snug text-slate-900">{nb(invitation.q)}</p>
+                <button type="button" aria-label={c.fermer} onClick={fermerInvitation}
+                  className="-mr-1.5 -mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                  <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {invitation.r.map((rep) => (
+                  <button key={rep} type="button" onClick={() => repondreInvitation(rep)}
+                    className="min-h-9 rounded-full border border-marque px-3 text-left text-[14px] font-medium text-marque transition-colors hover:bg-marque hover:text-white">
+                    {rep}
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : ((invite && !devantZone) || nonLu) ? (
             // La phrase reste claire sur les pages sombres de l'Academy : c'est la même bulle
             // partout, et elle se détache mieux de la salle de nuit.
