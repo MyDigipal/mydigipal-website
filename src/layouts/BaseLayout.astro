@@ -535,6 +535,9 @@ const canonical = canonicalURL || Astro.url.href;
       if (actif && !exclue) {
         document.documentElement.dataset.assistant = 'on';
         const charger = () => import('@/components/site-assistant/mount').then((m) => m.monter());
+        // L'entrée du chat du hero de l'accueil (14/12/2026) : une question posée avant que le
+        // navigateur soit libre charge l'assistant tout de suite. « monter » ne monte qu'une fois.
+        window.addEventListener('mdp-assistant:charger', charger);
         if (calculateur) charger();
         else if ('requestIdleCallback' in window) window.requestIdleCallback(charger, { timeout: 2500 });
         else setTimeout(charger, 1200);

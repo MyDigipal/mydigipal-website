@@ -235,7 +235,7 @@ function PanneauOffre({ lang, titreId, onClose, children }: { lang: Lang; titreI
     };
   }, []);
   return createPortal(
-    <div ref={ref} role="dialog" aria-modal="false" aria-labelledby={titreId} tabIndex={-1}
+    <div ref={ref} role="dialog" aria-modal="false" aria-labelledby={titreId} tabIndex={-1} data-offre-popup
       className="fixed inset-x-0 bottom-[var(--bandeau,0px)] z-[47] max-h-[80dvh] overflow-y-auto rounded-t-3xl border border-slate-200 bg-white px-5 pb-6 pt-4 shadow-2xl outline-none motion-safe:animate-fade-in-up sm:inset-x-auto sm:bottom-[calc(1.5rem+var(--bandeau,0px))] sm:right-6 sm:w-[380px] sm:rounded-3xl sm:p-6">
       <button type="button" onClick={() => onClose('bouton')} aria-label={L(lang, 'Fermer', 'Close')}
         className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"><IconClose /></button>
