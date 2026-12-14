@@ -276,6 +276,40 @@ const place = (i: number) => {
     gap: 0.75rem 1.25rem;
     margin-top: 1.75rem;
   }
+  /* Téléphone : les deux boutons restent côte à côte, jamais l'un sous l'autre (refus de
+     Paul). Sous 480 px la flèche du bouton plein disparaît et tout se resserre d'un cran ;
+     sous 370 px le texte passe à 14 px, pour tenir sur une ligne à 360 px. Libellés inchangés. */
+  @media (max-width: 479px) {
+    .visages .visages-actions {
+      flex-wrap: nowrap;
+      gap: 0.875rem;
+    }
+    .visages .visages-actions .bouton-plein {
+      height: 3rem;
+      padding: 0 1.125rem;
+      font-size: 0.9375rem;
+    }
+    .visages .visages-actions .bouton-plein :global(svg) {
+      display: none;
+    }
+    .visages .visages-actions .lien-fleche {
+      gap: 0.375rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 369px) {
+    .visages .visages-actions {
+      gap: 0.75rem;
+    }
+    .visages .visages-actions .bouton-plein {
+      padding: 0 0.875rem;
+      font-size: 0.875rem;
+    }
+    .visages .visages-actions .lien-fleche {
+      font-size: 0.875rem;
+    }
+  }
 
   /* --------------------------------------------------------- l'entrée du chat */
   /* Sous les deux boutons, sans carte ni liseré : une ligne de séparation fine, la question, un
