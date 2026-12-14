@@ -70,7 +70,6 @@ const toutADiscuter = monthlyEur <= 0 && !(Number(P.oneOffTotal) > 0);
 const C = { bg: '#f3f5f8', card: '#ffffff', ink: '#0f1b29', text: '#394859', muted: '#5f7084', line: '#dae1ea', soft: '#eef4fb', brand: '#1D71B8', grey: '#f3f5f8' };
 const FONT = "Arial, Helvetica, sans-serif";
 const LOGO = 'https://mydigipal.com/images/Logos/MyDigipal%20Logo_Full%20Main.png';
-const BOOKING = 'https://calendar.app.google/ofYHfRHbFoMpVxf79';
 const planUrl = meta.planUrl || `https://mydigipal.com/${lang}/calculator`;
 
 const p = (html, style = '') => `<p style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.6;color:${C.text};${style}">${html}</p>`;
@@ -160,7 +159,7 @@ const blocEtapes = h2(tr('La suite', 'What happens next'))
   </tr>`).join('')}</table>`;
 
 // La vraie signature Gmail de Paul (lue le 22/09/2026 dans ses paramètres Gmail), à l'identique.
-const SIGNATURE = '<table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:14px;color:rgb(33,31,84);line-height:1.4"><tbody><tr><td style="padding-right:15px;border-right:2px solid rgb(11,108,217);vertical-align:middle"><img src="https://raw.githubusercontent.com/MyDigipal/mydigipal-website/main/public/images/Logos/MyDigipal%20Logo_Full%20Main.png" alt="MyDigipal" width="130" style="display:block"></td><td style="padding-left:15px;vertical-align:middle"><strong style="font-size:15px">Paul ANDRE</strong><br><span style="color:rgb(102,102,102)">CEO</span><br><span style="font-size:13px"><a href="tel:+447966507951" style="color:rgb(33,31,84)" target="_blank">+44 7966 5079 51</a><br><a href="mailto:paul@mydigipal.com" style="color:rgb(11,108,217)" target="_blank">paul@mydigipal.com</a><br><a href="https://mydigipal.com/en" style="color:rgb(11,108,217)" target="_blank">mydigipal.com</a>  •  <a href="https://calendar.app.google/ofYHfRHbFoMpVxf79" style="color:rgb(11,108,217)" target="_blank">Book a Meeting</a></span></td></tr></tbody></table>';
+const SIGNATURE = '<table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:14px;color:rgb(33,31,84);line-height:1.4"><tbody><tr><td style="padding-right:15px;border-right:2px solid rgb(11,108,217);vertical-align:middle"><img src="https://raw.githubusercontent.com/MyDigipal/mydigipal-website/main/public/images/Logos/MyDigipal%20Logo_Full%20Main.png" alt="MyDigipal" width="130" style="display:block"></td><td style="padding-left:15px;vertical-align:middle"><strong style="font-size:15px">Paul ANDRE</strong><br><span style="color:rgb(102,102,102)">CEO</span><br><span style="font-size:13px"><a href="tel:+447966507951" style="color:rgb(33,31,84)" target="_blank">+44 7966 5079 51</a><br><a href="mailto:paul@mydigipal.com" style="color:rgb(11,108,217)" target="_blank">paul@mydigipal.com</a><br><a href="https://mydigipal.com/en" style="color:rgb(11,108,217)" target="_blank">mydigipal.com</a></span></td></tr></tbody></table>';
 
 const corpsProspect = `
 <h1 style="margin:0 0 12px;font-family:${FONT};font-size:24px;line-height:1.25;color:${C.ink};font-weight:bold;">${prenom ? tr(`Votre devis, ${esc(prenom)}`, `Your quote, ${esc(prenom)}`) : tr('Votre devis', 'Your quote')}</h1>
@@ -177,7 +176,6 @@ ${h2(tr('Le détail, service par service', 'Service by service'))}
 ${blocAudit}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${espace(18)}</table>
 ${blocEtapes}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:4px 0 26px;">${bouton(BOOKING, tr('Réserver un appel de 30 min', 'Book a 30-min call'), false)}</td></tr></table>
 ${p(tr('Une question ? Répondez simplement à ce mail, il arrive directement dans ma boîte.', 'Any question? Just reply to this email, it lands straight in my inbox.'))}
 ${p(tr('À très vite,', 'Speak soon,'), 'margin-bottom:18px;')}
 ${SIGNATURE}`;
