@@ -152,7 +152,8 @@ export function questionCopy(locale: Locale): Copie {
 /**
  * Les questions, dans l'ordre des hésitations : ce qu'il y a dedans, laquelle
  * prendre, le temps, l'assistant, les langues, l'essai, la garantie, la facture,
- * le financement (le CPF ne voulant rien dire hors de France), les équipes.
+ * les équipes. Plus de question sur le CPF ni les OPCO (Paul, 14/12/2026) : la page
+ * n'en parle pas d'elle-même.
  *
  * Une réponse dont la donnée manque (un instantané de build ancien) retire la
  * phrase concernée plutôt que d'écrire un nombre de repli.
@@ -242,11 +243,6 @@ export function faqVente(locale: Locale, d: Jour30Data, devise: Devise, modulesA
         a: 'Oui. Indiquez votre société au paiement : la facture, déjà acquittée, est jointe au courriel d’accès. Pour une entreprise de l’Union européenne, un numéro de TVA valide, vérifié au paiement, retire la TVA.',
       },
       {
-        id: 'cpf',
-        q: 'Est-ce finançable par le CPF ?',
-        a: 'Non. La formation n’ouvre pas de droit au CPF ni à un financement par un OPCO. La facture peut en revanche être établie au nom de votre société.',
-      },
-      {
         id: 'equipe',
         q: 'Et pour une équipe ?',
         a: listePaliers
@@ -322,7 +318,7 @@ export function faqVente(locale: Locale, d: Jour30Data, devise: Devise, modulesA
 const FAMILLES: { id: string; fr: string; en: string; ids: string[] }[] = [
   { id: 'programme', fr: 'Ce qu’il y a dans la formation', en: 'What is in the course', ids: ['contenu', 'temps'] },
   { id: 'plateforme', fr: 'La plateforme et l’assistant IA', en: 'The platform and the AI assistant', ids: ['assistant', 'langues'] },
-  { id: 'prix', fr: 'Le prix, la facture, les équipes', en: 'Price, invoice, teams', ids: ['formule', 'facture', 'cpf', 'equipe'] },
+  { id: 'prix', fr: 'Le prix, la facture, les équipes', en: 'Price, invoice, teams', ids: ['formule', 'facture', 'equipe'] },
   { id: 'avant', fr: 'Essayer, l’accès et la garantie', en: 'Trying it, access and guarantee', ids: ['essai', 'garantie'] },
 ];
 
