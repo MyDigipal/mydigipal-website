@@ -341,7 +341,7 @@ export function optionsFor(q: Question, answers: Answers): Option[] {
     const unitaire = { EUR: academyHT(PRIX_ACADEMY, 'EUR', n, true), GBP: academyHT(PRIX_ACADEMY, 'GBP', n, true), USD: academyHT(PRIX_ACADEMY, 'USD', n, true) };
     return [
       { value: 'no', label: { fr: 'Non merci', en: 'No thanks' }, info: 'train:academy' },
-      { value: 'yes', label: { fr: 'Oui, pour chaque participant', en: 'Yes, for every participant' }, desc: { fr: 'Accès complet à la formation en ligne, hors taxes', en: 'Full access to the online course, excl. VAT' }, prixDevise: unitaire, unite: { fr: 'par personne', en: 'per person' }, info: 'train:academy' }
+      { value: 'yes', label: { fr: 'Oui, pour chaque participant', en: 'Yes, for every participant' }, desc: { fr: 'Accès complet à la formation en ligne', en: 'Full access to the online course' }, prixDevise: unitaire, unite: { fr: 'par personne', en: 'per person' }, info: 'train:academy' }
     ];
   }
   if (q.id === 'cr-rythme') {

@@ -55,7 +55,7 @@ const COPY = {
     les2: 'Les deux',
     paliers: (a: number, b: number | null) => (b ? `${a} à ${b}` : `${a} et plus`),
     videosPaliers: 'Les vidéos suivent les mêmes paliers.',
-    mention: 'Prix hors taxes. Les frais média ne sont jamais compris.',
+    mention: 'Les frais média ne sont jamais compris.',
     chiffrer: 'Chiffrer ma demande',
     sim: {
       titre: 'Chiffrez votre demande',
@@ -70,7 +70,7 @@ const COPY = {
       docs: 'Document ads',
       storyboards: 'Storyboards seuls',
       moins: 'Retirer un', plus: 'Ajouter un',
-      horsTaxes: 'Hors taxes',
+      afficherEn: 'Afficher en',
       total: 'Total',
       economie: (m: string) => `Dont ${m} économisés grâce aux paliers de volume.`,
       vide: 'Ajoutez un message ou une vidéo pour voir le prix.',
@@ -106,7 +106,7 @@ const COPY = {
     les2: 'Both',
     paliers: (a: number, b: number | null) => (b ? `${a} to ${b}` : `${a} and more`),
     videosPaliers: 'Videos follow the same steps.',
-    mention: 'Prices exclude VAT. Media spend is never included.',
+    mention: 'Media spend is never included.',
     chiffrer: 'Price my request',
     sim: {
       titre: 'Price your request',
@@ -121,7 +121,7 @@ const COPY = {
       docs: 'Document ads',
       storyboards: 'Storyboards only',
       moins: 'Remove one', plus: 'Add one',
-      horsTaxes: 'Excluding VAT',
+      afficherEn: 'Show in',
       total: 'Total',
       economie: (m: string) => `Including ${m} saved with the volume steps.`,
       vide: 'Add a message or a video to see the price.',
@@ -324,7 +324,7 @@ export default function TarifsCreative({ lang, partie, contactHref }: Props) {
               </div>
 
               <aside className="tf-ticket tc-ticket" aria-live="polite">
-                <div className="tf-ticket-haut"><span>{t.sim.horsTaxes}</span><Devises valeur={d} surChoix={(x) => changer({ devise: x })} sombre /></div>
+                <div className="tf-ticket-haut"><span>{t.sim.afficherEn}</span><Devises valeur={d} surChoix={(x) => changer({ devise: x })} sombre /></div>
                 <div className="tf-ticket-pp"><span className="chiffre">{M(r.total)}</span><span>{t.sim.total}</span></div>
                 {r.lignes.length > 0 ? (
                   <dl className="tf-lignes">

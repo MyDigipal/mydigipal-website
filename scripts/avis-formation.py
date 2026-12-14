@@ -1,6 +1,6 @@
 """Les chiffres des retours de formation, pour la page AI Training.
 
-Source : l'export des retours (497 lignes, 2022 à 2025), gardé dans le dépôt de l'Academy
+Source : l'export des retours (497 lignes, de 2021 à 2026), gardé dans le dépôt de l'Academy
 (`mydigipal-academy/atelier/retours/`). Le script écrit `src/data/formation/stats-avis.json`,
 que la page lit : aucun de ces chiffres ne s'écrit à la main.
 
