@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les offres de Noël, fiche par fiche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+/* Les fiches Google d'un groupe automobile : une offre écrite une fois par marque, publiée sur toutes ses fiches en une fois. Chiffres réels : 10 offres de Noël publiées sur les 20 fiches de Guyane Automobile le 16/12/2026, entre 9 h 53 et 9 h 55 (Londres). */
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#08131f;font-family:'Plus Jakarta Sans',sans-serif;color:#f4f7fa;-webkit-font-smoothing:antialiased}
+.leg{position:absolute;left:110px;width:560px}
+.leg .mask{overflow:hidden;padding:.06em 0 .2em;margin-bottom:-.14em}
+.leg .ln{display:block;font-size:50px;font-weight:800;line-height:1.08;letter-spacing:-.03em;transform:translateY(125%)}
+.leg .ln.b{color:#7db8ee}
+#grille{position:absolute;left:760px;top:170px;width:1060px;height:740px}
+.fc{position:absolute;width:196px;height:158px;border-radius:18px;background:#102538;box-shadow:inset 0 0 0 1.5px rgba(125,184,238,.18);padding:18px 18px 0;box-sizing:border-box;opacity:0}
+.fc i{display:block;width:28px;height:28px;margin-bottom:12px}
+.fc .v{display:block;font-size:23px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.fc .t{display:block;font-size:18px;font-weight:600;color:#a9b8c8;margin-top:4px}
+.fc .bd{position:absolute;left:14px;right:14px;bottom:-16px;height:38px;border-radius:19px;background:#e8bd62;color:#08131f;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;transform:scale(0)}
+.fc .bd svg{width:16px;height:16px}
+#cpt{position:absolute;left:110px;top:700px;opacity:0}
+#cpt b{display:block;font-size:150px;font-weight:800;letter-spacing:-.04em;line-height:1;color:#e8bd62;font-variant-numeric:tabular-nums}
+#cpt span{display:block;font-size:26px;font-weight:700;color:#a9b8c8;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="leg" id="l1" style="top:250px"><span class="mask"><span class="ln">Une offre par marque,</span></span><span class="mask"><span class="ln b">écrite une fois.</span></span></div>
+  <div class="leg" id="l2" style="top:430px"><span class="mask"><span class="ln">Publiée sur toutes</span></span><span class="mask"><span class="ln b">les fiches du groupe.</span></span></div>
+  <div id="cpt"><b id="n">0</b><span>offres publiées, en moins de deux minutes</span></div>
+  <div id="grille"></div>
+</div>
+<script>
+(function () {
+window.STAGE = { w: 1920, h: 1080 };
+var D = window.DUREE = 12;
+var FICHES = [["Cayenne", 0, 1], ["Matoury", 0, 1], ["Kourou", 0, 1], ["Saint-Laurent", 0, 1], ["Cayenne", 0, 0], ["Matoury", 1, 0], ["Cayenne", 0, 1], ["Kourou", 0, 1], ["Matoury", 2, 0], ["Matoury", 0, 1], ["Saint-Laurent", 1, 0], ["Cayenne", 4, 0], ["Matoury", 0, 1], ["Saint-Laurent", 0, 0], ["Cayenne", 0, 1], ["Matoury", 3, 0], ["Saint-Laurent", 0, 1], ["Cayenne", 4, 0], ["Matoury", 0, 0], ["Cayenne", 4, 0]], TYPES = ["Concession", "Occasion", "Pièces", "Atelier", "Poids lourds"], BADGE = "Offre publiée";
+var $ = function (id) { return document.getElementById(id); };
+var PIN = '<svg viewBox="0 0 28 28"><path d="M14 2a9 9 0 0 0-9 9c0 6.5 9 15 9 15s9-8.5 9-15a9 9 0 0 0-9-9z" fill="#7db8ee"/><circle cx="14" cy="11" r="3.4" fill="#102538"/></svg>';
+var OK = '<svg viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="#08131f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var grille = $('grille'), cartes = [], badges = [];
+FICHES.forEach(function (f, k) {
+  var d = document.createElement('div');
+  d.className = 'fc';
+  d.style.left = (k % 5) * 216 + 'px';
+  d.style.top = Math.floor(k / 5) * 184 + 'px';
+  d.innerHTML = '<i>' + PIN + '</i><span class="v">' + f[0] + '</span><span class="t">' + TYPES[f[1]] + '</span>' +
+    (f[2] ? '<b class="bd">' + OK + BADGE + '</b>' : '');
+  grille.appendChild(d);
+  cartes.push(d);
+  if (f[2]) badges.push(d.querySelector('.bd'));
+});
+var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
+var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+var outExpo = function (x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+var inCubic = function (x) { return x * x * x; };
+var mix = function (a, b, x) { return a + (b - a) * x; };
+
+window.render = function (t) {
+  var fin = 1 - seg(t, D - 0.5, D);
+  /* les deux phrases, ligne par ligne, sorties par le haut à la fin */
+  [[$('l1'), 0.5], [$('l2'), 3.6]].forEach(function (p) {
+    var lns = p[0].querySelectorAll('.ln');
+    for (var j = 0; j < lns.length; j++) {
+      var e = outExpo(seg(t, p[1] + j * 0.1, p[1] + 0.9 + j * 0.1));
+      var s = inCubic(seg(t, D - 0.9 + j * 0.05, D - 0.45 + j * 0.05));
+      lns[j].style.transform = 'translateY(' + (s > 0 ? mix(0, -130, s) : mix(125, 0, e)).toFixed(2) + '%)';
+    }
+  });
+  /* les 20 fiches entrent en vague, puis glissent doucement */
+  cartes.forEach(function (c, k) {
+    var e = outExpo(seg(t, 1.4 + k * 0.05, 2.2 + k * 0.05));
+    c.style.opacity = (e * fin).toFixed(3);
+    c.style.transform = 'translate(' + (-30 * seg(t, 1.4, D)).toFixed(1) + 'px,' + mix(50, 0, e).toFixed(1) + 'px)';
+  });
+  /* les dix offres partent l'une après l'autre */
+  var n = 0;
+  badges.forEach(function (b, i) {
+    var t0 = 5.0 + i * 0.22, e = outExpo(seg(t, t0, t0 + 0.45));
+    if (t >= t0) n++;
+    b.style.transform = 'scale(' + e.toFixed(3) + ')';
+  });
+  var cpt = $('cpt');
+  cpt.style.opacity = (outExpo(seg(t, 4.8, 5.4)) * fin).toFixed(3);
+  cpt.style.transform = 'translateY(' + mix(30, 0, outExpo(seg(t, 4.8, 5.6))).toFixed(1) + 'px)';
+  $('n').textContent = n;
+};
+})();
+</script>
+<script src="/motion/lecteur.js"></script>
+</body>
+</html>
