@@ -10,9 +10,12 @@ interface Props {
   subtitle?: string;
   /** Où mène « Calculer mon budget » quand la page a son propre simulateur (AI Training). */
   lienBudget?: string;
+  /** Les deux portes propres à la page, quand « Calculer mon budget » n'a pas de sens
+   *  (Création de site internet, 16/12/2026 : le calculateur ne chiffre pas un site). */
+  portes?: { principale: { label: string; href: string }; seconde: { label: string; href: string } };
 }
 
-const { lang, color = 'primary', title, subtitle, lienBudget } = Astro.props;
+const { lang, color = 'primary', title, subtitle, lienBudget, portes } = Astro.props;
 
 // `color` reste accepté (les pages le passent), mais la fin de page est la même
 // partout depuis le 25/09/2026, dans le bleu du logo.
@@ -59,12 +62,12 @@ const t = { ...content[lang], ...(title ? { title } : {}), ...(subtitle ? { subt
         <p class="fin-chapo">{t.subtitle}</p>
       </div>
       <div class="pilules fin-portes">
-        <a href={lienBudget || `/${lang}/calculator`} class="pilule pilule-pleine">
-          {t.primaryButton}
+        <a href={portes?.principale.href ?? (lienBudget || `/${lang}/calculator`)} class="pilule pilule-pleine">
+          {portes?.principale.label ?? t.primaryButton}
           <Icon name="arrow-right" size={18} class="pilule-fleche" />
         </a>
-        <a href={`/${lang}/contact`} class="pilule pilule-contour">
-          {t.secondaryButton}
+        <a href={portes?.seconde.href ?? `/${lang}/contact`} class="pilule pilule-contour">
+          {portes?.seconde.label ?? t.secondaryButton}
         </a>
       </div>
     </div>

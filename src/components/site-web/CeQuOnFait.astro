@@ -1,0 +1,80 @@
+---
+/**
+ * Page Création de site internet : ce qui est compris (16/12/2026). Chaque ligne décrit ce que
+ * nous avons réellement livré sur nissan.nc et top-occasions.nc (thème écrit pour le client,
+ * 301 de l'ancien site, GTM et GA4 avec Consent Mode v2, demandes routées par motif, contrôle
+ * anti-robot sans service tiers, édition par l'équipe du client et avec Claude, hébergement sur
+ * le serveur du client, maintenance). Aucun chiffre.
+ */
+import type { Language } from '@/i18n/config';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+
+const T = {
+  fr: {
+    titre: 'Tout ce qu’un site doit faire, livré ensemble.',
+    chapo: 'Pas un modèle acheté puis rempli : un site écrit pour votre activité, avec ce qui le fait marcher le jour de la mise en ligne et les mois suivants.',
+    lignes: [
+      { icone: 'monitor', titre: 'Un site sur mesure', texte: 'WordPress avec un thème écrit pour vous, ou un site statique quand le contenu bouge peu. Vos pages, vos blocs, votre charte.' },
+      { icone: 'zap', titre: 'Rapide, sur téléphone aussi', texte: 'Images au bon format, rien de superflu à charger. Chaque page est vérifiée sur ordinateur, sur Android et sur iPhone.' },
+      { icone: 'search', titre: 'SEO technique, et une refonte sans perte', texte: 'Titres, descriptions, données structurées, plan du site. Chaque ancienne adresse est redirigée vers la nouvelle pour garder vos liens et votre référencement.' },
+      { icone: 'bar-chart', titre: 'Tracking dès le premier jour', texte: 'Google Tag Manager et GA4, bandeau de consentement et Consent Mode v2. Appels, clics sur un e-mail et formulaires sont mesurés dès la mise en ligne.' },
+      { icone: 'mail', titre: 'Des demandes qui arrivent au bon endroit', texte: 'Chaque formulaire part vers la bonne boîte selon son motif, et reste archivé dans le site. Les robots sont filtrés sans service tiers.' },
+      { icone: 'sparkles', titre: 'Vous modifiez vous-même, avec l’IA si vous voulez', texte: 'Votre équipe change un texte, une photo ou un prix dans l’éditeur. Et avec Claude, elle ajoute une page ou un modèle en le décrivant.' },
+      { icone: 'shield', titre: 'Hébergé chez vous', texte: 'Le site tourne sur votre serveur ou votre compte. Le code et le contenu vous appartiennent.' },
+      { icone: 'settings', titre: 'Et après, la maintenance', texte: 'Mises à jour, sécurité surveillée chaque semaine, petites évolutions : le site reste à jour sans que vous ayez à y penser.' },
+    ],
+  },
+  en: {
+    titre: 'Everything a website needs to do, delivered together.',
+    chapo: 'Not a template bought and filled in: a website written for your business, with what makes it work on launch day and in the months that follow.',
+    lignes: [
+      { icone: 'monitor', titre: 'A custom website', texte: 'WordPress with a theme written for you, or a static site when the content rarely changes. Your pages, your blocks, your brand.' },
+      { icone: 'zap', titre: 'Fast, on mobile too', texte: 'Images in the right format, nothing unnecessary to load. Every page is checked on desktop, on Android and on iPhone.' },
+      { icone: 'search', titre: 'Technical SEO, and a redesign with nothing lost', texte: 'Titles, descriptions, structured data, sitemap. Every old address is redirected to the new one, to keep your links and your rankings.' },
+      { icone: 'bar-chart', titre: 'Tracking from day one', texte: 'Google Tag Manager and GA4, consent banner and Consent Mode v2. Calls, email clicks and forms are measured from launch.' },
+      { icone: 'mail', titre: 'Enquiries that reach the right inbox', texte: 'Each form goes to the right inbox based on its topic, and stays archived in the website. Bots are filtered out without a third-party service.' },
+      { icone: 'sparkles', titre: 'You edit it yourself, with AI if you like', texte: 'Your team changes a text, a photo or a price in the editor. And with Claude, they add a page or a model by describing it.' },
+      { icone: 'shield', titre: 'Hosted on your side', texte: 'The website runs on your server or your account. The code and the content belong to you.' },
+      { icone: 'settings', titre: 'And then, maintenance', texte: 'Updates, security checked every week, small improvements: the website stays up to date without you having to think about it.' },
+    ],
+  },
+}[lang];
+---
+
+<section class="section-encre section-monte cf">
+  <div class="container-custom">
+    <header class="cf-tete">
+      <h2 class="titre-moyen">{T.titre}</h2>
+      <p class="chapo">{T.chapo}</p>
+    </header>
+    <ul class="cf-lignes">
+      {T.lignes.map((l) => (
+        <li>
+          <span class="cf-glyphe" aria-hidden="true"><Icon name={l.icone} size={20} /></span>
+          <div>
+            <h3 class="cf-titre">{l.titre}</h3>
+            <p>{l.texte}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cf { padding: 88px 0 104px; }
+  @media (min-width: 1024px) { .cf { padding: 128px 0 144px; } }
+  .cf-tete { display: grid; gap: 18px; max-width: 780px; margin-bottom: 40px; }
+  @media (min-width: 1024px) { .cf-tete { margin-bottom: 56px; } }
+  .cf-lignes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 56px; }
+  @media (min-width: 900px) { .cf-lignes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cf-lignes li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; padding: 22px 0; border-top: 1px solid var(--filet-sombre); }
+  .cf-glyphe { width: 44px; height: 44px; border-radius: 999px; background: rgb(255 255 255 / 0.08); color: var(--marque-clair); display: grid; place-items: center; }
+  .cf-titre { margin: 2px 0 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.015em; color: #fff; }
+  .cf-lignes p { margin: 0; color: var(--texte-sombre-2); font-size: 1rem; line-height: 1.55; }
+</style>

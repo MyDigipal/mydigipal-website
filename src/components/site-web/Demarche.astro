@@ -1,0 +1,76 @@
+---
+/**
+ * Page Création de site internet : comment se passe un projet (16/12/2026). Les étapes sont
+ * celles des chantiers nissan.nc et top-occasions.nc : copie de préparation protégée, retours
+ * page par page, recette sur ordinateur, Android et iPhone, mise en ligne à la date du client sur
+ * son serveur, passation. Le délai cité est vérifiable : contrat Top'Occasions signé le
+ * 16/11/2026, site en ligne en décembre 2026.
+ */
+import type { Language } from '@/i18n/config';
+
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+
+const T = {
+  fr: {
+    titre: 'Vous voyez le site avancer. Vous choisissez le jour de la mise en ligne.',
+    chapo: 'Le site se construit à part, sur une copie protégée par un mot de passe. Votre site actuel reste en ligne jusqu’au jour J.',
+    etapes: [
+      ['Le cadrage', 'Ce que le site doit produire, ce qui existe déjà, les pages à reprendre et les anciennes adresses à rediriger.'],
+      ['La construction', 'Le thème, les pages et leurs blocs, sur la copie de préparation. Vous la visitez et la commentez page par page.'],
+      ['Le branchement', 'Formulaires et destinataires, flux de stock ou de produits, simulateurs, mesure GA4 et consentement.'],
+      ['La recette', 'Chaque page vérifiée sur ordinateur, Android et iPhone, chaque formulaire envoyé pour de vrai, chaque redirection testée.'],
+      ['La mise en ligne', 'À la date que vous choisissez, sur votre serveur ou votre compte. Search Console et mesure contrôlées le jour même.'],
+      ['La passation, puis le suivi', 'Vos comptes, un guide, l’édition avec Claude, et la maintenance si vous la souhaitez.'],
+    ],
+    repere: 'Un mois',
+    repereTexte: 'entre la signature et la mise en ligne du site de Top’Occasions, flux de stock compris.',
+  },
+  en: {
+    titre: 'You watch the website take shape. You choose the launch day.',
+    chapo: 'The website is built separately, on a password-protected copy. Your current website stays live until launch day.',
+    etapes: [
+      ['Scoping', 'What the website must deliver, what already exists, the pages to carry over and the old addresses to redirect.'],
+      ['Building', 'The theme, the pages and their blocks, on the staging copy. You visit it and comment page by page.'],
+      ['Connecting', 'Forms and recipients, stock or product feeds, simulators, GA4 measurement and consent.'],
+      ['Testing', 'Every page checked on desktop, Android and iPhone, every form actually sent, every redirect tested.'],
+      ['Launch', 'On the date you choose, on your server or your account. Search Console and measurement checked the same day.'],
+      ['Handover, then follow-up', 'Your accounts, a guide, editing with Claude, and maintenance if you want it.'],
+    ],
+    repere: 'One month',
+    repereTexte: 'from signature to launch for the Top’Occasions website, stock feed included.',
+  },
+}[lang];
+---
+
+<section class="section-encre section-monte de">
+  <div class="container-custom de-grille">
+    <div class="de-gauche">
+      <h2 class="titre-moyen">{T.titre}</h2>
+      <p class="chapo">{T.chapo}</p>
+      <p class="de-repere"><strong>{T.repere}</strong> {T.repereTexte}</p>
+    </div>
+    <ol class="de-etapes">
+      {T.etapes.map(([n, d]) => <li><strong>{n}</strong><span>{d}</span></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .de { padding: 88px 0 104px; }
+  @media (min-width: 1024px) { .de { padding: 128px 0 144px; } }
+  .de-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+  @media (min-width: 1024px) { .de-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; } .de-gauche { position: sticky; top: 112px; } }
+  .de-gauche { display: grid; gap: 20px; }
+  .de-repere { margin: 8px 0 0; color: var(--texte-sombre-2); font-size: 1rem; line-height: 1.5; max-width: 40ch; }
+  .de-repere strong { display: block; font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; color: var(--marque-clair); margin-bottom: 6px; }
+  .de-etapes { list-style: none; margin: 0; padding: 0; display: grid; }
+  .de-etapes li { position: relative; display: grid; gap: 4px; padding: 16px 0 16px 30px; }
+  .de-etapes li:before { content: ''; position: absolute; left: 4px; top: 25px; width: 10px; height: 10px; border-radius: 99px; background: var(--color-marque); box-shadow: 0 0 0 4px rgb(29 113 184 / 0.25); }
+  .de-etapes li:after { content: ''; position: absolute; left: 8.5px; top: 40px; bottom: -18px; width: 1.5px; background: var(--filet-sombre); }
+  .de-etapes li:last-child:after { display: none; }
+  .de-etapes strong { color: #fff; font-weight: 700; font-size: 1.125rem; }
+  .de-etapes span { color: var(--texte-sombre-2); font-size: 1rem; line-height: 1.55; }
+</style>

@@ -1,0 +1,172 @@
+---
+/**
+ * Page Création de site internet : les sites que nous avons construits (16/12/2026), tous en
+ * ligne et vérifiés le jour de l'écriture. Les faits viennent des dossiers clients :
+ * - nissan.nc : SIDAPS (GBH Calédonie), en ligne le 03/09/2026, WordPress sur le serveur de GBH ;
+ * - top-occasions.nc : SIDAPS, mis en ligne en décembre 2026, annonces reliées au flux ICAR ;
+ * - lamarinaclichy.fr : en ligne le 09/07/2026, Astro sur le compte Cloudflare du restaurant ;
+ * - housebuyers.wales : Astro, édité par le client avec Claude.
+ * Aucun chiffre de résultat : ce sont les données de nos clients, pas les nôtres.
+ */
+import type { Language } from '@/i18n/config';
+import Icon from '@/components/ui/Icon.astro';
+import CadreNavigateur from './CadreNavigateur.astro';
+
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+
+const T = {
+  fr: {
+    titre: 'Des sites en ligne, que vous pouvez visiter.',
+    chapo: 'Chacun a été construit par notre équipe, mis en ligne chez le client, et se mesure depuis le premier jour.',
+    voir: 'Voir le site',
+    nissan: {
+      meta: 'SIDAPS, groupe GBH Calédonie · en ligne depuis septembre 2026',
+      texte: 'Le site de Nissan en Nouvelle-Calédonie, refait de zéro sur WordPress et installé sur le serveur du groupe. Chaque modèle a sa page, chaque demande part vers la bonne équipe, et le service marketing fait vivre le site lui-même.',
+      puces: ['Une page par modèle, avec ses dimensions', 'Demandes triées par motif', 'Vérification des rappels par numéro de châssis', 'Simulateur de financement Socalfi', 'Pop-ups programmables', 'Redirections de l’ancien site'],
+      alt: 'La page Qashqai de nissan.nc',
+    },
+    top: {
+      meta: 'SIDAPS, groupe GBH Calédonie · en ligne depuis décembre 2026',
+      texte: 'Le parc de véhicules d’occasion de Top’Occasions, à Ducos, relié à leur logiciel de stock ICAR : les annonces se mettent à jour toutes seules. Les visiteurs filtrent, comparent, gardent leurs favoris et peuvent être prévenus quand le véhicule qu’ils cherchent arrive.',
+      puces: ['Annonces reliées au flux ICAR', 'Filtres par type, marque et budget', 'Favoris, comparateur et partage', 'Alerte à l’arrivée d’un véhicule', 'Horaires d’ouverture en direct', 'Reprise et financement'],
+      altAccueil: 'La page d’accueil de top-occasions.nc',
+      altParc: 'Le parc de véhicules de top-occasions.nc, avec ses filtres',
+      altFiche: 'Une fiche véhicule de top-occasions.nc',
+    },
+    marina: {
+      meta: 'Restaurant La Marina, Clichy · en ligne depuis juillet 2026',
+      texte: 'Un restaurant de poissons et fruits de mer : la carte, la commande, la privatisation. Chaque appel et chaque commande sont mesurés pour ses campagnes Google. Site statique, hébergé sur le compte du restaurant.',
+      alt: 'La page d’accueil de lamarinaclichy.fr',
+    },
+    hbw: {
+      meta: 'House Buyers Wales · sud du pays de Galles · en anglais',
+      texte: 'Un acheteur de maisons au comptant : la demande d’offre commence par une simple adresse, entourée d’avis et de vidéos. Le dirigeant modifie son site lui-même, avec Claude.',
+      alt: 'La page d’accueil de housebuyers.wales',
+    },
+  },
+  en: {
+    titre: 'Live websites you can visit.',
+    chapo: 'Each one was built by our team, launched on the client’s side, and has been measured since day one.',
+    voir: 'Visit the website',
+    nissan: {
+      meta: 'SIDAPS, GBH New Caledonia group · live since September 2026',
+      texte: 'Nissan’s website in New Caledonia, rebuilt from scratch on WordPress and installed on the group’s own server. Every model has its page, every enquiry goes to the right team, and the marketing team runs the website itself.',
+      puces: ['One page per model, with its dimensions', 'Enquiries sorted by topic', 'Recall check by chassis number', 'Socalfi finance simulator', 'Scheduled pop-ups', 'Redirects from the old website'],
+      alt: 'The Qashqai page of nissan.nc',
+    },
+    top: {
+      meta: 'SIDAPS, GBH New Caledonia group · live since December 2026',
+      texte: 'Top’Occasions’ used vehicle lot in Ducos, connected to their ICAR stock software: listings update on their own. Visitors filter, compare, keep favourites and can be told when the vehicle they want arrives.',
+      puces: ['Listings connected to the ICAR feed', 'Filters by type, make and budget', 'Favourites, comparison and sharing', 'Alert when a vehicle arrives', 'Live opening hours', 'Trade-in and finance'],
+      altAccueil: 'The home page of top-occasions.nc',
+      altParc: 'The vehicle lot of top-occasions.nc, with its filters',
+      altFiche: 'A vehicle page on top-occasions.nc',
+    },
+    marina: {
+      meta: 'La Marina restaurant, Clichy (Paris) · live since July 2026',
+      texte: 'A fish and seafood restaurant: the menu, online ordering, private events. Every call and every order is measured for its Google campaigns. A static website, hosted on the restaurant’s own account.',
+      alt: 'The home page of lamarinaclichy.fr',
+    },
+    hbw: {
+      meta: 'House Buyers Wales · South Wales',
+      texte: 'A cash house buyer: requesting an offer starts with just an address, surrounded by reviews and videos. The owner edits his website himself, with Claude.',
+      alt: 'The home page of housebuyers.wales',
+    },
+  },
+}[lang];
+
+const lienExterne = { target: '_blank', rel: 'noopener' };
+---
+
+<section id="realisations" class="section-blanc re">
+  <div class="container-custom">
+    <header class="re-tete">
+      <h2 class="titre-moyen text-encre">{T.titre}</h2>
+      <p class="chapo">{T.chapo}</p>
+    </header>
+
+    <!-- nissan.nc : la capture à gauche, le texte à droite. -->
+    <article class="re-projet">
+      <div class="re-visuel">
+        <CadreNavigateur nom="nissan-nc-qashqai" adresse="www.nissan.nc/qashqai" alt={T.nissan.alt} largeur={1440} hauteur={844} sizes="(min-width: 1024px) 56vw, 100vw" />
+      </div>
+      <div class="re-texte">
+        <p class="re-meta">{T.nissan.meta}</p>
+        <h3 class="re-nom">nissan.nc</h3>
+        <p class="re-para">{T.nissan.texte}</p>
+        <ul class="puces">{T.nissan.puces.map((p) => <li>{p}</li>)}</ul>
+        <a class="re-lien" href="https://www.nissan.nc" {...lienExterne}>{T.voir}<Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </article>
+
+    <!-- top-occasions.nc : le texte à gauche, trois captures à droite. -->
+    <article class="re-projet re-projet-inverse">
+      <div class="re-visuel re-trio">
+        <CadreNavigateur nom="top-occasions-accueil" adresse="www.top-occasions.nc" alt={T.top.altAccueil} class="re-trio-grand" sizes="(min-width: 1024px) 56vw, 100vw" />
+        <CadreNavigateur nom="top-occasions-parc" adresse="www.top-occasions.nc/occasions" alt={T.top.altParc} sizes="(min-width: 1024px) 27vw, 50vw" />
+        <CadreNavigateur nom="top-occasions-fiche" adresse="www.top-occasions.nc/occasions/nissan-qashqai" alt={T.top.altFiche} sizes="(min-width: 1024px) 27vw, 50vw" />
+      </div>
+      <div class="re-texte">
+        <p class="re-meta">{T.top.meta}</p>
+        <h3 class="re-nom">top-occasions.nc</h3>
+        <p class="re-para">{T.top.texte}</p>
+        <ul class="puces">{T.top.puces.map((p) => <li>{p}</li>)}</ul>
+        <a class="re-lien" href="https://www.top-occasions.nc" {...lienExterne}>{T.voir}<Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </article>
+
+    <!-- Deux sites plus petits, côte à côte. -->
+    <div class="re-duo">
+      <article class="re-petit">
+        <CadreNavigateur nom="la-marina-clichy" adresse="lamarinaclichy.fr" alt={T.marina.alt} sizes="(min-width: 768px) 46vw, 100vw" />
+        <p class="re-meta">{T.marina.meta}</p>
+        <h3 class="re-nom re-nom-petit">lamarinaclichy.fr</h3>
+        <p class="re-para">{T.marina.texte}</p>
+        <a class="re-lien" href="https://lamarinaclichy.fr" {...lienExterne}>{T.voir}<Icon name="arrow-up-right" size={16} /></a>
+      </article>
+      <article class="re-petit">
+        <CadreNavigateur nom="house-buyers-wales" adresse="housebuyers.wales" alt={T.hbw.alt} sizes="(min-width: 768px) 46vw, 100vw" />
+        <p class="re-meta">{T.hbw.meta}</p>
+        <h3 class="re-nom re-nom-petit">housebuyers.wales</h3>
+        <p class="re-para">{T.hbw.texte}</p>
+        <a class="re-lien" href="https://housebuyers.wales" {...lienExterne}>{T.voir}<Icon name="arrow-up-right" size={16} /></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .re { padding: 88px 0 104px; scroll-margin-top: 72px; }
+  @media (min-width: 1024px) { .re { padding: 128px 0 144px; } }
+  .re-tete { display: grid; gap: 18px; max-width: 760px; margin-bottom: 48px; }
+  @media (min-width: 1024px) { .re-tete { margin-bottom: 72px; } }
+
+  .re-projet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; margin-bottom: 72px; }
+  @media (min-width: 1024px) {
+    .re-projet { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 56px; margin-bottom: 112px; }
+    .re-projet-inverse { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
+    .re-projet-inverse .re-visuel { order: 2; }
+  }
+  .re-texte { display: grid; justify-items: start; gap: 14px; }
+  .re-meta { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--color-marque); }
+  .re-nom { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--encre); }
+  .re-nom-petit { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); }
+  .re-para { margin: 0; color: #4B5B6B; font-size: 1.0625rem; line-height: 1.6; max-width: 56ch; text-wrap: pretty; }
+  .re-texte .puces { list-style: none; margin: 4px 0 0; padding: 0; }
+  .re-lien { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; color: var(--color-marque); }
+  .re-lien:hover { color: var(--color-marque-fonce); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Top'Occasions : l'accueil en grand, le parc et une fiche dessous. */
+  .re-trio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .re-trio :global(.re-trio-grand) { grid-column: 1 / -1; }
+  @media (min-width: 1024px) { .re-trio { gap: 18px; } }
+
+  .re-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; padding-top: 56px; border-top: 1px solid var(--filet); }
+  @media (min-width: 768px) { .re-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } }
+  @media (min-width: 1024px) { .re-duo { gap: 56px; padding-top: 80px; } }
+  .re-petit { display: grid; justify-items: start; gap: 12px; align-content: start; }
+  .re-petit :global(.cadre) { width: 100%; margin-bottom: 10px; }
+</style>

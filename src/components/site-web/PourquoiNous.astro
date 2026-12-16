@@ -1,0 +1,104 @@
+---
+/**
+ * Page Création de site internet : pourquoi nous (16/12/2026). L'argument voulu : le site est
+ * pensé pour générer des contacts et se mesure dès le premier jour. Le panneau de droite montre
+ * les noms d'événements réellement envoyés à GA4 par nissan.nc (`page_view`, `phone_click`,
+ * `email_click`, `generate_lead` avec `form_type`), sans aucun volume.
+ */
+import type { Language } from '@/i18n/config';
+
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+
+const T = {
+  fr: {
+    titre: 'Pensé pour les contacts. Mesuré dès le premier jour.',
+    chapo: 'Nous sommes d’abord une agence de marketing à la performance : nous pilotons des campagnes Google, Meta et LinkedIn. Pour nous, un site est l’endroit où ces campagnes deviennent des demandes.',
+    points: [
+      ['Chaque page mène à une action.', 'Appeler, demander un essai, écrire, venir : l’action utile est visible sur chaque page, sur ordinateur comme sur téléphone.'],
+      ['Chaque action est mesurée.', 'Appels, e-mails et formulaires arrivent dans GA4 le jour de la mise en ligne, et peuvent servir de conversions à vos campagnes Google Ads ou Meta.'],
+      ['Vous voyez ce que le site rapporte.', 'Combien de contacts, d’où ils viennent, par quelle page ils sont passés : de quoi décider où mettre le prochain euro.'],
+    ],
+    panneau: 'Ce que le site envoie à GA4',
+    legende: 'Les événements mesurés sur nissan.nc, tels qu’ils partent vers Google Analytics.',
+  },
+  en: {
+    titre: 'Built for enquiries. Measured from day one.',
+    chapo: 'We are a performance marketing agency first: we run Google, Meta and LinkedIn campaigns. To us, a website is where those campaigns turn into enquiries.',
+    points: [
+      ['Every page leads to an action.', 'Call, book a test drive, write, visit: the useful action is visible on every page, on desktop and on mobile.'],
+      ['Every action is measured.', 'Calls, emails and forms reach GA4 on launch day, and can be used as conversions for your Google Ads or Meta campaigns.'],
+      ['You see what the website brings in.', 'How many enquiries, where they come from, which page they went through: enough to decide where the next pound goes.'],
+    ],
+    panneau: 'What the website sends to GA4',
+    legende: 'The events measured on nissan.nc, as they are sent to Google Analytics.',
+  },
+}[lang];
+
+const evenements = [
+  { nom: 'page_view', detail: 'page_location: /qashqai' },
+  { nom: 'phone_click', detail: 'link_url: tel:…' },
+  { nom: 'generate_lead', detail: 'form_type: essai', fort: true },
+  { nom: 'email_click', detail: 'link_url: mailto:…' },
+  { nom: 'generate_lead', detail: 'form_type: atelier', fort: true },
+];
+---
+
+<section class="section-brume pn">
+  <div class="container-custom pn-grille">
+    <div class="pn-texte">
+      <h2 class="titre-moyen text-encre">{T.titre}</h2>
+      <p class="chapo">{T.chapo}</p>
+      <dl class="pn-points">
+        {T.points.map(([t, d]) => (
+          <div>
+            <dt>{t}</dt>
+            <dd>{d}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <figure class="pn-panneau carte-encre">
+      <p class="pn-panneau-titre">{T.panneau}</p>
+      <ol class="pn-journal">
+        {evenements.map((e) => (
+          <li class:list={{ 'pn-fort': e.fort }}>
+            <span class="pn-point" aria-hidden="true"></span>
+            <code class="pn-nom">{e.nom}</code>
+            <code class="pn-detail">{e.detail}</code>
+          </li>
+        ))}
+      </ol>
+      <figcaption>{T.legende}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* La section d'encre suivante monte de 32 px : 32 px de marge basse en plus. */
+  .pn { padding: 88px 0 120px; }
+  @media (min-width: 1024px) { .pn { padding: 128px 0 168px; } }
+  .pn-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
+  @media (min-width: 1024px) { .pn-grille { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 72px; } }
+  .pn-texte { display: grid; gap: 20px; }
+  .pn-points { margin: 12px 0 0; display: grid; gap: 22px; }
+  .pn-points div { display: grid; gap: 4px; }
+  .pn-points dt { font-family: var(--font-display); font-weight: 800; font-size: 1.1875rem; letter-spacing: -0.015em; color: var(--encre); }
+  .pn-points dd { margin: 0; color: #4B5B6B; font-size: 1rem; line-height: 1.55; max-width: 58ch; }
+
+  .pn-panneau { margin: 0; padding: 28px 24px; display: grid; gap: 18px; }
+  @media (min-width: 1024px) { .pn-panneau { padding: 36px; } }
+  .pn-panneau-titre { margin: 0; font-weight: 600; color: #fff; }
+  .pn-journal { list-style: none; margin: 0; padding: 0; display: grid; }
+  .pn-journal li { display: grid; grid-template-columns: 10px auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--filet-sombre); }
+  .pn-journal li:last-child { border-bottom: 1px solid var(--filet-sombre); }
+  .pn-point { width: 8px; height: 8px; border-radius: 99px; background: var(--texte-sombre-2); }
+  .pn-fort .pn-point { background: var(--marque-clair); box-shadow: 0 0 0 4px rgb(125 184 238 / 0.2); }
+  .pn-nom { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9375rem; color: #fff; }
+  .pn-detail { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; color: var(--texte-sombre-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pn-fort .pn-detail { color: var(--marque-clair); }
+  .pn-panneau figcaption { font-size: 0.875rem; color: var(--texte-sombre-2); line-height: 1.5; }
+</style>
