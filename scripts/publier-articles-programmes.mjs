@@ -7,6 +7,10 @@
 // Lancé chaque matin par .github/workflows/publier-articles.yml, qui pousse le commit ; Render
 // reconstruit le site sur ce push. À la main : `node scripts/publier-articles-programmes.mjs`
 // (ajouter `--date AAAA-MM-JJ` pour simuler un autre jour, `--essai` pour ne rien écrire).
+//
+// Si la variable INDEXNOW_FICHIER est posée, le script y écrit les adresses publiées (une par ligne,
+// plus les deux pages d'accueil du blog) : l'Action les envoie ensuite à IndexNow (Bing, donc les
+// recherches de ChatGPT et de Copilot), une fois le site reconstruit par Render.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,6 +29,7 @@ const aujourdhui =
     : new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
 
 const publies = [];
+const adresses = [];
 const erreurs = [];
 
 for (const { slug, publier_le: le } of calendrier.articles) {
@@ -51,11 +56,16 @@ for (const { slug, publier_le: le } of calendrier.articles) {
     const nouvel = entete.replace(/^draft:\s*true\s*$/m, 'draft: false');
     if (!essai) writeFileSync(fichier, nouvel + texte.slice(fin), 'utf8');
     publies.push(`${lang}/${slug} (prévu le ${le})`);
+    adresses.push(`https://mydigipal.com/${lang}/blog/${slug}`);
   }
 }
 
 console.log(`Jour de référence (Londres) : ${aujourdhui}`);
 console.log(publies.length ? `Publiés :\n  ${publies.join('\n  ')}` : 'Rien à publier aujourd’hui.');
+if (process.env.INDEXNOW_FICHIER && adresses.length && !essai) {
+  const liste = [...adresses, 'https://mydigipal.com/en/blog', 'https://mydigipal.com/fr/blog'];
+  writeFileSync(process.env.INDEXNOW_FICHIER, liste.join('\n') + '\n', 'utf8');
+}
 if (erreurs.length) {
   console.error(`Erreurs :\n  ${erreurs.join('\n  ')}`);
   process.exit(1);
