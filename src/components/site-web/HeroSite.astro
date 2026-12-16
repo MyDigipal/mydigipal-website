@@ -1,0 +1,99 @@
+---
+/**
+ * Le haut de la page Création de site internet (16/12/2026). Pas de `HeroService` : son bouton
+ * principal est « Calculer mon budget », et le calculateur ne chiffre pas un site. Ici les deux
+ * portes sont le contact (sujet coché) et les réalisations. À droite, deux vraies captures de
+ * sites que nous avons construits, nissan.nc devant, top-occasions.nc derrière.
+ * Pas de bande de logos : ceux du site sont des clients de campagnes, pas de sites.
+ */
+import type { Language } from '@/i18n/config';
+import Icon from '@/components/ui/Icon.astro';
+import CadreNavigateur from './CadreNavigateur.astro';
+
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+
+const T = {
+  fr: {
+    rubrique: 'Création de site internet',
+    titre: 'Un site qui fait venir des clients.',
+    sous: 'Et qui se mesure dès le premier jour.',
+    chapo: 'Nous construisons des sites sur mesure pour les entreprises qui veulent des demandes, des appels et des visites : rapides, bien référencés, suivis dans Google Analytics dès la mise en ligne, et que votre équipe modifie elle-même.',
+    contact: 'Parler de votre site',
+    voir: 'Voir nos réalisations',
+    points: ['WordPress sur mesure', 'Tracking GA4 dès le lancement', 'Vous gardez la main'],
+    altNissan: 'La page Qashqai de nissan.nc, construite par MyDigipal',
+    altTop: 'La page d’accueil de top-occasions.nc, construite par MyDigipal',
+  },
+  en: {
+    rubrique: 'Website creation',
+    titre: 'A website that brings in customers.',
+    sous: 'And is measured from day one.',
+    chapo: 'We build custom websites for businesses that want enquiries, calls and visits: fast, well referenced, tracked in Google Analytics from launch day, and easy for your own team to edit.',
+    contact: 'Talk about your website',
+    voir: 'See our work',
+    points: ['Custom WordPress', 'GA4 tracking from launch', 'You stay in control'],
+    altNissan: 'The Qashqai page of nissan.nc, built by MyDigipal',
+    altTop: 'The home page of top-occasions.nc, built by MyDigipal',
+  },
+}[lang];
+---
+
+<section class="hs section-blanc">
+  <div class="container-custom hs-grille">
+    <div class="hs-texte">
+      <p class="rubrique">{T.rubrique}</p>
+      <h1 class="titre-grand text-encre">{T.titre}</h1>
+      <p class="hs-sous">{T.sous}</p>
+      <p class="chapo max-w-[54ch]">{T.chapo}</p>
+      <div class="pilules mt-3">
+        <a href={`/${lang}/contact?topic=site`} class="pilule pilule-pleine">
+          {T.contact}
+          <Icon name="arrow-right" size={18} class="pilule-fleche" />
+        </a>
+        <a href="#realisations" class="pilule pilule-contour">{T.voir}</a>
+      </div>
+      <ul class="hs-points">
+        {T.points.map((p) => (
+          <li>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="hs-visuel">
+      <CadreNavigateur nom="top-occasions-accueil" adresse="www.top-occasions.nc" alt={T.altTop} class="hs-derriere" chargement="eager" sizes="(min-width: 1024px) 34vw, 70vw" />
+      <CadreNavigateur nom="nissan-nc-qashqai" adresse="www.nissan.nc/qashqai" alt={T.altNissan} largeur={1440} hauteur={844} class="hs-devant" chargement="eager" sizes="(min-width: 1024px) 40vw, 86vw" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hs { padding: 40px 0 72px; overflow: hidden; }
+  @media (min-width: 640px) { .hs { padding-top: 56px; } }
+  @media (min-width: 1024px) { .hs { padding: 72px 0 112px; } }
+  .hs-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
+  @media (min-width: 1024px) { .hs-grille { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px; } }
+  .hs-texte { display: grid; justify-items: start; gap: 20px; }
+  @media (min-width: 1024px) { .hs-texte { gap: 24px; } }
+  .hs-sous { margin: -6px 0 0; font-size: 1.125rem; font-weight: 600; color: var(--encre); }
+  @media (min-width: 640px) { .hs-sous { font-size: 1.25rem; } }
+  .hs-points { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .hs-points li { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; color: #334155; }
+  .hs-points svg { color: var(--color-marque); flex: none; }
+
+  /* Deux captures qui se chevauchent : la plus récente derrière, en haut à droite ; nissan.nc
+     devant, en bas à gauche. Sur téléphone, le même jeu en plus serré. */
+  .hs-visuel { position: relative; padding: 0 0 30% 0; }
+  .hs-visuel :global(.hs-derriere) { width: 70%; margin-left: auto; }
+  .hs-visuel :global(.hs-devant) { position: absolute; left: 0; bottom: 0; width: 80%; }
+  @media (min-width: 1024px) {
+    .hs-visuel { padding-bottom: 32%; margin-right: -24px; }
+    .hs-visuel :global(.hs-derriere) { width: 68%; }
+    .hs-visuel :global(.hs-devant) { width: 78%; }
+  }
+</style>

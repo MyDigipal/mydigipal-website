@@ -1,0 +1,91 @@
+---
+/**
+ * Page Création de site internet (16/12/2026) : une vraie capture d'un site que nous avons
+ * construit, posée dans un cadre de navigateur sobre avec son adresse. Les captures sont dans
+ * `public/images/realisations-sites/<nom>-{800,1440}.webp`, prises sur les sites en ligne
+ * (Chrome sans fenêtre, recadrées au-dessus du bandeau de consentement).
+ */
+interface Props {
+  /** Le nom du fichier, sans la largeur ni l'extension. */
+  nom: string;
+  alt: string;
+  /** L'adresse affichée dans la barre, sans https://. */
+  adresse: string;
+  largeur?: number;
+  hauteur?: number;
+  /** `sizes` de l'image : la largeur réelle du cadre dans la page. */
+  sizes?: string;
+  chargement?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const { nom, alt, adresse, largeur = 1440, hauteur = 900, sizes = '(min-width: 1024px) 50vw, 100vw', chargement = 'lazy', class: classe } = Astro.props;
+const base = `/images/realisations-sites/${nom}`;
+---
+
+<figure class:list={['cadre', classe]}>
+  <div class="cadre-barre" aria-hidden="true">
+    <span class="cadre-points"><i></i><i></i><i></i></span>
+    <span class="cadre-adresse">
+      <svg viewBox="0 0 24 24" width="11" height="11"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" /></svg>
+      {adresse}
+    </span>
+  </div>
+  <img
+    src={`${base}-1440.webp`}
+    srcset={`${base}-800.webp 800w, ${base}-1440.webp 1440w`}
+    sizes={sizes}
+    width={largeur}
+    height={hauteur}
+    alt={alt}
+    loading={chargement}
+    decoding="async"
+    fetchpriority={chargement === 'eager' ? 'high' : 'auto'}
+  />
+</figure>
+
+<style>
+  .cadre {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--filet), 0 2px 6px rgb(11 27 43 / 0.06), 0 34px 70px -34px rgb(11 27 43 / 0.45);
+  }
+  .cadre-barre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 34px;
+    padding: 0 12px;
+    background: #F1F4F8;
+    border-bottom: 1px solid var(--filet);
+  }
+  .cadre-points { display: flex; gap: 6px; flex: none; }
+  .cadre-points i { width: 9px; height: 9px; border-radius: 99px; background: #D3DBE4; }
+  .cadre-adresse {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 70%;
+    margin: 0 auto;
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: #fff;
+    color: #4B5B6B;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cadre-adresse svg { flex: none; color: #8796A8; }
+  .cadre img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+  @media (max-width: 480px) {
+    .cadre { border-radius: 10px; }
+    .cadre-barre { height: 26px; gap: 8px; padding: 0 8px; }
+    .cadre-points i { width: 6px; height: 6px; }
+    .cadre-adresse { font-size: 10px; padding: 2px 10px; }
+  }
+</style>

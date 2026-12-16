@@ -1248,6 +1248,21 @@ décident ; beaucoup de créas, vite, bien faites. Les landing pages n'y sont PA
 - **Réalisations** : Servion oui, ControlAI JAMAIS (Paul) ; sinon la marque fictive Atelier Rivière
   (`creative/BanniereMini.astro`). Vidéos Servion réencodées dans `public/videos/creative/`.
 
+
+## La page Création de site (en ligne depuis le 16/12/2026)
+
+`/{lang}/services/website-creation` (route statique `services/website-creation.astro`, pas de fiche MDX :
+entrée du sitemap et de `llms.txt` écrite à la main, comme Creative design). Elle est dans le menu
+Services et le pied de page (« Création de site » / « Website creation », après Creative design) et dans
+l'index des services. C'est la cible du crédit « Site créé par MyDigipal » des pieds de page de
+nissan.nc et top-occasions.nc.
+- **Composants** : `src/components/site-web/` (HeroSite, CeQuOnFait, Realisations, PourquoiNous,
+  Demarche, CadreNavigateur qui habille une capture d'une barre de navigateur) ; FAQ dans
+  `src/data/site-web/faq.ts`. `FinalCTA` a une prop facultative `portes` pour remplacer ses deux boutons.
+- **Réalisations** : vraies captures ordinateur en `public/images/realisations-sites/` (1440 et 800 px,
+  WebP), prises avec Chrome sans fenêtre (fenêtre haute, recadrée au-dessus du bandeau cookies).
+  nissan.nc, top-occasions.nc, lamarinaclichy.fr, housebuyers.wales. Aucun chiffre de résultat.
+- **Contact** : case « Création de site » / « Website » dans les sujets, cochée par `?topic=site`.
 ## Chantier à venir : les pages IA (demande de Paul du 25/08/2026)
 
 Paul veut vendre l'Academy en priorité, puis « refaire un petit peu » les autres pages IA.

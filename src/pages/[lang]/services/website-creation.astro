@@ -1,0 +1,82 @@
+---
+/**
+ * La page Création de site internet (16/12/2026, demande de Paul). Elle est la cible du crédit
+ * « Site créé par MyDigipal » des pieds de page de nissan.nc et top-occasions.nc.
+ *
+ * Route statique, pas de fiche MDX (comme Creative design) : son entrée du sitemap et de
+ * llms.txt est écrite à la main dans `sitemap.xml.ts` et `llms.txt.ts`. Dans le menu Services,
+ * le pied de page et l'index des services. Pas de « Calculer mon budget » : le calculateur ne
+ * chiffre pas un site ; les portes mènent au contact, sujet « Création de site » coché
+ * (`?topic=site`, lu par `contact.astro`).
+ *
+ * Le rythme des fonds (jamais deux sections d'encre collées) :
+ * hero (blanc, deux captures) · ce qui est compris (encre) · réalisations (blanc) ·
+ * pourquoi nous (brume) · la démarche (encre) · questions (blanc) · appel final (brume).
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import ServiceSchema from '@/components/seo/ServiceSchema.astro';
+import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema.astro';
+import { type Language } from '@/i18n/config';
+import { faqSiteWeb } from '@/data/site-web/faq';
+
+import HeroSite from '@/components/site-web/HeroSite.astro';
+import CeQuOnFait from '@/components/site-web/CeQuOnFait.astro';
+import Realisations from '@/components/site-web/Realisations.astro';
+import PourquoiNous from '@/components/site-web/PourquoiNous.astro';
+import Demarche from '@/components/site-web/Demarche.astro';
+import ServiceFAQ from '@/components/sections/ServiceFAQ.astro';
+import FinalCTA from '@/components/sections/FinalCTA.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'fr' } }, { params: { lang: 'en' } }];
+}
+
+const { lang } = Astro.params as { lang: Language };
+
+const P = {
+  fr: {
+    titre: 'Création de site internet',
+    seoTitre: 'Création de site internet WordPress sur mesure',
+    seoDescription: 'Sites WordPress sur mesure, rapides et bien référencés, mesurés dans GA4 dès la mise en ligne et modifiables par votre équipe. Voir nos réalisations.',
+    finTitre: 'Un site à créer ou à refaire ?',
+    finTexte: 'Dites-nous ce que votre site doit produire : nous revenons vers vous avec une proposition, des exemples et un calendrier.',
+    contact: 'Parler de votre site',
+    voir: 'Voir nos réalisations',
+  },
+  en: {
+    titre: 'Website creation',
+    seoTitre: 'Custom website design and WordPress development',
+    seoDescription: 'Custom WordPress websites, fast and well referenced, measured in GA4 from launch day and easy for your team to edit. See the websites we have built.',
+    finTitre: 'A website to create or rebuild?',
+    finTexte: 'Tell us what your website needs to deliver: we will come back with a proposal, examples and a timeline.',
+    contact: 'Talk about your website',
+    voir: 'See our work',
+  },
+}[lang];
+const url = `/${lang}/services/website-creation`;
+---
+
+<PageLayout lang={lang} title={P.seoTitre} description={P.seoDescription}>
+  <ServiceSchema name={P.titre} description={P.seoDescription} url={`https://mydigipal.com${url}`} lang={lang} />
+  <BreadcrumbSchema items={[
+    { name: lang === 'fr' ? 'Accueil' : 'Home', url: `/${lang}` },
+    { name: 'Services', url: `/${lang}/services` },
+    { name: P.titre, url },
+  ]} />
+
+  <HeroSite lang={lang} />
+  <CeQuOnFait lang={lang} />
+  <Realisations lang={lang} />
+  <PourquoiNous lang={lang} />
+  <Demarche lang={lang} />
+  <ServiceFAQ lang={lang} service="website-creation" contenu={faqSiteWeb(lang)} />
+  <FinalCTA
+    lang={lang}
+    title={P.finTitre}
+    subtitle={P.finTexte}
+    portes={{
+      principale: { label: P.contact, href: `/${lang}/contact?topic=site` },
+      seconde: { label: P.voir, href: '#realisations' },
+    }}
+  />
+</PageLayout>

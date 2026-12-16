@@ -63,6 +63,7 @@ export const GET: APIRoute = async () => {
         .concat(
           // Route statique sans fiche MDX (20/10/2026).
           `- [Creative design](${site}/en/services/creative-design) : ad banners (LinkedIn, Google, Display), document ads and 15 to 30-second videos, produced with AI and checked by our creatives.`,
+          `- [Website creation](${site}/en/services/website-creation) : custom WordPress websites, fast, well referenced, tracked in GA4 from launch day and editable by the client's team; examples: nissan.nc, top-occasions.nc.`,
         )
         .sort();
       blocs.push(`## Services\n\n${lignes.join('\n')}`);

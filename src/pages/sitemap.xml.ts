@@ -92,6 +92,8 @@ export const GET: APIRoute = async () => {
   addBilingualPage('/services', 0.9, 'weekly');
   // Creative design (20/10/2026) : route statique, sans fiche dans la collection des services.
   addBilingualPage('/services/creative-design', 0.8, 'monthly');
+  // Création de site internet (16/12/2026) : route statique, sans fiche non plus.
+  addBilingualPage('/services/website-creation', 0.8, 'monthly');
 
   // AI Services hub
   addBilingualPage('/ai', 0.9, 'weekly');
