@@ -19,19 +19,19 @@ const site = 'https://mydigipal.com';
 
 const PRESENTATION = `# MyDigipal
 
-> Agence de marketing digital augmentee par l'IA, pour le B2B et l'automobile.
+> Agence de marketing digital augmentée par l'IA, pour le B2B et l'automobile.
 > AI-powered digital marketing agency for B2B and automotive brands.
 
 MyDigipal accompagne des marques B2B tech et des groupes automobiles sur
 l'acquisition payante, le SEO, l'emailing, l'ABM, la mesure, et l'adoption de
-l'IA par les equipes marketing. Le site est bilingue : chaque page existe en
-anglais sous /en et en francais sous /fr.`;
+l'IA par les équipes marketing. Le site est bilingue : chaque page existe en
+anglais sous /en et en français sous /fr.`;
 
-const REPERES = `## Reperes
+const REPERES = `## Repères
 
-- Bureaux a Paris, France
-- Interventions en anglais et en francais
-- Site bilingue : /en et /fr, memes contenus`;
+- Bureaux à Paris, France
+- Interventions en anglais et en français
+- Site bilingue : /en et /fr, mêmes contenus`;
 
 const CONTACT = `## Contact
 
@@ -76,14 +76,14 @@ export const GET: APIRoute = async () => {
   // ne doit etre annoncee nulle part, pas plus ici que dans le sitemap.
   const pagesOutils = OUTILS_PUBLIES.flatMap((o) => [
     `- [${o.nom}](${site}/en/academy/${o.slug}) : apprendre l'IA avec ${o.nom}, en anglais.`,
-    `- [${o.nom}](${site}/fr/academy/${o.slug}) : apprendre l'IA avec ${o.nom}, en francais.`,
+    `- [${o.nom}](${site}/fr/academy/${o.slug}) : apprendre l'IA avec ${o.nom}, en français.`,
   ]);
   blocs.push(`## AI Academy
 
 Formation IA en ligne, 90 jours d'acces, pour les equipes marketing.
 
 - [AI Academy](${site}/en/academy) : la formation en ligne, en anglais.
-- [AI Academy](${site}/fr/academy) : la formation en ligne, en francais.
+- [AI Academy](${site}/fr/academy) : la formation en ligne, en français.
 ${pagesOutils.join('\n')}
 - L'application vit sur https://academy.mydigipal.com`);
 
@@ -97,7 +97,7 @@ ${pagesOutils.join('\n')}
           return `- [${c.data.client} - ${c.data.title}](${site}/en/case-studies/${slug})`;
         })
         .sort();
-      blocs.push(`## Etudes de cas\n\n${lignes.join('\n')}`);
+      blocs.push(`## Études de cas\n\n${lignes.join('\n')}`);
     }
   } catch {
     /* idem */
@@ -115,7 +115,7 @@ ${pagesOutils.join('\n')}
         return `- [${a.data.title}](${site}/en/blog/${slug}) (${jour}) : ${resume(a.data.description)}`;
       });
       blocs.push(
-        `## Articles recents\n\nLes vingt derniers, sur ${site}/en/blog et ${site}/fr/blog.\n\n${lignes.join('\n')}`
+        `## Articles récents\n\nLes vingt derniers, sur ${site}/en/blog et ${site}/fr/blog.\n\n${lignes.join('\n')}`
       );
     }
   } catch {
@@ -127,12 +127,12 @@ ${pagesOutils.join('\n')}
 
 - [Calculateur de budget marketing](${site}/en/calculator) : configure un budget
   par domaine (SEO, Google Ads, paid social, emailing, IA, mesure) et renvoie une
-  estimation chiffree. Version francaise sur ${site}/fr/calculator.`);
+  estimation chiffrée. Version française sur ${site}/fr/calculator.`);
 
   blocs.push(REPERES, CONTACT);
 
   const genere = new Date().toISOString().split('T')[0];
-  const corps = `${blocs.join('\n\n')}\n\n---\n\nGenere automatiquement au build. Derniere generation : ${genere}.\n`;
+  const corps = `${blocs.join('\n\n')}\n\n---\n\nGénéré automatiquement au build. Dernière génération : ${genere}.\n`;
 
   return new Response(corps, {
     headers: {

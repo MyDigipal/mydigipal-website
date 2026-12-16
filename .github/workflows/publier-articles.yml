@@ -29,6 +29,8 @@ jobs:
         with:
           node-version: 24
       - name: Passer les articles du jour en ligne
+        env:
+          INDEXNOW_FICHIER: ${{ runner.temp }}/indexnow.txt
         run: node scripts/publier-articles-programmes.mjs
       - name: Pousser si quelque chose a changé
         run: |
@@ -41,3 +43,22 @@ jobs:
           git add src/content/blog
           git commit -m "Blog : publication programmée du $(TZ=Europe/London date +%d/%m/%Y)"
           git push
+      # Prévenir Bing (IndexNow) des nouvelles pages, ce qui nourrit aussi ChatGPT Search et Copilot.
+      # On attend d'abord que Render ait reconstruit le site (le premier article répond 200), sinon
+      # Bing viendrait lire une 404. Un échec ici ne bloque pas la publication, déjà poussée.
+      - name: Prévenir IndexNow
+        continue-on-error: true
+        run: |
+          fichier="$RUNNER_TEMP/indexnow.txt"
+          if [ ! -s "$fichier" ]; then echo "Rien de publié : IndexNow non sollicité."; exit 0; fi
+          premiere=$(head -n 1 "$fichier")
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$premiere")
+            if [ "$code" = "200" ]; then break; fi
+            sleep 30
+          done
+          if [ "$code" != "200" ]; then
+            echo "Le site ne sert pas encore $premiere (code $code) : IndexNow non prévenu."
+            exit 1
+          fi
+          node scripts/indexnow.js --file "$fichier"
