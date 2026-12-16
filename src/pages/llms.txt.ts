@@ -87,6 +87,30 @@ Formation IA en ligne, 90 jours d'acces, pour les equipes marketing.
 ${pagesOutils.join('\n')}
 - L'application vit sur https://academy.mydigipal.com`);
 
+  // --- Automobile : les pages métier pour les concessions et groupes de distribution ---
+  try {
+    const pages = await getCollection('automotive', ({ id }) => id.startsWith('en/'));
+    if (pages.length) {
+      const lignes = pages
+        .map((p) => {
+          const slug = p.id.replace('en/', '').replace(/\.mdx?$/, '');
+          return `- [${p.data.title}](${site}/en/automotive/${slug}) : ${resume(p.data.description)} En français : ${site}/fr/automotive/${slug}.`;
+        })
+        .sort();
+      blocs.push(`## Automobile
+
+MyDigipal travaille pour des concessions et des groupes de distribution automobile, en France
+métropolitaine et en Guyane : Google Ads, Meta, annonces de stock (Vehicle Ads et
+catalogues), suivi des leads jusqu'à la vente.
+
+- [Automotive marketing](${site}/en/automotive) : vue d'ensemble de l'offre automobile.
+- [Audit](${site}/en/automotive/audit) : audit gratuit (publicité Google et Meta de l'année, SEO du site, actions recommandées), rendu sous 24 heures.
+${lignes.join('\n')}`);
+    }
+  } catch {
+    /* idem */
+  }
+
   // --- Etudes de cas ---
   try {
     const cas = await getCollection('case-studies', ({ id }) => id.startsWith('en/'));
@@ -94,10 +118,17 @@ ${pagesOutils.join('\n')}
       const lignes = cas
         .map((c) => {
           const slug = c.id.replace('en/', '');
-          return `- [${c.data.client} - ${c.data.title}](${site}/en/case-studies/${slug})`;
+          // Les chiffres d'une étude sont ce qu'un assistant peut citer : on les donne avec la page
+          // qui les prouve. `chiffres` (série d'octobre 2026) d'abord, sinon les `kpis` de la fiche.
+          const chiffres = (c.data.chiffres ?? []).map((x) => `${x.valeur} ${x.texte}`);
+          const kpis = c.data.kpis.map((k) => `${k.value} ${k.label.toLowerCase()}`);
+          const faits = (chiffres.length ? chiffres : kpis).slice(0, 3).join(' ; ');
+          return `- [${c.data.client} - ${c.data.title}](${site}/en/case-studies/${slug}) : ${resume(c.data.description)}${faits ? ` Chiffres : ${faits}.` : ''}`;
         })
         .sort();
-      blocs.push(`## Études de cas\n\n${lignes.join('\n')}`);
+      blocs.push(
+        `## Études de cas\n\nRésultats de clients réels, chacun prouvé sur sa page (version française sous ${site}/fr/case-studies/).\n\n${lignes.join('\n')}`
+      );
     }
   } catch {
     /* idem */
